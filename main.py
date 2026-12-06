@@ -299,18 +299,32 @@ def run_pipeline(
     collected = []
     failures = []
     reports = []
+    # Build collectors first (configuration errors still abort immediately), then fetch
+    # the feeds in parallel and process the outcomes in configured order.
+    collectors = []
     for source in configured_sources:
-        collector = None
+        collection_type = source.get("collection_type", "rss")
+        collector_factory = {"rss": RSSCollector}.get(collection_type)
+        if collector_factory is None:
+            raise ValueError(
+                f"Unsupported collection_type {collection_type!r} for "
+                f"{source.get('source_id', 'unknown source')}"
+            )
+        collectors.append((source, collector_factory(source)))
+
+    def _collect(pair):
         try:
-            collection_type = source.get("collection_type", "rss")
-            collector_factory = {"rss": RSSCollector}.get(collection_type)
-            if collector_factory is None:
-                raise ValueError(
-                    f"Unsupported collection_type {collection_type!r} for "
-                    f"{source.get('source_id', 'unknown source')}"
-                )
-            collector = collector_factory(source)
-            items = collector.collect()
+            return pair[1].collect(), None
+        except Exception as exc:  # re-raised/handled below on the main thread
+            return None, exc
+
+    with ThreadPoolExecutor(max_workers=max(1, min(8, len(collectors) or 1))) as pool:
+        outcomes = list(pool.map(_collect, collectors))
+
+    for (source, collector), (items, error) in zip(collectors, outcomes):
+        try:
+            if error is not None:
+                raise error
             collected.extend(items)
             reports.append(collector.last_report)
         except FeedCollectionError as exc:

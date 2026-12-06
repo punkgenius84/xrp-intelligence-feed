@@ -13,8 +13,20 @@ def _day(item: NewsItem) -> str:
     return value.astimezone(timezone.utc).date().isoformat()
 
 
+_DOMAIN_SUFFIX = re.compile(r"\s+[-|–]\s+[\w.-]+\.(?:com|co|io|org|net|news)$", re.IGNORECASE)
+
+
+def _strip_publisher_suffix(title: str, source: str) -> str:
+    """Google News appends " - CoinDesk" / " - cointelegraph.com"; the publisher's own feed doesn't."""
+    stripped = title.strip()
+    name = (source or "").strip()
+    if name and stripped.casefold().endswith(" - " + name.casefold()):
+        stripped = stripped[: -(len(name) + 3)]
+    return _DOMAIN_SUFFIX.sub("", stripped)
+
+
 def _headline(item: NewsItem) -> tuple[str, list[str]]:
-    text = unicodedata.normalize("NFKC", item.title).casefold()
+    text = unicodedata.normalize("NFKC", _strip_publisher_suffix(item.title, item.source)).casefold()
     tokens = re.findall(r"[a-z0-9]+", text)
     return " ".join(tokens), tokens
 
