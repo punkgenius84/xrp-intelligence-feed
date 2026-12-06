@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+import os
 import re
 from urllib.parse import urlsplit
 
@@ -80,6 +81,28 @@ def extract_article_text(html: str) -> str:
     return text[:MAX_BODY_CHARS]
 
 
+def extract_focus_passages(html: str, terms: list[str], *, max_chars: int = MAX_BODY_CHARS) -> str:
+    """Paragraphs that mention any focus term, plus their neighbours, in document order.
+
+    A 10-Q can be hundreds of pages; the one XRP paragraph matters, not page one.
+    """
+    parser = _ArticleParser()
+    try:
+        parser.feed(html)
+        parser.close()
+    except Exception:
+        pass
+    blocks = parser.all_blocks
+    patterns = [re.compile(r"(?<![\w])" + re.escape(term) + r"(?![\w])", re.IGNORECASE) for term in terms if term]
+    keep: set[int] = set()
+    for index, block in enumerate(blocks):
+        if any(pattern.search(block) for pattern in patterns):
+            keep.update({index - 1, index, index + 1})
+    picked = [blocks[i] for i in sorted(keep) if 0 <= i < len(blocks)]
+    text = "\n".join(dict.fromkeys(picked))
+    return text[:max_chars]
+
+
 def _decode(content: bytes, content_type: str) -> str:
     match = re.search(r"charset=([\w-]+)", content_type or "", re.IGNORECASE)
     for encoding in ([match.group(1)] if match else []) + ["utf-8"]:
@@ -110,10 +133,19 @@ def attach_article_text(items, *, client: BoundedHttpClient | None = None, worke
         user_agent="XRPIntelligenceFeed/0.5 (+article reader for analysis)",
         timeout=(5.0, 15.0), max_bytes=1_500_000, max_attempts=2,
     )
+    # SEC fair-access rules want a contact address (set via the SEC_CONTACT_EMAIL
+    # repository variable), and filings are big documents.
+    contact = os.environ.get("SEC_CONTACT_EMAIL", "").strip() or "contact-unset"
+    sec_http = client or BoundedHttpClient(
+        user_agent=f"XRPIntelligenceFeed/0.5 {contact}",
+        timeout=(5.0, 30.0), max_bytes=12_000_000, max_attempts=2,
+    )
 
     def fetch(item):
+        host = (urlsplit(item.url).hostname or "").casefold()
+        focus = list((getattr(item, "source_native_metadata", None) or {}).get("focus_terms") or [])
         try:
-            response = http.get(item.url)
+            response = (sec_http if host.endswith("sec.gov") else http).get(item.url)
         except DiscoveryHttpError:
             return item, ""
         if response.status_code != 200:
@@ -121,7 +153,10 @@ def attach_article_text(items, *, client: BoundedHttpClient | None = None, worke
         content_type = response.headers.get("content-type", "") or response.headers.get("Content-Type", "")
         if content_type and "html" not in content_type.casefold():
             return item, ""
-        return item, extract_article_text(_decode(response.content, content_type))
+        page = _decode(response.content, content_type)
+        if focus:
+            return item, extract_focus_passages(page, focus) or extract_article_text(page)
+        return item, extract_article_text(page)
 
     enriched = 0
     with ThreadPoolExecutor(max_workers=max(1, min(workers, len(targets)))) as pool:

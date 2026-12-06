@@ -57,6 +57,7 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "fdic_press_releases",
     "treasury_press_releases",
     "next_issuer_index",
+    "edgar_known_filers",
 })
 
 

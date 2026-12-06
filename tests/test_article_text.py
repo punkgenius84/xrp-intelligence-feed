@@ -52,3 +52,15 @@ def test_attaches_text_skips_google_news_and_survives_failures():
     assert google.summary == "Short summary." and broken.summary == "Short summary."
     assert "https://news.google.com/rss/articles/CBMi123" not in client.calls
     assert "https://example.com/long" not in client.calls
+
+
+def test_focus_passages_pull_the_xrp_paragraph_out_of_a_long_filing():
+    from intelligence.article_text import extract_focus_passages
+    filler = "".join(f"<p>Routine disclosure paragraph number {i} about interest rate risk and loan loss reserves.</p>" for i in range(400))
+    html = (f"<html><body>{filler}<p>Liquidity discussion before the key passage continues here at length.</p>"
+            "<p>During the quarter the Company began settling certain cross-border payments using XRP through Ripple Payments.</p>"
+            f"<p>Management will evaluate expanding this program in 2027 subject to regulatory approval.</p>{filler}</body></html>")
+    text = extract_focus_passages(html, ["XRP"])
+    assert "settling certain cross-border payments using XRP" in text
+    assert "Management will evaluate expanding" in text  # neighbour kept for context
+    assert "number 3 about" not in text

@@ -856,6 +856,54 @@
       "max_items": 100,
       "publisher_host": "blockworks.co",
       "publisher_name": "Blockworks"
+    },
+    {
+      "source_id": "sec-edgar-fulltext",
+      "name": "SEC EDGAR full-text search",
+      "authority_tier": 1,
+      "category": "regulatory",
+      "discovery_method": "sec_edgar_fulltext",
+      "source_url": "https://efts.sec.gov/LATEST/search-index",
+      "enabled": true,
+      "lookback_days": 7,
+      "search_terms": [
+        "\"XRP\"",
+        "\"Ripple Labs\"",
+        "\"RLUSD\"",
+        "\"XRP Ledger\""
+      ],
+      "forms": [
+        "8-K",
+        "10-K",
+        "10-Q",
+        "S-1",
+        "S-3",
+        "S-4",
+        "F-1",
+        "F-4",
+        "6-K",
+        "20-F",
+        "40-F",
+        "DEF 14A",
+        "SC 13D",
+        "S-1/A",
+        "N-2"
+      ],
+      "max_items": 40
+    },
+    {
+      "source_id": "xrpl-amendments",
+      "name": "XRP Ledger amendment voting",
+      "authority_tier": 1,
+      "category": "technology",
+      "discovery_method": "xrpl_amendments_rpc",
+      "source_url": "https://xrpl.org/resources/known-amendments",
+      "enabled": true,
+      "rpc_urls": [
+        "https://xrplcluster.com/",
+        "https://s1.ripple.com:51234/",
+        "https://s2.ripple.com:51234/"
+      ]
     }
   ]
 }
