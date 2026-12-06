@@ -26,5 +26,5 @@ jobs:
       - name: Probe official SEC submissions endpoint (read-only)
         continue-on-error: true
         env:
-          SEC_CONTACT_EMAIL: ${{ vars.SEC_CONTACT_EMAIL }}
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL || vars.SEC_CONTACT_EMAIL }}
         run: python scripts/probe_sec_submissions.py
