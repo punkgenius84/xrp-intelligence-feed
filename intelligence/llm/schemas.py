@@ -32,6 +32,7 @@ class IntelligenceAnalysis:
     xrp_angle: str = ""
     next_moves: list[str] = field(default_factory=list)
     storyline: str = ""
+    resolves: list[dict] = field(default_factory=list)
     source_url: str = ""
     model: str = ""
 
@@ -67,6 +68,19 @@ def _optional_text(value: Any, *, max_length: int) -> str:
     if isinstance(value, list):
         return " ".join(item.strip() for item in value if isinstance(item, str) and item.strip())[:max_length]
     return ""
+
+
+def _resolutions(value: Any) -> list[dict]:
+    """Lenient: verdicts on earlier forecasts; malformed rows are dropped, never fatal."""
+    rows = []
+    for row in value if isinstance(value, list) else []:
+        if isinstance(row, dict) and isinstance(row.get("forecast_id"), str):
+            rows.append({
+                "forecast_id": row["forecast_id"].strip()[:20],
+                "outcome": str(row.get("outcome", "")).strip().casefold()[:12],
+                "reason": " ".join(str(row.get("reason", "")).split())[:300],
+            })
+    return rows[:6]
 
 
 def parse_analysis(raw: str, *, source_url: str, model: str = "", allowed_evidence: set[str] | None = None) -> IntelligenceAnalysis:
@@ -135,6 +149,7 @@ def parse_analysis(raw: str, *, source_url: str, model: str = "", allowed_eviden
         xrp_angle=_optional_text(value.get("xrp_angle"), max_length=600),
         next_moves=_strings(value.get("next_moves"), max_items=4, max_length=300),
         storyline=_optional_text(value.get("storyline"), max_length=80),
+        resolves=_resolutions(value.get("resolves")),
         source_url=source_url,
         model=model,
     )

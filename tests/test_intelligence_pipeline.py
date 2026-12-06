@@ -904,3 +904,43 @@ def test_time_budget_defers_remaining_clusters(monkeypatch):
     )
     assert len(events) == 1
     assert len(failures) == 2 and all("deferred by time budget" in f for f in failures)
+
+
+def test_pipeline_offers_open_calls_applies_verdicts_and_records_new_calls():
+    from datetime import datetime, timedelta, timezone
+    from intelligence.pipeline import enrich_clusters
+    from intelligence.forecasts import record_forecasts
+    from intelligence.llm.base import LLMResponse
+
+    config = load_intelligence_config().__class__(
+        enabled=True, model="test-model", max_items_per_run=1, min_relevance_score=50, timeout_seconds=5,
+    )
+    state = {}
+    [fid] = record_forecasts(
+        state, event_id="old", entities=["Binance"],
+        moves=["Likely: Binance publishes proof of reserves for migrated cold wallets"
+               " | Confirms if: Binance proof of reserves audit released | Kills it if: no audit"],
+        made_at=(datetime.now(timezone.utc) - timedelta(days=2)).isoformat(),
+    )
+    prompts = []
+
+    class Provider:
+        def generate(self, **kwargs):
+            prompts.append(kwargs["user"])
+            return LLMResponse(
+                '{"event_type":"announcement","event_summary":"proof of reserves","significance":"Routine.",'
+                f'"resolves":[{{"forecast_id":"{fid}","outcome":"confirmed","reason":"Audit released."}}],'
+                '"next_moves":["Possible: OKX follows with its own audit | Confirms if: OKX audit | Kills it if: none"],'
+                '"claims":[{"text":"The source reports it.","evidence":["source title"]}]}',
+                model="test-model",
+            )
+
+    events, failures = enrich_clusters(
+        [item(90, "binance proof of reserves audit for migrated cold wallets")], Provider(), config,
+        forecast_state=state,
+    )
+    assert failures == []
+    assert "OPEN FORECASTS" in prompts[0] and fid in prompts[0]
+    assert state["forecasts"][fid]["status"] == "confirmed"
+    assert events[0].forecast_resolutions[0].startswith("✅ Confirms our")
+    assert any(r["call"].startswith("OKX follows") and r["status"] == "open" for r in state["forecasts"].values())

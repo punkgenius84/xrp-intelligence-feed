@@ -24,6 +24,7 @@ class IntelligenceEvent:
     next_moves: list[str] = field(default_factory=list)
     storyline: str = ""
     storyline_recap: str = ""
+    forecast_resolutions: list[str] = field(default_factory=list)
 
 
 def event_from_analysis(
@@ -86,6 +87,7 @@ def event_to_dict(event: IntelligenceEvent) -> dict:
         "next_moves": list(event.next_moves),
         "storyline": event.storyline,
         "storyline_recap": event.storyline_recap,
+        "forecast_resolutions": list(event.forecast_resolutions),
     }
 
 
@@ -198,4 +200,7 @@ def event_from_dict(value: dict) -> IntelligenceEvent:
         ] if isinstance(value.get("next_moves"), list) else [],
         storyline=value.get("storyline") if isinstance(value.get("storyline"), str) else "",
         storyline_recap=value.get("storyline_recap") if isinstance(value.get("storyline_recap"), str) else "",
+        forecast_resolutions=[
+            item for item in value.get("forecast_resolutions", []) if isinstance(item, str)
+        ] if isinstance(value.get("forecast_resolutions"), list) else [],
     )

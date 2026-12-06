@@ -182,3 +182,10 @@ def test_tracking_parameters_are_stripped_from_links():
     assert _strip_tracking(url) == "https://cointelegraph.com/news/x"
     assert _strip_tracking("https://example.com/a?id=5&utm_source=x") == "https://example.com/a?id=5"
     assert _strip_tracking("https://example.com/a") == "https://example.com/a"
+
+
+def test_scorecard_lines_render_near_top():
+    event = replace(make_event(), forecast_resolutions=["✅ Confirms our Dec 5 call (Likely): Binance publishes reserves"])
+    lines = format_intelligence_event(event).splitlines()
+    assert lines[2] == "**Scorecard:**"
+    assert lines[3].startswith("• ✅ Confirms our Dec 5 call")
