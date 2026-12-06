@@ -12,9 +12,9 @@ def _step_block(contents: str, marker: str) -> str:
     return contents[start:] if end < 0 else contents[start:end]
 
 
-def test_workflow_uses_staggered_quarter_hour_schedule():
+def test_workflow_keeps_github_schedule_as_two_hour_backup():
     contents = WORKFLOW.read_text(encoding="utf-8")
-    assert 'cron: "8,23,38,53 * * * *"' in contents
+    assert 'cron: "37 */2 * * *"' in contents
 
 
 def test_workflow_restores_and_saves_both_persistent_state_files():
@@ -293,3 +293,13 @@ def test_hosted_llm_skips_ollama_setup_and_passes_keys_from_secrets():
     run = _step_block(contents, "run: python main.py")
     assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in run
     assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in run
+
+
+def test_watchdog_runs_on_live_runs_before_snapshot_with_least_privilege():
+    contents = WORKFLOW.read_text(encoding="utf-8")
+    watchdog = _step_block(contents, "name: Run timing watchdog")
+    assert "python scripts/run_watchdog.py" in watchdog
+    assert "github.event_name == 'schedule'" in watchdog
+    assert contents.index("name: Run timing watchdog") < contents.index("name: Snapshot state to bot-state branch")
+    assert "actions: read" in contents
+    assert contents.index("name: Mark run start") < contents.index("python main.py")
