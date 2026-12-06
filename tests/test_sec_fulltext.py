@@ -110,3 +110,10 @@ def test_falls_back_to_unfiltered_query_and_filters_forms_locally():
     result = SECEdgarFullTextDiscovery({**SOURCE, "search_terms": ['"XRP"']}, http=http, now=lambda: NOW).collect({})
     assert "category=custom" in http.urls[0] and "forms=" not in http.urls[1]
     assert [c.title for c in result.candidates] == ["REGIONAL BANCORP files 10-Q mentioning XRP"]
+
+
+def test_empty_lists_from_earlier_empty_runs_still_mean_baseline():
+    state = {"sources": {"sec-edgar-fulltext": {"pagination": {KNOWN_FILERS_KEY: {'"XRP"': [], '"RLUSD"': []}}}}}
+    http = FakeHttp({"XRP": payload(hit("0001234567-26-000111", "98765", "REGIONAL BANCORP"))})
+    result = SECEdgarFullTextDiscovery(SOURCE, http=http, now=lambda: NOW).collect(state)
+    assert "first filing" not in result.candidates[0].summary

@@ -87,12 +87,15 @@ class OpenAICompatibleProvider:
 
         for attempt in range(2):
             self._pace()
+            started = time.monotonic()
             try:
                 response = self._session.post(
                     self.endpoint, json=payload, headers=headers, timeout=self.timeout,
                 )
             except requests.RequestException as exc:
+                print(f"LLM call: {self.name} failed after {time.monotonic() - started:.1f}s ({exc.__class__.__name__})")
                 raise LLMUnavailable(f"{self.name} unavailable: {exc.__class__.__name__}") from exc
+            print(f"LLM call: {self.name} HTTP {response.status_code} in {time.monotonic() - started:.1f}s")
 
             if response.status_code == 429:
                 retry_after = _retry_after_seconds(response)
@@ -171,7 +174,9 @@ def build_provider_from_env(
         for model, interval in chain:
             providers.append(OpenAICompatibleProvider(
                 name=f"gemini/{model}", endpoint=endpoint, api_key=gemini_key, model=model,
-                timeout=timeout, min_interval_seconds=interval, max_rate_limit_wait=60.0,
+                # Gemini 429s are usually daily quota: hand off to the next model rather
+                # than sitting on a long Retry-After.
+                timeout=timeout, min_interval_seconds=interval, max_rate_limit_wait=10.0,
                 session=session,
             ))
 
@@ -193,7 +198,7 @@ def build_provider_from_env(
             # Groq's free tier caps tokens per minute; our prompts are large, so pace hard
             # and wait out a 429 rather than failing the item.
             min_interval_seconds=float(os.getenv("GROQ_MIN_INTERVAL", "15")),
-            max_rate_limit_wait=65.0,
+            max_rate_limit_wait=20.0,
             session=session,
         ))
     if gemini_key and not os.getenv("GEMINI_MODELS", "").strip():

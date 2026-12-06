@@ -879,3 +879,28 @@ def test_enrichment_tags_storyline_feeds_context_and_builds_recap():
     assert events[0].storyline == "Post-quantum crypto security"
     assert events[0].storyline_recap.startswith("development #2")
     assert "Ripple moves faster on quantum safety" in events[0].storyline_recap
+
+
+def test_time_budget_defers_remaining_clusters(monkeypatch):
+    from intelligence import pipeline
+    from intelligence.llm.base import LLMResponse
+
+    config = load_intelligence_config().__class__(
+        enabled=True, model="test-model", max_items_per_run=3, min_relevance_score=50, timeout_seconds=5,
+    )
+    import itertools
+    ticks = itertools.count(0, 40)  # every clock read advances 40s
+    monkeypatch.setattr(pipeline.time, "monotonic", lambda: float(next(ticks)))
+    monkeypatch.setenv("INTELLIGENCE_TIME_BUDGET_SECONDS", "60")
+
+    class Provider:
+        def generate(self, **kwargs):
+            return LLMResponse(
+                '{"event_type":"announcement","event_summary":"done","significance":"Routine.",'
+                '"claims":[{"text":"The source reports it.","evidence":["source title"]}]}', model="m")
+
+    events, failures = pipeline.enrich_clusters(
+        [item(90, "alpha story one"), item(80, "beta story two"), item(70, "gamma story three")], Provider(), config,
+    )
+    assert len(events) == 1
+    assert len(failures) == 2 and all("deferred by time budget" in f for f in failures)

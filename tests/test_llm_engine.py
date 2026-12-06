@@ -941,3 +941,19 @@ def test_significance_may_name_tracked_players_but_not_invent_numbers():
         analyze_item(source, provider_for("Routine, but custody fees rose 40% last quarter."))
     with pytest.raises(LLMError, match="unsupported factual anchor"):
         analyze_item(source, provider_for("Routine.", "Ripple holds 12 billion in escrow."))
+
+
+def test_uncertainties_may_use_words_and_names_but_not_invented_numbers():
+    from intelligence.llm.schemas import Claim, IntelligenceAnalysis
+    evidence = {"source publisher": "SEC", "source title": "Acme files 8-K mentioning XRP",
+                "source summary": "Acme filed an 8-K mentioning XRP."}
+    ok = IntelligenceAnalysis(
+        event_type="filing", event_summary="Acme filed an 8-K mentioning XRP.",
+        claims=[Claim(text="Acme filed an 8-K mentioning XRP.", evidence=["source summary"])],
+        uncertainties=["Whether Ripple is a counterparty is not stated."],
+    )
+    assert _validate_metadata_anchors(ok, evidence) is ok
+    from dataclasses import replace
+    bad = replace(ok, uncertainties=["Whether the 250 million deal closes is unclear."])
+    with pytest.raises(LLMError, match="uncertainties"):
+        _validate_metadata_anchors(bad, evidence)
