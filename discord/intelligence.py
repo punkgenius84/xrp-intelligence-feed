@@ -32,6 +32,18 @@ def _clean_sentences(value: str, limit: int) -> str:
     return (cut[:word_end] if word_end > 0 else cut).rstrip(",;:") + "…"
 
 
+def _strip_tracking(url: str) -> str:
+    """Drop utm_* and similar tracking parameters from links shown in Discord."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    parts = urlsplit(url)
+    if not parts.query:
+        return url
+    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+            if not k.casefold().startswith(("utm_", "mc_", "fbclid", "gclid", "ref_src"))]
+    return urlunsplit(parts._replace(query=urlencode(kept)))
+
+
 def _comparable(value: str) -> str:
     return "".join(ch for ch in str(value).casefold() if ch.isalnum())
 
@@ -85,7 +97,7 @@ def format_intelligence_event(
             published = str(evidence.published_at or "").strip()[:10]
             metadata = f"{source_kind} · {label}" + (f" · {published}" if published else "")
             source_lines.append(f"• {metadata}")
-            url = str(evidence.url or "").strip()
+            url = _strip_tracking(str(evidence.url or "").strip())
             if url.startswith("https://") and not any(char.isspace() for char in url):
                 source_lines.append(f"  {url}")
     sections["sources"] = source_lines
@@ -122,7 +134,7 @@ def format_intelligence_event(
         header = "**Next probable moves (analyst forecast, not fact):**"
         moves: list[str] = []
         for move in event.next_moves[:MAX_NEXT_MOVES]:
-            line = f"• {_clean(move, 360)}"
+            line = f"• {_clean_sentences(move, 360)}"
             needed = len(line) + 1 + (0 if moves else len(header) + 1)
             if needed > remaining() - sum(len(m) + 1 for m in moves):
                 break

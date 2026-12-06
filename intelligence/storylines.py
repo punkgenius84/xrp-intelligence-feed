@@ -72,6 +72,33 @@ def format_storyline_context(storylines: dict | None, *, now: datetime | None = 
     return "\n".join(lines)
 
 
+_GENERIC_WORDS = {
+    "crypto", "cryptocurrency", "digital", "asset", "assets", "market", "markets", "security",
+    "securities", "regulation", "regulatory", "news", "update", "updates", "industry", "global",
+    "us", "u", "s", "the", "and", "of", "for", "in", "on", "new", "policy", "sector", "finance",
+    "financial", "institutional", "adoption", "growth", "risk", "risks", "pressure", "push",
+}
+
+
+def storyline_fits(storylines: dict, name: str, text: str) -> bool:
+    """Guard against the analyst reusing an existing storyline that doesn't fit.
+
+    Seen live: a Treasury-bill story was filed under "Post-quantum crypto security".
+    Reusing an existing storyline requires at least one distinctive word of its name
+    (not "crypto", "market", "security"...) to appear in the development's own text.
+    New storyline names are always accepted.
+    """
+    slug = storyline_slug(name)
+    if slug not in storylines:
+        return True
+    words = {w for w in re.findall(r"[a-z0-9]+", str(name).casefold()) if w not in _GENERIC_WORDS and len(w) > 2}
+    if not words:
+        return True
+    haystack = set(re.findall(r"[a-z0-9]+", str(text).casefold()))
+    stems = {w[:6] for w in haystack}
+    return any(w in haystack or w[:6] in stems for w in words)
+
+
 def record_storyline_event(
     storylines: dict,
     name: str,
