@@ -136,3 +136,30 @@ def test_secondary_evidence_is_labeled_as_reporting_not_primary():
     event.evidence[1] = replace(event.evidence[1], source_quality="secondary")
     message = format_intelligence_event(event)
     assert "Independent reporting · Company response" in message
+
+
+def test_long_event_fits_discord_limit_and_never_loses_source_links():
+    google = "https://news.google.com/rss/articles/" + "CBMi" + "x" * 240 + "?oc=5"
+    long_sentence = "Circle is expanding regional distribution for USDC into African corridors. "
+    base = make_event()
+    event = replace(
+        base,
+        summary="Luno has partnered with Circle to explore the role of USDC in Africa. " * 3,
+        significance=long_sentence * 20,
+        xrp_angle="Deepening USDC liquidity competes with XRP as a bridge asset. " * 6,
+        next_moves=[f"Likely: move {i} " + "y" * 250 + " | Confirms if: a | Kills it if: b" for i in range(3)],
+        claims=[Claim(text=f"Claim number {i} " + "z" * 200, certainty="high", evidence=["source title"]) for i in range(4)],
+        uncertainties=["The source does not provide production volumes " + "w" * 150] * 3,
+        evidence=[
+            replace(base.evidence[0], url=google, title="T" * 200),
+            replace(base.evidence[1], url=google + "2", title="U" * 200),
+        ],
+    )
+    message = format_intelligence_event(event)
+    assert len(message) <= 2000
+    assert google in message and google + "2" in message  # links always survive
+    assert "**Sources:**" in message
+    for line in message.splitlines():
+        assert line.strip() not in {"•", "• *"}  # no half-built bullets
+    why = next(line for line in message.splitlines() if line.startswith("**Why it matters:**"))
+    assert why.endswith(".") or why.endswith("…")  # trimmed on a sentence/word boundary

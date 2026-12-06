@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from datetime import timezone
 from hashlib import sha256
 import json
@@ -13,6 +15,7 @@ from .event_clustering import EventCluster, cluster_related_items
 from .events import IntelligenceEvent, event_from_analysis
 from .llm.base import LLMError, LLMProvider
 from .llm.enrichment import analyze_cluster, analyze_item
+from .article_text import attach_article_text
 
 
 def event_id_for(item: NewsItem) -> str:
@@ -161,6 +164,9 @@ def enrich_clusters(
     )[:10]
 
     clusters = cluster_related_items(selected)
+    if os.environ.get("ARTICLE_TEXT", "").strip().lower() in {"1", "true", "yes", "on"}:
+        # Give the analyst the article, not just the headline (enabled in the workflow).
+        attach_article_text(selected)
     print(
         "Intelligence enrichment: "
         f"selected_items={len(selected)} clusters={len(clusters)} "

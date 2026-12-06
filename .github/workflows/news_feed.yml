@@ -255,6 +255,8 @@ jobs:
           # Analyze a wider candidate set so clustering can connect related developments beyond the top five.
           INTELLIGENCE_MAX_ITEMS: "12"
           INTELLIGENCE_MIN_SCORE: "30"
+          # Fetch full article text for the items being analyzed (direct links only).
+          ARTICLE_TEXT: "true"
           # The runtime config previously overrode Ollama’s 300s provider default with 45s.
           INTELLIGENCE_TIMEOUT: "300"
           OLLAMA_ENDPOINT: "http://127.0.0.1:11434/api/chat"
