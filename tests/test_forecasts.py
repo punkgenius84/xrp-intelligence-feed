@@ -88,3 +88,33 @@ def test_backfill_seeds_once_and_skips_superseded():
     # empty store still leaves the key so it never re-runs
     empty = {"events": {}}
     assert backfill_forecasts(empty) == 0 and empty["forecasts"] == {}
+
+
+def test_stale_items_skipped_unless_tied_to_history():
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from intelligence.pipeline import skip_stale_without_history
+    now = datetime(2026, 12, 6, 20, tzinfo=timezone.utc)
+    old = now - timedelta(days=5)
+
+    def item(title, when, summary=""):
+        return SimpleNamespace(title=title, summary=summary, published_at=when,
+                               collected_at=None, relevance_score=50, source="x")
+
+    fresh = item("Luno partners with Circle", now - timedelta(hours=2))
+    stale_plain = item("Paribu and Circle Sign MOU to Explore USDC Access", old)
+    stale_history = item("DBS and Circle Expand Institutional Access to USDC", old)
+    undated = item("Undated official notice", None)
+    state = {"forecasts": {"fc-1": {
+        "status": "open", "event_id": "evt-x", "made_at": (now - timedelta(days=2)).isoformat(),
+        "likelihood": "Likely", "entities": ["Christian Larsen"],
+        "call": "Ripple and Christian Larsen file a reply brief", "confirm": "reply brief on docket",
+        "kill": "settlement"}}}
+    stale_forecast = item("Christian Larsen reply brief filed", old, "reply brief on the docket")
+
+    kept, skipped = skip_stale_without_history(
+        [fresh, stale_plain, stale_history, undated, stale_forecast], 3, state, now=now)
+    assert kept == [fresh, stale_history, undated, stale_forecast]
+    assert skipped == [stale_plain]
+    # disabled when max age is 0
+    assert skip_stale_without_history([stale_plain], 0, state, now=now) == ([stale_plain], [])

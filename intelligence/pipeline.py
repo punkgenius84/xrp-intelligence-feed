@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import re
 import time
 
 from models import NewsItem
@@ -16,6 +17,7 @@ from .events import IntelligenceEvent, event_from_analysis
 from .llm.base import LLMError, LLMProvider
 from .llm.enrichment import analyze_cluster, analyze_item
 from .article_text import attach_article_text
+from .historical_context import _context_alias_weight, load_historical_context
 from .storylines import record_storyline_event, storyline_fits
 from .forecasts import (EXPIRY_DAYS, apply_resolutions, expire_forecasts, open_forecast_context,
                         record_forecasts, resolution_lines)
@@ -49,6 +51,55 @@ def _published_timestamp(item: NewsItem) -> float:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.timestamp()
+
+
+def _item_time(item: NewsItem) -> datetime | None:
+    value = getattr(item, "published_at", None) or getattr(item, "collected_at", None)
+    if value is None:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def history_tie(item: NewsItem, forecast_state: dict | None = None) -> str:
+    """Why an old item still deserves analysis, or "" if it has no tie to stored history.
+
+    Ties: it could settle an open forecast call, or it names a specific subject from the
+    curated historical record (generic aliases such as "XRP" or "Ripple" do not count).
+    """
+    text = f"{getattr(item, 'title', '')}\n{getattr(item, 'summary', '')[:2000]}"
+    if forecast_state is not None and open_forecast_context(forecast_state, text)[1]:
+        return "open forecast"
+    for record in load_historical_context():
+        for alias in record.get("aliases", []):
+            if _context_alias_weight(alias) >= 2 and re.search(
+                r"(?<!\w)" + re.escape(alias.strip()) + r"(?!\w)", text, flags=re.IGNORECASE
+            ):
+                return f"history: {alias}"
+    return ""
+
+
+def skip_stale_without_history(
+    items: list[NewsItem], max_age_days: int, forecast_state: dict | None = None,
+    *, now: datetime | None = None,
+) -> tuple[list[NewsItem], list[NewsItem]]:
+    """Drop items too old to post unless they tie into stored history (max_age_days=0 disables)."""
+    if max_age_days <= 0:
+        return list(items), []
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=max_age_days)
+    kept: list[NewsItem] = []
+    skipped: list[NewsItem] = []
+    for item in items:
+        stamp = _item_time(item)
+        if stamp is None or stamp >= cutoff:
+            kept.append(item)
+            continue
+        tie = history_tie(item, forecast_state)
+        if tie:
+            print(f"Intelligence: keeping {max_age_days}+ day-old item for history ({tie}): {item.title[:120]}")
+            kept.append(item)
+        else:
+            skipped.append(item)
+    return kept, skipped
 
 
 def select_items(
@@ -155,6 +206,7 @@ def enrich_clusters(
     historical_theses: dict | None = None,
     storylines: dict | None = None,
     forecast_state: dict | None = None,
+    max_age_days: int = 0,
 ) -> tuple[list[IntelligenceEvent], list[str]]:
     events: list[IntelligenceEvent] = []
     failures: list[str] = []
@@ -162,6 +214,12 @@ def enrich_clusters(
         expired = expire_forecasts(forecast_state)
         if expired:
             print(f"Forecasts: {expired} open call(s) expired unresolved after {EXPIRY_DAYS} days")
+    items, skipped_stale = skip_stale_without_history(items, max_age_days, forecast_state)
+    if skipped_stale:
+        print(f"Intelligence: skipped {len(skipped_stale)} item(s) older than {max_age_days} days "
+              "with no tie to stored history or open forecasts (too old to post; saves AI quota)")
+        for item in skipped_stale[:5]:
+            print(f"  skipped stale: [{item.relevance_score}] {item.title[:140]} — {item.source}")
     selected = select_items(items, config)
     near_misses = sorted(
         (item for item in items if item.relevance_score < config.min_relevance_score),
