@@ -104,6 +104,35 @@ def _parse_date(value: object, numeric_date_order: str = "mdy") -> datetime | No
     return None
 
 
+_CARD_TAG = re.compile(r"^(?:(?:press|media|news)\s+releases?|siaran\s+akhbar)$", re.IGNORECASE)
+
+
+def _strip_card_chrome(title: str) -> str:
+    """Drop a leading card date and category badges that whole-card anchors pull into titles.
+
+    e.g. "5 Nov 2026 Press Release Monetary Policy Statement Press Release" becomes
+    "Monetary Policy Statement". Titles never shrink to nothing.
+    """
+    if not title:
+        return title
+    original = title
+    lead = _DATE_RE.match(title)
+    if lead:
+        title = title[lead.end():].strip(" -|\u2013\u2014:")
+    for _ in range(2):
+        words = title.split()
+        for size in (3, 2):
+            if len(words) > size and _CARD_TAG.match(" ".join(words[:size])):
+                title = " ".join(words[size:])
+                break
+        words = title.split()
+        for size in (3, 2):
+            if len(words) > size and _CARD_TAG.match(" ".join(words[-size:])):
+                title = " ".join(words[:-size])
+                break
+    return title.strip() or original
+
+
 def _official_article(source: dict[str, Any], href: object) -> tuple[str, str] | None:
     if not isinstance(href, str) or not href.strip():
         return None
@@ -660,7 +689,7 @@ def _parse_page(
         )
         if nested_heading is not None:
             anchor_title_markup = nested_heading.group("title")
-        title = _clean(re.sub(r"<[^>]+>", " ", anchor_title_markup))
+        title = _strip_card_chrome(_clean(re.sub(r"<[^>]+>", " ", anchor_title_markup)))
         normalized_title = re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
         if not title or normalized_title in generic_titles:
             opening_tag = match.group(0).split(">", 1)[0] + ">"

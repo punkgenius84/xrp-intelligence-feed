@@ -17,6 +17,9 @@ FDIC_URL = "https://www.fdic.gov/news/press-releases"
 FDIC_HOST = "www.fdic.gov"
 _MAX_PAGE_FETCHES = 3
 _MAX_HTTP_ATTEMPTS = 9
+# How deep the listing may be searched for a saved boundary before it is treated as
+# lost (renamed or withdrawn release) and the frontier is re-anchored on page 0.
+_MAX_RECOVERY_PAGE = 5
 _ROUTE = re.compile(r"^/news/press-releases/(20\d{2})/((?:[a-z0-9]+(?:-[a-z0-9]+)*)|(?:pr\d{5}\.html))/?$")
 
 
@@ -397,18 +400,41 @@ class FDICPressReleasesDiscovery:
                     return index
             return None
 
+        def reanchor(reason: str) -> DiscoveryResult:
+            # The saved boundary can no longer be found (FDIC renamed or withdrew that
+            # release, or the listing was rebuilt). Searching ever deeper never recovers,
+            # so re-anchor on the newest page-0 row and emit page 0; downstream seen-state
+            # dedup drops anything already delivered.
+            print(f"FDIC frontier reset: {reason}; re-anchoring on the newest listed release")
+            for row in page0[:self.source["max_items"]]:
+                candidates.setdefault(row["native_id"], self._candidate(row, self._page_url(0), fetched_at))
+            progress = {"boundary_id": page0[0]["native_id"], "deep_page_hint": 1, "frontier_status": "active"}
+            return DiscoveryResult(self.source_id, self.discovery_method, "success",
+                                   list(candidates.values()), fetched_at, [], request_updates,
+                                   {"page_fetches": page_fetches, "fdic_pages_probed": list(pages_probed),
+                                    "fdic_press_releases": progress})
+
         boundary_page = 0 if index_of(page0, boundary) is not None else None
+        if boundary_page is None and page0 and hint > _MAX_RECOVERY_PAGE:
+            return reanchor(f"boundary {boundary!r} not found within {_MAX_RECOVERY_PAGE} pages")
         if boundary_page is None:
             for page in (hint, hint + 1):
                 if page_fetches >= _MAX_PAGE_FETCHES:
                     break
+                errors_before = len(errors)
                 ok, unchanged = request_page(page)
+                if not ok and page0:
+                    # A deep page past the end of the listing is not a source failure.
+                    del errors[errors_before:]
+                    return reanchor(f"deep page {page} is past the end of the listing")
                 if not ok or unchanged:
                     break
                 if index_of(rows_by_page[page], boundary) is not None:
                     boundary_page = page
                     break
                 if not rows_by_page[page]:
+                    if page0:
+                        return reanchor(f"deep page {page} is empty")
                     break
 
         if errors:

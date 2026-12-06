@@ -267,19 +267,42 @@ def test_missing_boundary_does_not_claim_page_zero_rows_as_new():
                      response(listing(("/news/press-releases/2026/other", "Other"))),
                      response(b'<html><body><main><div class="view-empty">No results found.</div></main></body></html>')])
     result = adapter(http).collect(state(hint=1))
-    assert result.candidates == []
-    assert result.status == "empty"
+    # The boundary is nowhere in the listing and the listing ended: it is lost, so the
+    # frontier re-anchors on page 0 (seen-state dedup downstream drops repeats).
+    assert result.status == "success" and result.errors == []
+    assert [c.source_native_id for c in result.candidates] == ["2026/new"]
     assert result.pagination["fdic_pages_probed"] == [0, 1, 2]
-    assert result.pagination["fdic_press_releases"]["boundary_id"] == state()["sources"][FDIC_SOURCE_ID]["pagination"]["fdic_press_releases"]["boundary_id"]
+    assert result.pagination["fdic_press_releases"] == {
+        "boundary_id": "2026/new", "deep_page_hint": 1, "frontier_status": "active"}
 
 
-def test_empty_deep_page_is_not_boundary_expiration():
+def test_empty_deep_page_reanchors_lost_boundary():
     http = FakeHttp([response(listing(("/news/press-releases/2026/new", "New"))),
                      response(b'<html><body><main><div class="view-empty">No results found.</div></main></body></html>')])
     result = adapter(http).collect(state(hint=1))
     assert result.pagination["fdic_pages_probed"] == [0, 1]
     assert result.pagination["fdic_press_releases"]["frontier_status"] == "active"
-    assert result.pagination["fdic_press_releases"]["boundary_id"] == "2026/fdic-publishes-july-enforcement-actions"
+    assert result.pagination["fdic_press_releases"]["boundary_id"] == "2026/new"
+
+
+def test_runaway_deep_hint_reanchors_without_probing():
+    """Live failure: hint had crept to page 50 past the end of the listing."""
+    http = FakeHttp([response(listing(("/news/press-releases/2026/new", "New"),
+                                      ("/news/press-releases/2026/older", "Older")))])
+    result = adapter(http).collect(state(hint=50))
+    assert result.status == "success" and result.errors == []
+    assert result.pagination["fdic_pages_probed"] == [0]
+    assert {c.source_native_id for c in result.candidates} == {"2026/new", "2026/older"}
+    assert result.pagination["fdic_press_releases"]["boundary_id"] == "2026/new"
+    assert result.pagination["fdic_press_releases"]["deep_page_hint"] == 1
+
+
+def test_unrecognizable_deep_page_reanchors_instead_of_failing():
+    http = FakeHttp([response(listing(("/news/press-releases/2026/new", "New"))),
+                     response(b'<html><body><main><p>Something else entirely</p></main></body></html>')])
+    result = adapter(http).collect(state(hint=3))
+    assert result.status == "success" and result.errors == []
+    assert result.pagination["fdic_press_releases"]["boundary_id"] == "2026/new"
 
 
     
