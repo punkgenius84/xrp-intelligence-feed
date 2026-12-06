@@ -267,7 +267,9 @@ jobs:
           # Set it as a repository variable named SEC_CONTACT_EMAIL.
           SEC_CONTACT_EMAIL: ${{ vars.SEC_CONTACT_EMAIL }}
           # The runtime config previously overrode Ollama’s 300s provider default with 45s.
-          INTELLIGENCE_TIMEOUT: "300"
+          INTELLIGENCE_TIMEOUT: "90"
+          # Stop starting new analyses after 7 minutes; leftovers roll to the next run.
+          INTELLIGENCE_TIME_BUDGET_SECONDS: "420"
           OLLAMA_ENDPOINT: "http://127.0.0.1:11434/api/chat"
           OLLAMA_MODEL: "qwen2.5:3b"
           # Hosted analysts: Gemini first, Groq as automatic fallback. Leave unset to keep Ollama.

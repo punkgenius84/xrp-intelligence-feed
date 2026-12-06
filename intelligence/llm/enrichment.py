@@ -318,8 +318,6 @@ def _validate_metadata_anchors(
     analysis_context = f"{source_text}\n{historical_context}"
     fields = [
         ("event_summary", analysis.event_summary, source_text),
-        *[(f"conflicts[{index}]", value, source_text) for index, value in enumerate(analysis.conflicts)],
-        *[(f"uncertainties[{index}]", value, source_text) for index, value in enumerate(analysis.uncertainties)],
     ]
     for field_name, value, allowed_text in fields:
         # Analysis may name well-known tracked players (Ripple, SEC, Bitcoin...) and
@@ -348,10 +346,14 @@ def _validate_metadata_anchors(
     # name check rejected "African" for an Africa story. They may NOT invent amounts or
     # percentages. XRP/Ripple involvement is still policed by the event-metadata guard.
     forward_fields = [("significance", analysis.significance), ("xrp_angle", analysis.xrp_angle)] + [
+        (f"conflicts[{index}]", value) for index, value in enumerate(analysis.conflicts)
+    ] + [
+        (f"uncertainties[{index}]", value) for index, value in enumerate(analysis.uncertainties)
+    ] + [
         (f"next_moves[{index}]", value) for index, value in enumerate(analysis.next_moves)
     ]
     for field_name, value in forward_fields:
-        if field_name == "significance":
+        if field_name == "significance" or field_name.startswith(("conflicts", "uncertainties")):
             # Significance describes what happened: no number, date or identifier may
             # appear unless the source or supplied history contains it.
             candidates = [t for t in _metadata_anchor_tokens(value) if re.search(r"\d", t)]

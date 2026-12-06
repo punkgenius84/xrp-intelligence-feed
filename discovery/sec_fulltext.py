@@ -154,7 +154,8 @@ class SECEdgarFullTextDiscovery:
 
         stored = (((source_state or {}).get("sources") or {}).get(self.source_id) or {}).get("pagination") or {}
         known: dict[str, list[str]] = stored.get(KNOWN_FILERS_KEY) if isinstance(stored.get(KNOWN_FILERS_KEY), dict) else {}
-        baseline = not known  # first run: learn who already files about XRP, flag nobody
+        # First run (or only empty runs so far): learn who already files about XRP, flag nobody.
+        baseline = not any(isinstance(ciks, list) and ciks for ciks in known.values())
         start = (fetched_at - timedelta(days=self.source["lookback_days"])).date().isoformat()
         end = fetched_at.date().isoformat()
 

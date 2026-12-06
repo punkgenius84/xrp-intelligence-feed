@@ -206,7 +206,16 @@ def enrich_clusters(
         for reason in item.score_reasons[:6]:
             print(f"  score_reason={reason}")
 
+    # Hard cap on analysis time so a run never backs up behind the 15-minute timer.
+    # Unanalyzed items stay eligible and are picked up by the next run.
+    budget = float(os.environ.get("INTELLIGENCE_TIME_BUDGET_SECONDS", "0") or 0)
+    loop_started = time.monotonic()
     for index, cluster in enumerate(clusters, start=1):
+        if budget and time.monotonic() - loop_started > budget:
+            deferred = len(clusters) - index + 1
+            print(f"Intelligence time budget: {budget:.0f}s used; deferring {deferred} cluster(s) to the next run")
+            failures.extend(f"{c.cluster_id}: deferred by time budget" for c in clusters[index - 1:])
+            break
         started = time.monotonic()
         identity = cluster.cluster_id
         member_titles = " | ".join(item.title[:180] for item in cluster.members)
