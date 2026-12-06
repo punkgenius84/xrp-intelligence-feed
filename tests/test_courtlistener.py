@@ -60,6 +60,8 @@ def test_collect_builds_candidates_and_records_query_time(monkeypatch):
     assert "case no. 4:26-cv-01234" in exhibit.summary
     assert result.pagination[LAST_QUERY_KEY] == NOW.isoformat()
     assert "type=r" in session.calls[0][0] and "Authorization" not in session.calls[0][1]
+    assert "entry_date_filed_after=2026-11-29" in session.calls[0][0]
+    assert "&filed_after=" not in session.calls[0][0]
 
 
 def test_throttles_to_once_per_interval_and_uses_token_when_set(monkeypatch):
