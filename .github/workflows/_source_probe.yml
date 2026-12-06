@@ -1,0 +1,14 @@
+name: source-probe
+on:
+  push:
+    branches: [source-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests && python scripts/_source_probe.py
