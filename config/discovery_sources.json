@@ -904,6 +904,75 @@
         "https://s1.ripple.com:51234/",
         "https://s2.ripple.com:51234/"
       ]
+    },
+    {
+      "source_id": "courtlistener-recap",
+      "name": "Federal court dockets (CourtListener)",
+      "authority_tier": 1,
+      "category": "legal",
+      "discovery_method": "courtlistener_recap_search",
+      "source_url": "https://www.courtlistener.com/api/rest/v4/search/",
+      "enabled": true,
+      "query": "\"Ripple Labs\" OR \"XRP\" OR \"RLUSD\" OR \"Ripple National Trust\"",
+      "lookback_days": 7,
+      "min_interval_minutes": 60,
+      "max_items": 10
+    },
+    {
+      "source_id": "reuters-leak-alerts",
+      "name": "Reuters (scoops and leak reporting)",
+      "authority_tier": 2,
+      "category": "leak_alert",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Areuters.com%20%28%22people%20familiar%22%20OR%20%22familiar%20with%20the%20matter%22%20OR%20%22internal%20memo%22%20OR%20leaked%20OR%20%22documents%20reviewed%22%20OR%20%22obtained%20by%22%20OR%20%22according%20to%20a%20person%22%29%20%28Ripple%20OR%20XRP%20OR%20RLUSD%20OR%20stablecoin%20OR%20SEC%20OR%20crypto%29%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 7,
+      "max_items": 50,
+      "publisher_host": "reuters.com",
+      "publisher_name": "Reuters",
+      "context_hint": "Scoop/leak reporting: information sourced to unnamed people or non-public documents; treat as reported, not confirmed."
+    },
+    {
+      "source_id": "bloomberg-leak-alerts",
+      "name": "Bloomberg (scoops and leak reporting)",
+      "authority_tier": 2,
+      "category": "leak_alert",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Abloomberg.com%20%28%22people%20familiar%22%20OR%20%22familiar%20with%20the%20matter%22%20OR%20%22internal%20memo%22%20OR%20leaked%20OR%20%22documents%20reviewed%22%20OR%20%22obtained%20by%22%20OR%20%22according%20to%20a%20person%22%29%20%28Ripple%20OR%20XRP%20OR%20RLUSD%20OR%20stablecoin%20OR%20SEC%20OR%20crypto%29%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 7,
+      "max_items": 50,
+      "publisher_host": "bloomberg.com",
+      "publisher_name": "Bloomberg",
+      "context_hint": "Scoop/leak reporting: information sourced to unnamed people or non-public documents; treat as reported, not confirmed."
+    },
+    {
+      "source_id": "coindesk-leak-alerts",
+      "name": "CoinDesk (scoops and leak reporting)",
+      "authority_tier": 2,
+      "category": "leak_alert",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Acoindesk.com%20%28%22people%20familiar%22%20OR%20%22familiar%20with%20the%20matter%22%20OR%20%22internal%20memo%22%20OR%20leaked%20OR%20%22documents%20reviewed%22%20OR%20%22obtained%20by%22%20OR%20%22according%20to%20a%20person%22%29%20%28Ripple%20OR%20XRP%20OR%20RLUSD%20OR%20stablecoin%20OR%20SEC%20OR%20crypto%29%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 7,
+      "max_items": 50,
+      "publisher_host": "coindesk.com",
+      "publisher_name": "CoinDesk",
+      "context_hint": "Scoop/leak reporting: information sourced to unnamed people or non-public documents; treat as reported, not confirmed."
+    },
+    {
+      "source_id": "theblock-leak-alerts",
+      "name": "The Block (scoops and leak reporting)",
+      "authority_tier": 2,
+      "category": "leak_alert",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Atheblock.co%20%28%22people%20familiar%22%20OR%20%22familiar%20with%20the%20matter%22%20OR%20%22internal%20memo%22%20OR%20leaked%20OR%20%22documents%20reviewed%22%20OR%20%22obtained%20by%22%20OR%20%22according%20to%20a%20person%22%29%20%28Ripple%20OR%20XRP%20OR%20RLUSD%20OR%20stablecoin%20OR%20SEC%20OR%20crypto%29%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 7,
+      "max_items": 50,
+      "publisher_host": "theblock.co",
+      "publisher_name": "The Block",
+      "context_hint": "Scoop/leak reporting: information sourced to unnamed people or non-public documents; treat as reported, not confirmed."
     }
   ]
 }
