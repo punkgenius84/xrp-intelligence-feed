@@ -66,3 +66,25 @@ def test_expiry_and_scorecard_counts_expired_as_misses():
     assert "• Likely: 1 confirmed, 0 killed, 1 expired, 0 open (50% hit)" in lines
     assert "• Possible: 0 confirmed, 0 killed, 0 expired, 1 open (no results yet)" in lines
     assert format_scorecard({}) == []
+
+
+def test_backfill_seeds_once_and_skips_superseded():
+    from intelligence.forecasts import backfill_forecasts
+    state = {"events": {
+        "evt-a": {"status": "active", "updated_at": "2026-12-05T10:00:00+00:00",
+                  "entities": ["Ripple"], "next_moves": [
+                      "Likely: Ripple files a reply brief | Confirms if: brief on docket | Kills it if: settlement"]},
+        "evt-b": {"status": "superseded", "updated_at": "2026-12-05T10:00:00+00:00",
+                  "entities": ["X"], "next_moves": ["Possible: X does Y | Confirms if: a | Kills it if: b"]},
+        "evt-c": {"status": "stale", "updated_at": "2026-12-04T10:00:00+00:00", "entities": []},
+    }}
+    assert backfill_forecasts(state) == 1
+    (fc,) = state["forecasts"].values()
+    assert fc["event_id"] == "evt-a" and fc["made_at"] == "2026-12-05T10:00:00+00:00"
+    assert fc["status"] == "open"
+    # second call is a no-op
+    assert backfill_forecasts(state) == 0
+    assert len(state["forecasts"]) == 1
+    # empty store still leaves the key so it never re-runs
+    empty = {"events": {}}
+    assert backfill_forecasts(empty) == 0 and empty["forecasts"] == {}

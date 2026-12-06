@@ -29,6 +29,7 @@ from intelligence.llm.hosted import build_provider_from_env, hosted_provider_con
 from intelligence.pipeline import enrich_clusters, select_items, restore_failed_items_for_retry
 from intelligence.events import event_to_dict
 from intelligence.theses import update_theses
+from intelligence.forecasts import backfill_forecasts
 
 from intelligence.buried_signals import detect_buried_signals
 from intelligence.entities import detect_entities
@@ -285,6 +286,9 @@ def run_pipeline(
             print(f"Intelligence lifecycle: marked {len(stale_ids)} event(s) stale")
         # Backfill and reconcile durable thesis records from existing event history.
         update_theses(intelligence_state_value, datetime.now().astimezone().isoformat())
+        seeded = backfill_forecasts(intelligence_state_value)
+        if seeded:
+            print(f"Forecasts: seeded {seeded} open call(s) from existing analyses")
 
     correlation_store = correlation_state or JsonCorrelationState()
     correlation_state_value = correlation_store.load()
