@@ -852,3 +852,39 @@ def test_intelligence_queue_health_does_not_warn_for_recent_entries(tmp_path):
 
     assert any("pending=1" in line and "oldest_age_hours=4.0" in line for line in output)
     assert not any("::warning::" in line for line in output)
+
+
+def test_same_story_from_news_and_official_source_posts_once_and_official_wins(tmp_path, monkeypatch):
+    from storage.intelligence_delivery_history import JsonIntelligenceDeliveryHistory
+    monkeypatch.setattr(
+        main, "JsonIntelligenceDeliveryHistory",
+        lambda: JsonIntelligenceDeliveryHistory(tmp_path / "intelligence_delivery_history.json"),
+    )
+    news = event(event_id="evt-news", summary="FinCEN has delayed a ban on U.S. fund transfers involving MEXC.")
+    news.event_type = "regulatory_action"
+    news.evidence = [replace(
+        news.evidence[0], source="CoinDesk", source_quality="secondary",
+        title="FinCEN delays U.S. transfer ban on crypto exchange MEXC over money laundering concerns",
+        url="https://example.com/coindesk",
+    )]
+    official = event(event_id="evt-official", summary="FinCEN extends the effective date of an order involving MEXC Global.")
+    official.event_type = "regulatory_action"
+    official.evidence = [replace(
+        official.evidence[0], source="FinCEN",
+        title="FinCEN Extends Effective Date of Order Prohibiting Certain Transmittals of Funds Involving MEXC Global",
+    )]
+    store = JsonIntelligenceOutboxState(tmp_path / "intelligence_outbox.json")
+    settings = SimpleNamespace(dry_run=False, webhook_url="https://discord.com/api/webhooks/test/token", max_posts=5)
+    sent = []
+
+    class FakeWebhook:
+        def __init__(self, url):
+            pass
+
+        def send(self, message):
+            sent.append(message)
+
+    monkeypatch.setattr(main, "DiscordWebhook", FakeWebhook)
+    main.publish_intelligence_events([news, official], settings, publish_enabled=True, outbox_store=store)
+    assert len(sent) == 1
+    assert "FinCEN Extends Effective Date" in sent[0]

@@ -64,7 +64,82 @@ def event_signature_keys(event: object) -> set[str]:
             summary_key = "event-summary:" + normalized_summary
             signatures.add(hashlib.sha256(summary_key.encode("utf-8")).hexdigest())
 
+    signatures.update(story_signature_keys(event))
     return signatures
+
+
+# Acronyms too common to identify one story on their own.
+_COMMON_ACRONYMS = {
+    "SEC", "CFTC", "OCC", "FDIC", "DOJ", "FBI", "IMF", "BIS", "ECB", "FED", "NYSE", "ETF", "ETP",
+    "ETFS", "USD", "USDC", "USDT", "XRP", "XRPL", "BTC", "ETH", "SOL", "ADA", "CEO", "CFO", "CTO",
+    "AML", "KYC", "API", "NFT", "DEX", "CEX", "DAO", "RWA", "CBDC", "GDP", "CPI", "FOMC", "FX",
+    "UK", "EU", "UAE", "USA", "US", "NEW", "THE", "AND", "FOR", "ACH", "OTC", "IPO", "AI", "DEFI",
+    "RLUSD", "MAS", "BNY", "DBS", "JPM", "HKMA", "FINRA", "IRS", "AMM", "LLC", "INC", "LTD",
+}
+_MONEY = re.compile(
+    r"\$\s?(\d+(?:[.,]\d+)?)\s*(billion|bn|million|mn|m|b)\b", re.IGNORECASE,
+)
+_KNOWN_ENTITY_NAMES: set[str] | None = None
+
+
+def _known_entity_names() -> set[str]:
+    """Lower-cased tracked entity names/aliases from config/entities.json (cached)."""
+    global _KNOWN_ENTITY_NAMES
+    if _KNOWN_ENTITY_NAMES is None:
+        names: set[str] = set()
+        try:
+            payload = json.loads(Path("config/entities.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            payload = {}
+        for group in payload.values() if isinstance(payload, dict) else []:
+            if isinstance(group, dict):
+                for name, aliases in group.items():
+                    for value in [name, *(aliases if isinstance(aliases, list) else [])]:
+                        if isinstance(value, str) and len(value) >= 3:
+                            names.add(value.casefold())
+        _KNOWN_ENTITY_NAMES = names
+    return _KNOWN_ENTITY_NAMES
+
+
+def story_signature_keys(event: object) -> set[str]:
+    """Story-level keys that catch one development published under different wording.
+
+    Example: DOJ posted the same $1.1B Binance forfeiture at two URLs with different
+    titles. Keys (only compared inside the 72-hour signature window):
+      * money amount (2 significant figures) + a tracked entity named in the text
+      * an uncommon ALL-CAPS name (e.g. MEXC) + the event type
+    """
+    texts = [str(getattr(event, "summary", "") or "")]
+    titles = [str(getattr(evidence, "title", "") or "") for evidence in getattr(event, "evidence", []) or []]
+    texts.extend(titles)
+    blob = " ".join(texts)
+    lowered = blob.casefold()
+    keys: set[str] = set()
+
+    amounts = set()
+    for number, unit in _MONEY.findall(blob):
+        try:
+            value = float(number.replace(",", ""))
+        except ValueError:
+            continue
+        value *= 1e9 if unit.casefold() in {"billion", "bn", "b"} else 1e6
+        if value >= 1e6:
+            amounts.add(f"{value:.1e}")
+    entities = {
+        name for name in _known_entity_names()
+        if re.search(r"(?<![\w])" + re.escape(name) + r"(?![\w])", lowered)
+    }
+    for amount in amounts:
+        for entity in entities:
+            keys.add("story-amount:" + amount + "|" + entity)
+
+    event_type = str(getattr(event, "event_type", "") or "")
+    for title in titles:
+        for token in re.findall(r"\b[A-Z]{3,6}\b", title):
+            if token not in _COMMON_ACRONYMS:
+                keys.add("story-name:" + token + "|" + event_type)
+
+    return {hashlib.sha256(key.encode("utf-8")).hexdigest() for key in keys}
 
 
 class JsonIntelligenceDeliveryHistory:

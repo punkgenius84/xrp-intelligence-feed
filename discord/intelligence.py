@@ -19,6 +19,19 @@ def _clean(value: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+def _clean_sentences(value: str, limit: int) -> str:
+    """Escape like _clean, but end on a full sentence (or word) when shortening."""
+    escaped = _clean(value, 10**6)
+    if len(escaped) <= limit:
+        return escaped
+    cut = escaped[: limit - 1]
+    sentence_end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if sentence_end >= limit * 0.5:
+        return cut[: sentence_end + 1]
+    word_end = cut.rfind(" ")
+    return (cut[:word_end] if word_end > 0 else cut).rstrip(",;:") + "…"
+
+
 def _comparable(value: str) -> str:
     return "".join(ch for ch in str(value).casefold() if ch.isalnum())
 
@@ -48,74 +61,103 @@ def format_intelligence_event(
     if not isinstance(significance, str):
         significance = ""
 
-    lines = [
-        f"**{_clean(event.event_type.replace('_', ' ').title(), 70)}**",
-        _clean(event.summary, 420),
-    ]
-    if significance.strip():
-        lines.append(
-            f"**{'Strategic read-through' if event.event_type == 'partnership' else 'Why it matters'}:** "
-            f"{_clean(significance, MAX_SIGNIFICANCE_LENGTH)}"
-        )
-    if event.xrp_angle.strip():
-        lines.append(f"**XRP angle:** {_clean(event.xrp_angle, 420)}")
-    if event.next_moves:
-        lines.append("**Next probable moves (analyst forecast, not fact):**")
-        for move in event.next_moves[:MAX_NEXT_MOVES]:
-            lines.append(f"• {_clean(move, 360)}")
+    # Build every section, then fit them into Discord's 2,000-character limit by
+    # priority. Required parts (headline, summary, sources with links) always fit; the
+    # analysis is trimmed at a sentence boundary instead of being chopped mid-word.
+    sections: dict[str, list[str]] = {}
+    sections["header"] = [f"**{_clean(event.event_type.replace('_', ' ').title(), 70)}**"]
+    sections["summary"] = [_clean(event.summary, 420)]
+    significance_label = (
+        "Strategic read-through" if event.event_type == "partnership" else "Why it matters"
+    )
     if status.strip().casefold() != "reported":
-        lines.append(f"**Status:** {_clean(status, 32)}")
+        sections["status"] = [f"**Status:** {_clean(status, 32)}"]
+    if superseded_by:
+        sections["updated_by"] = ["**Updated by:** " + _clean(", ".join(superseded_by[:3]), 140)]
+
+    source_lines: list[str] = []
+    if event.evidence:
+        source_lines.append("**Sources:**")
+        for evidence in event.evidence[:MAX_EVIDENCE]:
+            label = _clean(evidence.title, 90) or _clean(evidence.source, 80)
+            quality = str(evidence.source_quality or "").strip().casefold()
+            source_kind = {"primary": "Primary source", "secondary": "Independent reporting"}.get(quality, "Source")
+            published = str(evidence.published_at or "").strip()[:10]
+            metadata = f"{source_kind} · {label}" + (f" · {published}" if published else "")
+            source_lines.append(f"• {metadata}")
+            url = str(evidence.url or "").strip()
+            if url.startswith("https://") and not any(char.isspace() for char in url):
+                source_lines.append(f"  {url}")
+    sections["sources"] = source_lines
+
+    def size(parts: dict[str, list[str]]) -> int:
+        return len("\n".join(line for block in parts.values() for line in block))
+
+    def remaining() -> int:
+        return MAX_INTELLIGENCE_MESSAGE_LENGTH - size(sections) - 1  # newline joining the next block
+
+    # If even the required parts overflow (many long URLs), drop extra sources first.
+    while size(sections) > MAX_INTELLIGENCE_MESSAGE_LENGTH and len(sections["sources"]) > 3:
+        sections["sources"] = sections["sources"][:-2]
+
+    def add_prose(key: str, label: str, text: str, cap: int, floor: int = 160) -> None:
+        text = " ".join(str(text).split())
+        if not text:
+            return
+        prefix = f"**{label}:** "
+        room = min(cap, remaining() - len(prefix))
+        if room < min(floor, len(text)):
+            return
+        sections[key] = [prefix + _clean_sentences(text, room)]
+
+    add_prose("significance", significance_label, significance, MAX_SIGNIFICANCE_LENGTH)
+    add_prose("xrp", "XRP angle", event.xrp_angle, 420, floor=120)
+
+    if event.next_moves:
+        header = "**Next probable moves (analyst forecast, not fact):**"
+        moves: list[str] = []
+        for move in event.next_moves[:MAX_NEXT_MOVES]:
+            line = f"• {_clean(move, 360)}"
+            needed = len(line) + 1 + (0 if moves else len(header) + 1)
+            if needed > remaining() - sum(len(m) + 1 for m in moves):
+                break
+            moves.append(line)
+        if moves:
+            sections["moves"] = [header, *moves]
+
+    def add_list(key: str, header: str, values: list[str], limit: int, width: int) -> None:
+        picked: list[str] = []
+        for value in values[:limit]:
+            line = f"• {value if value.startswith('*') else _clean(value, width)}"
+            needed = len(line) + 1 + (0 if picked else len(header) + 1)
+            if needed > remaining() - sum(len(item) + 1 for item in picked):
+                break
+            picked.append(line)
+        if picked:
+            sections[key] = [header, *picked]
+
+    summary_key = _comparable(event.summary)
+    claim_values = []
+    for claim in event.claims:
+        if _comparable(claim.text) == summary_key:
+            continue  # don't repeat the headline back as an "update"
+        certainty_value = str(claim.certainty or "").strip().casefold()
+        claim_text = _clean(claim.text, 240)
+        claim_values.append(
+            f"*{_clean(certainty_value, 20)}* — {claim_text}"
+            if certainty_value and certainty_value != "unknown" else claim_text
+        )
+    add_list("claims", "**Grounded updates:**", claim_values, MAX_CLAIMS, 240)
+    add_list("conflicts", "**Conflicting reports:**", list(event.conflicts), MAX_CONFLICTS, 220)
+    add_list("unclear", "**Still unclear:**", list(event.uncertainties), MAX_UNCERTAINTIES, 220)
 
     if event.entities:
         entities = sorted({value.strip() for value in event.entities if value.strip()}, key=str.casefold)
-        if entities:
-            lines.append("**Key entities:** " + _clean(", ".join(entities[:6]), 180))
+        line = "**Key entities:** " + _clean(", ".join(entities[:6]), 180)
+        if entities and len(line) <= remaining():
+            sections["entities"] = [line]
 
-    summary_key = _comparable(event.summary)
-    # Don't repeat the headline back as an "update".
-    fresh_claims = [claim for claim in event.claims if _comparable(claim.text) != summary_key]
-    if fresh_claims:
-        lines.append("**Grounded updates:**")
-        for claim in fresh_claims[:MAX_CLAIMS]:
-            certainty_value = str(claim.certainty or "").strip().casefold()
-            claim_text = _clean(claim.text, 240)
-            if certainty_value and certainty_value != "unknown":
-                lines.append(f"• *{_clean(certainty_value, 20)}* — {claim_text}")
-            else:
-                lines.append(f"• {claim_text}")
-
-    if event.conflicts:
-        lines.append("**Conflicting reports:**")
-        for conflict in event.conflicts[:MAX_CONFLICTS]:
-            lines.append(f"• {_clean(conflict, 220)}")
-
-    if event.uncertainties:
-        lines.append("**Still unclear:**")
-        for uncertainty in event.uncertainties[:MAX_UNCERTAINTIES]:
-            lines.append(f"• {_clean(uncertainty, 220)}")
-
-    if event.evidence:
-        lines.append("**Sources:**")
-        for evidence in event.evidence[:MAX_EVIDENCE]:
-            label = _clean(evidence.title, 130) or _clean(evidence.source, 80)
-            quality = str(evidence.source_quality or "").strip().casefold()
-            if quality == "primary":
-                source_kind = "Primary source"
-            elif quality == "secondary":
-                source_kind = "Independent reporting"
-            else:
-                source_kind = "Source"
-            published = str(evidence.published_at or "").strip()[:10]
-            metadata = f"{source_kind} · {label}"
-            if published:
-                metadata += f" · {published}"
-            lines.append(f"• {metadata}")
-            url = str(evidence.url or "").strip()
-            if url.startswith("https://") and not any(char.isspace() for char in url):
-                lines.append(f"  {url}")
-
-    if superseded_by:
-        lines.append("**Updated by:** " + _clean(", ".join(superseded_by[:3]), 140))
-
-    message = "\n".join(lines)
+    order = ("header", "summary", "significance", "xrp", "moves", "status", "entities",
+             "claims", "conflicts", "unclear", "sources", "updated_by")
+    message = "\n".join(line for key in order for line in sections.get(key, []))
     return message[:MAX_INTELLIGENCE_MESSAGE_LENGTH]

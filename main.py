@@ -977,7 +977,15 @@ def publish_intelligence_events(
     seen_signatures: set[str] = set()
     duplicate_keys: set[str] = set()
     unique_pending = []
-    for item in pending:
+
+    def _has_primary(queued) -> bool:
+        return any(
+            str(getattr(evidence, "source_quality", "")).casefold() == "primary"
+            for evidence in getattr(queued.event, "evidence", []) or []
+        )
+
+    # When two queued events are the same story, keep the official-source one.
+    for item in sorted(pending, key=lambda queued: not _has_primary(queued)):
         signatures = event_signature_keys(item.event)
         if signatures and (
             history.has_duplicate_event(item.event)
@@ -991,9 +999,9 @@ def publish_intelligence_events(
         queue.remove(duplicate_keys)
         out(
             f"Intelligence: suppressed {len(duplicate_keys)} duplicate event(s) "
-            "by exact evidence-title/event-summary fingerprint within the 72-hour window"
+            "by title/summary/story fingerprint within the 72-hour window"
         )
-    pending = unique_pending
+    pending = [item for item in pending if item.key not in duplicate_keys]
     if not pending:
         return 0
 
