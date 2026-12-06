@@ -329,7 +329,8 @@ jobs:
           # One orphan commit each time, force-pushed: the branch never grows. Runs are
           # serialized by the workflow concurrency group, so there is no write race.
           git checkout --quiet --orphan bot-state-next
-          git rm -rq --cached . >/dev/null 2>&1 || true
+          # Empty the index outright; `git rm --cached` can refuse on an orphan branch.
+          git read-tree --empty
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           mkdir -p state
           cp "$snapshot"/*.json state/ 2>/dev/null || true

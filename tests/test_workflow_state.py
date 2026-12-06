@@ -281,6 +281,7 @@ def test_state_has_durable_branch_backup_and_snapshot_is_last_step():
     assert contents.index("name: Recover missing state") < contents.index("python main.py")
     assert "github.event_name == 'schedule'" in snapshot  # only stateful runs persist
     assert "--force origin bot-state-next:bot-state" in snapshot
+    assert "git read-tree --empty" in snapshot  # snapshot holds only state files
     assert contents.rstrip().endswith('echo "State snapshot pushed to bot-state"')
 
 
