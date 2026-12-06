@@ -86,6 +86,32 @@ def record_forecasts(state: dict, *, event_id: str, moves: Iterable[str], entiti
     return ids
 
 
+def backfill_forecasts(state: dict) -> int:
+    """One-time seed: grade calls made before the scorecard existed.
+
+    Runs only while the state has no "forecasts" key, then leaves one behind (even if
+    empty) so it never runs again. Superseded events are skipped because a newer
+    analysis replaced their calls.
+    """
+    if not isinstance(state, dict) or "forecasts" in state:
+        return 0
+    state["forecasts"] = {}
+    events = state.get("events")
+    added = 0
+    if isinstance(events, dict):
+        for event_id, event in events.items():
+            if not isinstance(event, dict) or event.get("status") == "superseded":
+                continue
+            moves = event.get("next_moves") or []
+            if not isinstance(moves, list) or not moves:
+                continue
+            added += len(record_forecasts(
+                state, event_id=str(event_id), moves=[str(m) for m in moves],
+                entities=event.get("entities") or [], made_at=event.get("updated_at") or None,
+            ))
+    return added
+
+
 def expire_forecasts(state: dict, *, now: datetime | None = None) -> int:
     now = now or _now()
     expired = 0
