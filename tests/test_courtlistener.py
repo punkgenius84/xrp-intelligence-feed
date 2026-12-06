@@ -100,3 +100,19 @@ def test_matching_snippet_is_carried_into_summary_without_markup():
     result = CourtListenerRecapDiscovery(SOURCE, session=Session(Resp(200, BODY)), now=lambda: NOW).collect({})
     exhibit = next(c for c in result.candidates if "Exhibit 12" in c.title)
     assert 'Matching text in the filing: "the XRP escrow schedule discussed with Ripple Labs treasury"' in exhibit.summary
+
+
+def test_snippet_without_highlight_is_dropped_and_contact_details_are_removed():
+    from discovery.courtlistener_dockets import _match_passage
+    assert _match_passage("Case 3:26-cv-1 JANE DOE Email: someone@example.com Plaintiff, Pro Se") == ""
+    passage = _match_passage("Reach me at jd@example.com or 555-123-4567. The <mark>XRP</mark> wallet was frozen.")
+    assert "XRP wallet was frozen" in passage
+    assert "@" not in passage and "555" not in passage
+    assert "[email removed]" in passage and "[phone removed]" in passage
+
+
+def test_query_asks_for_highlighted_matches(monkeypatch):
+    monkeypatch.delenv("COURTLISTENER_TOKEN", raising=False)
+    session = Session(Resp(200, BODY))
+    CourtListenerRecapDiscovery(SOURCE, session=session, now=lambda: NOW).collect({})
+    assert "highlight=on" in session.calls[0][0]

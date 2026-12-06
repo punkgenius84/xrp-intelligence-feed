@@ -65,6 +65,26 @@ def _clean(value: Any, limit: int = 300) -> str:
     return " ".join(text.split())[:limit]
 
 
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)")
+
+
+def _match_passage(raw: Any, *, radius: int = 220) -> str:
+    """The text around CourtListener's first <mark> highlight, with contact details removed.
+
+    Without a highlight the "snippet" is just the top of the document (caption, addresses),
+    which is not evidence of a Ripple/XRP mention and can contain private contact details.
+    """
+    text = str(raw or "")
+    start = text.find("<mark>")
+    if start < 0:
+        return ""
+    window = text[max(0, start - radius): start + radius]
+    window = _EMAIL.sub("[email removed]", window)
+    window = _PHONE.sub("[phone removed]", window)
+    return _clean(window, 2 * radius)
+
+
 def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
     """One row per recent docket entry (or per docket when entries are absent)."""
     results = body.get("results") if isinstance(body, dict) else None
@@ -90,7 +110,7 @@ def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
                 doc_url = str(doc.get("absolute_url") or "")
                 # CourtListener returns the matching passage ("snippet") for full-text hits:
                 # that is where the Ripple/XRP mention actually is.
-                snippet = _clean(doc.get("snippet") or docket.get("snippet"), 500)
+                snippet = _match_passage(doc.get("snippet") or docket.get("snippet"))
                 recent.append({**base, "filed": filed, "description": description, "snippet": snippet,
                                "url": SITE + doc_url if doc_url.startswith("/") else base["docket_url"],
                                "entry_number": str(doc.get("entry_number") or "")})
@@ -100,7 +120,7 @@ def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
         filed = _date(docket.get("dateFiled"))
         if filed and filed >= cutoff:  # newly opened case
             rows.append({**base, "filed": filed, "description": "New case opened",
-                         "snippet": _clean(docket.get("snippet"), 500),
+                         "snippet": _match_passage(docket.get("snippet")),
                          "url": base["docket_url"], "entry_number": "new-case"})
     rows.sort(key=lambda r: r["filed"], reverse=True)
     return rows
@@ -134,7 +154,8 @@ class CourtListenerRecapDiscovery:
         # Filter on the date of each docket ENTRY (new filing), not the date the case was
         # opened: an old Ripple case with a new exhibit yesterday must still match.
         params = {"type": "r", "q": self.source["query"], "order_by": "entry_date_filed desc",
-                  "entry_date_filed_after": cutoff.date().isoformat()}
+                  "entry_date_filed_after": cutoff.date().isoformat(),
+                  "highlight": "on"}  # return the matching passage, not the document's first lines
         headers = {"User-Agent": "XRPIntelligenceFeed/0.5 (+court docket monitor)"}
         token = os.environ.get("COURTLISTENER_TOKEN", "").strip()
         if token:
