@@ -847,3 +847,35 @@ def test_old_stored_events_without_forecast_fields_still_load():
     value.pop("next_moves")
     restored = event_from_dict(value)
     assert restored.xrp_angle == "" and restored.next_moves == []
+
+
+def test_enrichment_tags_storyline_feeds_context_and_builds_recap():
+    from intelligence.pipeline import enrich_clusters
+    from intelligence.llm.base import LLMResponse
+
+    config = load_intelligence_config().__class__(
+        enabled=True, model="test-model", max_items_per_run=2,
+        min_relevance_score=50, timeout_seconds=5,
+    )
+    prompts = []
+
+    class Provider:
+        def generate(self, **kwargs):
+            prompts.append(kwargs["user"])
+            return LLMResponse(
+                '{"event_type":"announcement","event_summary":"quantum update","significance":"Routine.",'
+                '"storyline":"Post-quantum crypto security",'
+                '"claims":[{"text":"The source reports it.","evidence":["source title"]}]}',
+                model="test-model",
+            )
+
+    storylines = {}
+    from intelligence.storylines import record_storyline_event
+    record_storyline_event(storylines, "Post-quantum crypto security", event_id="old",
+                           summary="Ripple moves faster on quantum safety.", date="2026-12-04T00:00:00+00:00")
+    events, failures = enrich_clusters([item(90, "binance quantum upgrade")], Provider(), config, storylines=storylines)
+    assert failures == []
+    assert "ACTIVE STORYLINES" in prompts[0] and "Post-quantum crypto security" in prompts[0]
+    assert events[0].storyline == "Post-quantum crypto security"
+    assert events[0].storyline_recap.startswith("development #2")
+    assert "Ripple moves faster on quantum safety" in events[0].storyline_recap

@@ -163,3 +163,14 @@ def test_long_event_fits_discord_limit_and_never_loses_source_links():
         assert line.strip() not in {"•", "• *"}  # no half-built bullets
     why = next(line for line in message.splitlines() if line.startswith("**Why it matters:**"))
     assert why.endswith(".") or why.endswith("…")  # trimmed on a sentence/word boundary
+
+
+def test_storyline_line_renders_after_summary_only_when_there_is_history():
+    base = make_event()
+    linked = replace(base, storyline="Post-quantum crypto security",
+                     storyline_recap="development #4 since Dec 1. Earlier: Ripple quantum-safe push (Dec 4)")
+    message = format_intelligence_event(linked)
+    lines = message.splitlines()
+    assert lines[2].startswith("**Storyline:** Post-quantum crypto security: development #4")
+    fresh = replace(base, storyline="Post-quantum crypto security", storyline_recap="")
+    assert "**Storyline:**" not in format_intelligence_event(fresh)

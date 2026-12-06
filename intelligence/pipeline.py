@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-from datetime import timezone
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import time
@@ -16,6 +16,7 @@ from .events import IntelligenceEvent, event_from_analysis
 from .llm.base import LLMError, LLMProvider
 from .llm.enrichment import analyze_cluster, analyze_item
 from .article_text import attach_article_text
+from .storylines import record_storyline_event
 
 
 def event_id_for(item: NewsItem) -> str:
@@ -150,6 +151,7 @@ def enrich_clusters(
     config: IntelligenceRuntimeConfig,
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
+    storylines: dict | None = None,
 ) -> tuple[list[IntelligenceEvent], list[str]]:
     events: list[IntelligenceEvent] = []
     failures: list[str] = []
@@ -215,10 +217,13 @@ def enrich_clusters(
         try:
             if len(cluster.members) == 1:
                 analysis = analyze_item(
-                    cluster.members[0], provider, historical_events, historical_theses
+                    cluster.members[0], provider, historical_events, historical_theses,
+                    storylines=storylines,
                 )
             else:
-                analysis = analyze_cluster(cluster, provider, historical_events, historical_theses)
+                analysis = analyze_cluster(
+                    cluster, provider, historical_events, historical_theses, storylines=storylines,
+                )
             member_ids = [
                 item.candidate_id or item.fingerprint
                 for item in cluster.members
@@ -235,6 +240,16 @@ def enrich_clusters(
             )
             event.member_ids = member_ids
             event.supersedes = supersedes
+            if storylines is not None and event.storyline:
+                published = max(
+                    (evidence.published_at for evidence in event.evidence if evidence.published_at),
+                    default="",
+                ) or datetime.now(timezone.utc).isoformat()
+                event.storyline_recap = record_storyline_event(
+                    storylines, event.storyline, event_id=event.event_id, summary=event.summary,
+                    date=published, url=event.evidence[0].url if event.evidence else "",
+                )
+                print(f"Storyline: {event.storyline!r} {event.storyline_recap or '(new storyline)'}")
             events.append(event)
             print(
                 f"Intelligence cluster complete: {index}/{len(clusters)} "

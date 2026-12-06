@@ -31,6 +31,7 @@ class IntelligenceAnalysis:
     # Forward-looking analyst output. Always labeled inference, never a reported fact.
     xrp_angle: str = ""
     next_moves: list[str] = field(default_factory=list)
+    storyline: str = ""
     source_url: str = ""
     model: str = ""
 
@@ -133,6 +134,7 @@ def parse_analysis(raw: str, *, source_url: str, model: str = "", allowed_eviden
         uncertainties=_strings(value.get("uncertainties"), max_items=12, max_length=400),
         xrp_angle=_optional_text(value.get("xrp_angle"), max_length=600),
         next_moves=_strings(value.get("next_moves"), max_items=4, max_length=300),
+        storyline=_optional_text(value.get("storyline"), max_length=80),
         source_url=source_url,
         model=model,
     )

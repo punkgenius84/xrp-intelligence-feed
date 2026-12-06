@@ -18,6 +18,7 @@ from .base import LLMError, LLMProvider, LLMUnavailable
 from .prompts import SYSTEM_PROMPT, build_cluster_user_prompt, build_user_prompt
 from .schemas import IntelligenceAnalysis, parse_analysis
 from ..theses import format_thesis_context
+from ..storylines import format_storyline_context
 
 
 _ACQUISITION_TERMS = (
@@ -608,6 +609,7 @@ def analyze_item(
     provider: LLMProvider,
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
+    storylines: dict | None = None,
 ) -> IntelligenceAnalysis:
     context_records = select_historical_context(item.title, item.summary)
     prior_records = select_prior_event_context(
@@ -618,6 +620,7 @@ def analyze_item(
             format_historical_context(context_records),
             format_prior_event_context(prior_records),
             format_thesis_context(item.title, item.summary, historical_theses),
+            format_storyline_context(storylines),
         ) if part
     )
     user_prompt = build_user_prompt(
@@ -655,6 +658,7 @@ def analyze_cluster(
     provider: LLMProvider,
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
+    storylines: dict | None = None,
 ) -> IntelligenceAnalysis:
     primary = cluster.primary
     combined_text = "\n".join(f"{item.title}\n{item.summary}" for item in cluster.members)
@@ -672,6 +676,7 @@ def analyze_cluster(
             format_historical_context(context_records),
             format_prior_event_context(prior_records),
             format_thesis_context("\n".join(item.title for item in cluster.members), combined_text, historical_theses),
+            format_storyline_context(storylines),
         ) if part
     )
     user_prompt = build_cluster_user_prompt(cluster.members, historical_context)
