@@ -136,6 +136,11 @@ class CourtListenerRecapDiscovery:
         url = f"{COURT_API_URL}?{urlencode(params)}"
         try:
             response = self.session.get(url, headers=headers, timeout=25)
+            if response.status_code in (401, 403) and not token:
+                print("CourtListener: search needs a free API token; add a COURTLISTENER_TOKEN repository "
+                      "secret to enable court docket monitoring (source idle until then)")
+                return DiscoveryResult(self.source_id, self.discovery_method, "not_configured",
+                                       fetched_at=fetched_at)
             if response.status_code != 200:
                 raise ValueError(f"HTTP {response.status_code}")
             body = response.json()

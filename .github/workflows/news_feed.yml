@@ -266,6 +266,8 @@ jobs:
           # SEC fair-access rules require a contact address in the EDGAR User-Agent.
           # Set it as a repository variable named SEC_CONTACT_EMAIL.
           SEC_CONTACT_EMAIL: ${{ vars.SEC_CONTACT_EMAIL }}
+          # Free CourtListener API token (court docket monitoring); optional.
+          COURTLISTENER_TOKEN: ${{ secrets.COURTLISTENER_TOKEN }}
           # The runtime config previously overrode Ollama’s 300s provider default with 45s.
           INTELLIGENCE_TIMEOUT: "90"
           # Stop starting new analyses after 7 minutes; leftovers roll to the next run.

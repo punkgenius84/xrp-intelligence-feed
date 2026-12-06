@@ -85,3 +85,9 @@ def test_court_candidate_clears_relevance_gate():
     exhibit = normalize_candidate(next(c for c in result.candidates if "Exhibit 12" in c.title))
     main._score_observed_relevance([exhibit], 30)
     assert exhibit.relevance_score >= 30, exhibit.score_reasons
+
+
+def test_unauthorized_without_token_goes_idle_quietly(monkeypatch):
+    monkeypatch.delenv("COURTLISTENER_TOKEN", raising=False)
+    result = CourtListenerRecapDiscovery(SOURCE, session=Session(Resp(401, {})), now=lambda: NOW).collect({})
+    assert result.status == "not_configured" and not result.errors
