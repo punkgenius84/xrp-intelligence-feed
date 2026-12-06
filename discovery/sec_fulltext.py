@@ -75,7 +75,8 @@ def parse_fulltext_hits(payload: bytes) -> list[dict[str, Any]]:
         raise ValueError("invalid EDGAR full-text JSON") from exc
     hits = (value.get("hits") or {}).get("hits") if isinstance(value, dict) else None
     if not isinstance(hits, list):
-        raise ValueError("EDGAR full-text response is missing hits")
+        keys = sorted(value)[:8] if isinstance(value, dict) else type(value).__name__
+        raise ValueError(f"EDGAR full-text response is missing hits (top-level keys: {keys})")
     rows = []
     for hit in hits:
         if not isinstance(hit, dict) or not isinstance(hit.get("_source"), dict):
@@ -147,6 +148,12 @@ class SECEdgarFullTextDiscovery:
             except ValueError as exc:
                 errors.append(f"EDGAR full-text {term}: {exc}")
                 continue
+            try:
+                total = json.loads(response.content.decode("utf-8")).get("hits", {}).get("total", {})
+                total = total.get("value") if isinstance(total, dict) else total
+            except (ValueError, AttributeError, UnicodeDecodeError):
+                total = "?"
+            print(f"EDGAR full-text: term={term} window={start}..{end} total_hits={total} parsed={len(rows)}")
             seen_for_term = set(updated_known[term])
             for row in rows:
                 entry = filings.setdefault(row["adsh"], {**row, "terms": [], "first_mention_terms": []})

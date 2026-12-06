@@ -92,7 +92,19 @@ class XRPLAmendmentsDiscovery:
                 if response.status_code != 200:
                     errors.append(f"{url}: HTTP {response.status_code}")
                     continue
-                return parse_features(response.json()), []
+                body = response.json()
+                rows = parse_features(body)
+                features = body["result"]["features"]
+                print(
+                    f"XRPL amendments: server={url} features={len(features)} "
+                    f"in_voting={len(rows)} with_vote_counts={sum(r['count'] is not None for r in rows)} "
+                    f"with_majority={sum(bool(r['majority']) for r in rows)} "
+                    "top=" + ", ".join(
+                        f"{r['name']}:{r['count']}/{r['validations']}"
+                        for r in sorted(rows, key=lambda r: -(r['count'] or 0))[:4]
+                    )
+                )
+                return rows, []
             except (requests.RequestException, ValueError) as exc:
                 errors.append(f"{url}: {exc.__class__.__name__}")
         return [], errors
