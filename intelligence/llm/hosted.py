@@ -24,7 +24,6 @@ from .base import LLMInvalidResponse, LLMProvider, LLMResponse, LLMUnavailable
 
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_GEMINI_MODEL = "gemini-flash-latest"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
@@ -60,6 +59,9 @@ class OpenAICompatibleProvider:
         self._clock = clock
         self._last_call = 0.0
         self._lock = threading.Lock()
+        # Set once a model is out of quota (or missing) so the rest of the run skips it
+        # instantly instead of paying for another doomed HTTP round trip.
+        self.exhausted = False
 
     def _pace(self) -> None:
         with self._lock:
@@ -80,6 +82,8 @@ class OpenAICompatibleProvider:
             "temperature": float(options.get("temperature", 0.2)),
         }
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
+        if self.exhausted:
+            raise LLMUnavailable(f"{self.name} skipped: out of quota earlier this run")
 
         for attempt in range(2):
             self._pace()
@@ -90,11 +94,16 @@ class OpenAICompatibleProvider:
             except requests.RequestException as exc:
                 raise LLMUnavailable(f"{self.name} unavailable: {exc.__class__.__name__}") from exc
 
-            if response.status_code == 429 and attempt == 0:
+            if response.status_code == 429:
                 retry_after = _retry_after_seconds(response)
-                if retry_after is not None and retry_after <= self.max_rate_limit_wait:
+                if attempt == 0 and retry_after is not None and retry_after <= self.max_rate_limit_wait:
                     self._sleep(retry_after)
                     continue
+                # No usable Retry-After (Gemini reports daily quota this way) or still
+                # limited after waiting: treat as spent and let the next model answer.
+                self.exhausted = True
+            if response.status_code == 404:
+                self.exhausted = True  # model id not available to this key
             if response.status_code != 200:
                 # Never echo the response body: it can contain request details.
                 raise LLMUnavailable(f"{self.name} returned HTTP {response.status_code}")
@@ -131,23 +140,50 @@ class FailoverProvider:
         raise LLMUnavailable("all LLM providers unavailable: " + "; ".join(errors))
 
 
-def build_provider_from_env(*, timeout: float, fallback: LLMProvider | None = None) -> LLMProvider:
-    """Gemini first, then Groq, then the optional local fallback (Ollama)."""
+# Free-tier Gemini quotas are per MODEL, so chaining models multiplies the daily budget.
+# Smartest first; each one hands off when its daily quota runs out. Seconds between calls
+# keep each model under its requests-per-minute (and, for Gemma, tokens-per-minute) cap.
+DEFAULT_GEMINI_CHAIN = (
+    ("gemini-3.8-flash", 12.5),       # best quality, ~20/day free
+    ("gemini-3.6-flash", 12.5),       # ~20/day
+    ("gemini-3-flash", 12.5),         # ~20/day
+    ("gemini-3.5-flash-lite", 4.5),   # ~500/day
+    ("gemini-3.1-flash-lite", 4.5),   # ~500/day
+)
+# Last resort: huge daily allowance, low tokens-per-minute, so it is paced slowly.
+DEFAULT_GEMMA_CHAIN = (("gemma-4-31b-it", 30.0), ("gemma-4-26b-it", 30.0))
+
+
+def build_provider_from_env(
+    *,
+    timeout: float,
+    fallback: LLMProvider | None = None,
+    session: Any | None = None,
+    log: Callable[[str], None] = print,
+) -> LLMProvider:
+    """Gemini model chain, then Groq, then Gemma, then the optional local fallback."""
     providers: list[LLMProvider] = []
-    gemini_key = os.getenv("GEMINI_API_KEY", "")
-    if gemini_key.strip():
-        providers.append(OpenAICompatibleProvider(
-            name="gemini",
-            endpoint=os.getenv("GEMINI_ENDPOINT", GEMINI_ENDPOINT),
-            api_key=gemini_key,
-            model=os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL,
-            timeout=timeout,
-            # ~10 requests/minute is the usual Gemini free-tier ceiling.
-            min_interval_seconds=float(os.getenv("GEMINI_MIN_INTERVAL", "6.5")),
-            max_rate_limit_wait=60.0,
-        ))
-    groq_key = os.getenv("GROQ_API_KEY", "")
-    if groq_key.strip():
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    endpoint = os.getenv("GEMINI_ENDPOINT", GEMINI_ENDPOINT)
+
+    def gemini(chain):
+        for model, interval in chain:
+            providers.append(OpenAICompatibleProvider(
+                name=f"gemini/{model}", endpoint=endpoint, api_key=gemini_key, model=model,
+                timeout=timeout, min_interval_seconds=interval, max_rate_limit_wait=60.0,
+                session=session,
+            ))
+
+    if gemini_key:
+        override = os.getenv("GEMINI_MODELS", "").strip()
+        chain = (
+            tuple((m.strip(), 12.5) for m in override.split(",") if m.strip())
+            if override else DEFAULT_GEMINI_CHAIN
+        )
+        available = _list_gemini_models(gemini_key, session=session, timeout=min(timeout, 20.0))
+        gemini(_resolve_chain(chain, available, log))
+    if groq_key:
         providers.append(OpenAICompatibleProvider(
             name="groq",
             endpoint=os.getenv("GROQ_ENDPOINT", GROQ_ENDPOINT),
@@ -158,12 +194,60 @@ def build_provider_from_env(*, timeout: float, fallback: LLMProvider | None = No
             # and wait out a 429 rather than failing the item.
             min_interval_seconds=float(os.getenv("GROQ_MIN_INTERVAL", "15")),
             max_rate_limit_wait=65.0,
+            session=session,
         ))
+    if gemini_key and not os.getenv("GEMINI_MODELS", "").strip():
+        available = _list_gemini_models(gemini_key, session=session, timeout=min(timeout, 20.0))
+        gemini(_resolve_chain(DEFAULT_GEMMA_CHAIN, available, log, required=False))
     if fallback is not None:
         providers.append(fallback)
     if not providers:
         raise ValueError("no LLM provider configured: set GEMINI_API_KEY and/or GROQ_API_KEY")
+    log("LLM chain: " + " -> ".join(getattr(p, "name", type(p).__name__) for p in providers))
     return providers[0] if len(providers) == 1 else FailoverProvider(providers)
+
+
+_MODEL_LIST_CACHE: dict[str, set[str] | None] = {}
+
+
+def _list_gemini_models(api_key: str, *, session: Any | None, timeout: float) -> set[str] | None:
+    """Model ids this key can use, or None if the list could not be fetched."""
+    if api_key in _MODEL_LIST_CACHE:
+        return _MODEL_LIST_CACHE[api_key]
+    url = os.getenv("GEMINI_ENDPOINT", GEMINI_ENDPOINT).rsplit("/chat/completions", 1)[0] + "/models"
+    result: set[str] | None = None
+    try:
+        response = (session or requests).get(
+            url, headers={"Authorization": f"Bearer {api_key}"}, timeout=timeout,
+        )
+        if response.status_code == 200:
+            result = {
+                str(item.get("id", "")).removeprefix("models/")
+                for item in response.json().get("data", [])
+                if isinstance(item, dict)
+            } - {""}
+    except (requests.RequestException, ValueError, AttributeError):
+        result = None
+    _MODEL_LIST_CACHE[api_key] = result
+    return result
+
+
+def _resolve_chain(chain, available, log, *, required: bool = True):
+    """Keep wanted models that exist; accept a suffixed id (e.g. "-preview") for a missing one."""
+    if available is None:
+        return chain if required else ()  # cannot verify: try the core chain as written
+    resolved = []
+    for model, interval in chain:
+        if model in available:
+            resolved.append((model, interval))
+            continue
+        variants = sorted(m for m in available if m.startswith(model + "-") and "tts" not in m
+                          and "image" not in m and "live" not in m)
+        if variants:
+            resolved.append((variants[0], interval))
+        else:
+            log(f"LLM chain: {model} not available to this key; skipped")
+    return tuple(resolved)
 
 
 def hosted_provider_configured() -> bool:
@@ -173,7 +257,7 @@ def hosted_provider_configured() -> bool:
 def _retry_after_seconds(response: Any) -> float | None:
     value = getattr(response, "headers", {}).get("retry-after") if hasattr(response, "headers") else None
     if value is None:
-        return 10.0
+        return None
     try:
         return max(0.0, float(value))
     except (TypeError, ValueError):
