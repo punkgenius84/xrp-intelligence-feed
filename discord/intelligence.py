@@ -62,7 +62,7 @@ def format_intelligence_event(
     if event.next_moves:
         lines.append("**Next probable moves (analyst forecast, not fact):**")
         for move in event.next_moves[:MAX_NEXT_MOVES]:
-            lines.append(f"• {_clean(move, 260)}")
+            lines.append(f"• {_clean(move, 360)}")
     if status.strip().casefold() != "reported":
         lines.append(f"**Status:** {_clean(status, 32)}")
 
