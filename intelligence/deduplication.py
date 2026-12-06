@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
+from hashlib import sha256
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 from models import NewsItem
 
@@ -31,6 +33,32 @@ def _headline(item: NewsItem) -> tuple[str, list[str]]:
     return " ".join(tokens), tokens
 
 
+def _event_key(item: NewsItem, title: str) -> str | None:
+    """Same algorithm as NewsItem.event_fingerprint, for an alternative headline."""
+    tokens = re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKC", title).casefold())
+    if len(tokens) < 4 or len("".join(tokens)) < 20:
+        return None
+    return sha256(("headline|" + _day(item) + "|" + " ".join(tokens)).encode("utf-8")).hexdigest()
+
+
+def _event_aliases(item: NewsItem) -> set[str]:
+    """Event keys for every way the same headline is spelled across feeds.
+
+    Google News stores "Title - CoinDesk" / "Title - cointelegraph.com"; the publisher's
+    own feed says "Title". Matching all variants stops a story seen through one path from
+    being posted again when it arrives through the other, in either order.
+    """
+    title = item.title.strip()
+    bare = _strip_publisher_suffix(title, item.source)
+    host = (urlsplit(item.url).hostname or "").casefold().removeprefix("www.")
+    variants = {title, bare}
+    if item.source:
+        variants.add(f"{bare} - {item.source.strip()}")
+    if host and host != "news.google.com":
+        variants.add(f"{bare} - {host}")
+    return {key for key in (_event_key(item, v) for v in variants) if key}
+
+
 def deduplicate(items: list[NewsItem], seen: set[str] | None = None) -> tuple[list[NewsItem], set[str]]:
     """Deduplicate URLs and long exact headlines; syndicated copies add no corroboration."""
     seen = set(seen or ())
@@ -55,13 +83,15 @@ def deduplicate(items: list[NewsItem], seen: set[str] | None = None) -> tuple[li
             if item.url != first.url and item.url not in first.duplicate_urls:
                 first.duplicate_urls.append(item.url)
             continue
-        if event_key in seen:
+        aliases = _event_aliases(item)
+        if event_key in seen or aliases & seen:
             continue
         current_events.setdefault(event_key, []).append(item)
         current_events.setdefault(_day(item), []).append(item)
         fresh.append(item)
         seen.add(item.fingerprint)
         seen.add(event_key)
+        seen.update(aliases)
     return fresh, seen
 
 def reconsider_newly_qualified(
