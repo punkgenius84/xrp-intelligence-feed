@@ -1848,13 +1848,17 @@ def test_sitemap_parser_rejects_untrusted_urls_and_malformed_xml():
 def test_bnm_and_bot_official_sources_are_registered_and_allowlisted():
     sources = {row["source_id"]: row for row in load_discovery_sources()}
     bnm = sources["bnm-press-releases"]
-    assert bnm["source_url"] == "https://www.bnm.gov.my/press-release-2026"
+    assert bnm["source_url"] == "https://www.bnm.gov.my/news-publications/all-news/?category=pressrelease"
     assert _official_article(
-        bnm, "https://www.bnm.gov.my/-/daih-upd-bm"
-    ) is not None
+        bnm, "/news-publications/all-news/monetary-policy-statement-147/"
+    ) == ("https://www.bnm.gov.my/news-publications/all-news/monetary-policy-statement-147/",
+          "/news-publications/all-news/monetary-policy-statement-147")
     assert _official_article(
-        bnm, "https://evil.example/-/daih-upd-bm"
+        bnm, "https://evil.example/news-publications/all-news/monetary-policy-statement-147/"
     ) is None
+    # The listing page itself and section pages are not articles.
+    assert _official_article(bnm, "/news-publications/all-news/") is None
+    assert _official_article(bnm, "/news-publications/all-publications/financial-sector-blueprint/") is None
 
     bot = sources["bot-news"]
     assert bot["source_url"] == "https://www.bot.or.th/en/news-and-media/news.html"
@@ -1865,3 +1869,39 @@ def test_bnm_and_bot_official_sources_are_registered_and_allowlisted():
     assert _official_article(
         bot, "https://www.bot.or.th/en/news-and-media/news/other-page.html"
     ) is None
+
+
+def test_bnm_redesigned_listing_parses_cards():
+    """Bank Negara Malaysia's late-2026 site: each card is one anchor holding date, tag, title."""
+    bnm = {row["source_id"]: row for row in load_discovery_sources()}["bnm-press-releases"]
+    card = ('<a href="/news-publications/all-news/{slug}/" class="group flex flex-col gap-2 border-b py-6">'
+            '<span class="text-body-sm text-brand-text-tertiary">{date}</span>'
+            '<span class="inline-flex rounded-full lg:hidden">Press Release</span>'
+            '<span class="text-h4 font-medium group-hover:underline">{title}</span>'
+            '<span class="hidden rounded-full lg:inline-flex">Press Release</span></a>')
+    html = ('<html><body><main>'
+            '<a href="/news-publications/all-news/">News &amp; Publications</a>'
+            + card.format(slug="monetary-policy-statement-147", date="5 Nov 2026",
+                          title="Monetary Policy Statement")
+            + card.format(slug="signing-of-the-third-bilateral-swap-arrangement-between-japan-and-malaysia",
+                          date="15 Sept 2026",
+                          title="Signing of the Third Bilateral Swap Arrangement between Japan and Malaysia")
+            + '</main></body></html>').encode()
+    stamp = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+    http = FakeHttp(HttpResponse(200, {"content-type": "text/html"}, html, bnm["source_url"]))
+    result = InstitutionalPressDiscovery(bnm, http=http, now=lambda: stamp).collect()
+    by_id = {item.source_native_id: item for item in result.candidates}
+    assert result.status == "success", result.errors
+    mps = by_id["/news-publications/all-news/monetary-policy-statement-147"]
+    assert mps.published_at.date().isoformat() == "2026-11-05"
+    assert mps.title == "Monetary Policy Statement"
+    swap = by_id["/news-publications/all-news/signing-of-the-third-bilateral-swap-arrangement-between-japan-and-malaysia"]
+    assert swap.published_at.date().isoformat() == "2026-09-15"
+
+
+def test_strip_card_chrome_keeps_real_titles():
+    from discovery.institutional_press import _strip_card_chrome
+    assert _strip_card_chrome("5 Nov 2026 Press Release Monetary Policy Statement Press Release") == "Monetary Policy Statement"
+    assert _strip_card_chrome("Press Release") == "Press Release"
+    assert _strip_card_chrome("Circle Announces USDC on XRPL") == "Circle Announces USDC on XRPL"
+    assert _strip_card_chrome("Statement on Press Release Practices") == "Statement on Press Release Practices"

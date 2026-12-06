@@ -102,7 +102,9 @@ class BankOfCanadaRSSDiscovery:
     ):
         self.source = validate_bank_of_canada_source(source)
         self.http = http or BoundedHttpClient(
-            user_agent="XRPIntelligenceFeed/0.4 (+official Bank of Canada RSS reader)"
+            # The Bank of Canada edge firewall rejects generic bot UAs (HTTP 403) but
+            # accepts one that identifies the project with a contact URL.
+            user_agent="XRPIntelligenceFeed/0.4 (+https://github.com/punkgenius84/xrp-intelligence-feed)"
         )
         self.now = now
 

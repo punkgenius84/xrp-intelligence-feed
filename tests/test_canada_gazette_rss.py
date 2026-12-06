@@ -140,3 +140,43 @@ def test_rejects_non_official_issue_and_conflicting_issue_date():
     result = run(http)
     assert result.status == "failed"
     assert result.candidates == []
+
+
+def test_extra_editions_are_emitted_and_quarterly_indexes_skipped_without_errors():
+    feed = (
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CG</title>'
+        '<item><title>Canada Gazette - Part I, October 22, 2026, volume 160, extra number 9</title>'
+        '<link>https://gazette.gc.ca/rp-pr/p1/2026/2026-10-22-x9/html/extra9-eng.html</link>'
+        '<pubDate>Thu, 22 Oct 2026 14:00:00 -0500</pubDate></item>'
+        '<item><title>Canada Gazette - 3rd Quarterly Index</title>'
+        '<link>https://gazette.gc.ca/rp-pr/p1/2026/indexq3-eng.html</link>'
+        '<pubDate>Fri, 16 Oct 2026 14:00:00 -0400</pubDate></item>'
+        f'<item><title>Canada Gazette Part I, Volume 160, Number 43</title><link>{ISSUE}</link>'
+        '<pubDate>Fri, 23 Oct 2026 18:00:00 GMT</pubDate></item>'
+        '</channel></rss>'
+    ).encode()
+    http = FakeHttp([
+        response(feed, url=FEED_URL),
+        response(INDEX, url=ISSUE, content_type="text/html"),
+    ])
+    result = run(http)
+    assert result.status == "success", result.errors
+    extra = next(item for item in result.candidates if "extra" in item.url)
+    assert extra.url == "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-22-x9/html/extra9-eng.html"
+    assert extra.title.endswith("extra number 9")
+    assert extra.published_at == datetime(2026, 10, 22, tzinfo=timezone.utc)
+    assert any(item.title == "Stablecoin Regulations" for item in result.candidates)
+    assert not any("indexq" in item.url for item in result.candidates)
+    # Two fetches only: the feed and the regular issue index (extras need no fetch).
+    assert len(http.calls) == 2
+    assert result.state_updates == {"rss": {"etag": '"v1"'}}
+
+
+def test_extra_edition_on_foreign_host_is_still_rejected():
+    feed = (
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CG</title>'
+        '<item><title>x</title><link>https://evil.example/rp-pr/p1/2026/2026-10-22-x9/html/extra9-eng.html</link>'
+        '<pubDate>Thu, 22 Oct 2026 14:00:00 -0500</pubDate></item></channel></rss>'
+    ).encode()
+    result = run(FakeHttp([response(feed, url=FEED_URL)]))
+    assert result.status == "failed" and result.candidates == []
