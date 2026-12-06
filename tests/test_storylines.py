@@ -45,3 +45,15 @@ def test_empty_name_is_ignored():
     lines = {}
     assert record_storyline_event(lines, "  ", event_id="z", summary="s", date="2026-12-01") == ""
     assert lines == {}
+
+
+def test_reused_storyline_must_share_a_distinctive_word():
+    from intelligence.storylines import storyline_fits
+    lines = {}
+    record_storyline_event(lines, "Post-quantum crypto security", event_id="q",
+                           summary="Binance migrates cold wallets for quantum safety.", date="2026-12-05")
+    tbill = "Analysts say crypto sell-offs are unlikely to impact the $7 trillion Treasury bill market."
+    assert not storyline_fits(lines, "Post-quantum crypto security", tbill)  # real live mistake
+    assert storyline_fits(lines, "Post-quantum crypto security",
+                          "Developers accelerate quantum-resistant signature roadmaps to 2027.")
+    assert storyline_fits(lines, "Brand new theme", tbill)  # new names always accepted

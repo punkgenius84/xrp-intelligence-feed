@@ -174,3 +174,11 @@ def test_storyline_line_renders_after_summary_only_when_there_is_history():
     assert lines[2].startswith("**Storyline:** Post-quantum crypto security: development #4")
     fresh = replace(base, storyline="Post-quantum crypto security", storyline_recap="")
     assert "**Storyline:**" not in format_intelligence_event(fresh)
+
+
+def test_tracking_parameters_are_stripped_from_links():
+    from discord.intelligence import _strip_tracking
+    url = "https://cointelegraph.com/news/x?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    assert _strip_tracking(url) == "https://cointelegraph.com/news/x"
+    assert _strip_tracking("https://example.com/a?id=5&utm_source=x") == "https://example.com/a?id=5"
+    assert _strip_tracking("https://example.com/a") == "https://example.com/a"

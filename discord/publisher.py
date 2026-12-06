@@ -95,7 +95,9 @@ def format_message(item: Any) -> str:
             metadata += f" · {entities}"
     lines.append(f"*{metadata}*")
     # Plain URLs avoid Discord clients rendering Markdown link text twice.
-    url = str(item.url or "").strip()
+    from discord.intelligence import _strip_tracking
+
+    url = _strip_tracking(str(item.url or "").strip())
     if url.startswith("https://") and not any(char.isspace() for char in url):
         lines.append(f"Source: {url}")
     return "\n".join(lines)

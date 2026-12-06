@@ -16,7 +16,7 @@ from .events import IntelligenceEvent, event_from_analysis
 from .llm.base import LLMError, LLMProvider
 from .llm.enrichment import analyze_cluster, analyze_item
 from .article_text import attach_article_text
-from .storylines import record_storyline_event
+from .storylines import record_storyline_event, storyline_fits
 
 
 def event_id_for(item: NewsItem) -> str:
@@ -249,6 +249,12 @@ def enrich_clusters(
             )
             event.member_ids = member_ids
             event.supersedes = supersedes
+            if storylines is not None and event.storyline and not storyline_fits(
+                storylines, event.storyline,
+                " ".join([event.summary, event.significance, *(c.text for c in event.claims)]),
+            ):
+                print(f"Storyline: rejected {event.storyline!r} for {event.event_id}: no shared distinctive word")
+                event.storyline = ""
             if storylines is not None and event.storyline:
                 published = max(
                     (evidence.published_at for evidence in event.evidence if evidence.published_at),
