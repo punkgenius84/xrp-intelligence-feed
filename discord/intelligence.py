@@ -127,6 +127,11 @@ def format_intelligence_event(
                 f"{_clean_sentences(event.storyline_recap, 300)}")
         if len(line) <= remaining():
             sections["storyline"] = [line]
+    if event.forecast_resolutions:
+        scored = [f"• {_clean_sentences(line, 260)}" for line in event.forecast_resolutions[:2]]
+        block = ["**Scorecard:**", *scored]
+        if sum(len(line) + 1 for line in block) <= remaining():
+            sections["scorecard"] = block
     add_prose("significance", significance_label, significance, MAX_SIGNIFICANCE_LENGTH)
     add_prose("xrp", "XRP angle", event.xrp_angle, 420, floor=120)
 
@@ -174,7 +179,7 @@ def format_intelligence_event(
         if entities and len(line) <= remaining():
             sections["entities"] = [line]
 
-    order = ("header", "summary", "storyline", "significance", "xrp", "moves", "status", "entities",
+    order = ("header", "summary", "storyline", "scorecard", "significance", "xrp", "moves", "status", "entities",
              "claims", "conflicts", "unclear", "sources", "updated_by")
     message = "\n".join(line for key in order for line in sections.get(key, []))
     return message[:MAX_INTELLIGENCE_MESSAGE_LENGTH]

@@ -17,6 +17,8 @@ from .llm.base import LLMError, LLMProvider
 from .llm.enrichment import analyze_cluster, analyze_item
 from .article_text import attach_article_text
 from .storylines import record_storyline_event, storyline_fits
+from .forecasts import (EXPIRY_DAYS, apply_resolutions, expire_forecasts, open_forecast_context,
+                        record_forecasts, resolution_lines)
 
 
 def event_id_for(item: NewsItem) -> str:
@@ -152,9 +154,14 @@ def enrich_clusters(
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
     storylines: dict | None = None,
+    forecast_state: dict | None = None,
 ) -> tuple[list[IntelligenceEvent], list[str]]:
     events: list[IntelligenceEvent] = []
     failures: list[str] = []
+    if forecast_state is not None:
+        expired = expire_forecasts(forecast_state)
+        if expired:
+            print(f"Forecasts: {expired} open call(s) expired unresolved after {EXPIRY_DAYS} days")
     selected = select_items(items, config)
     near_misses = sorted(
         (item for item in items if item.relevance_score < config.min_relevance_score),
@@ -224,14 +231,19 @@ def enrich_clusters(
             f"id={identity} members={len(cluster.members)} titles={member_titles[:520]!r}"
         )
         try:
+            forecast_context, offered = open_forecast_context(
+                forecast_state,
+                " ".join(f"{m.title} {m.summary[:2000]}" for m in cluster.members),
+            )
             if len(cluster.members) == 1:
                 analysis = analyze_item(
                     cluster.members[0], provider, historical_events, historical_theses,
-                    storylines=storylines,
+                    storylines=storylines, extra_context=forecast_context,
                 )
             else:
                 analysis = analyze_cluster(
                     cluster, provider, historical_events, historical_theses, storylines=storylines,
+                    extra_context=forecast_context,
                 )
             member_ids = [
                 item.candidate_id or item.fingerprint
@@ -265,6 +277,15 @@ def enrich_clusters(
                     date=published, url=event.evidence[0].url if event.evidence else "",
                 )
                 print(f"Storyline: {event.storyline!r} {event.storyline_recap or '(new storyline)'}")
+            if forecast_state is not None:
+                applied = apply_resolutions(forecast_state, analysis.resolves, offered=offered,
+                                            event_id=event.event_id)
+                event.forecast_resolutions = resolution_lines(applied)
+                for line in event.forecast_resolutions:
+                    print(f"Forecasts: {line}")
+                if event.next_moves:
+                    record_forecasts(forecast_state, event_id=event.event_id, moves=event.next_moves,
+                                     entities=event.entities)
             events.append(event)
             print(
                 f"Intelligence cluster complete: {index}/{len(clusters)} "

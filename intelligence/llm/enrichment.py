@@ -612,6 +612,7 @@ def analyze_item(
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
     storylines: dict | None = None,
+    extra_context: str = "",
 ) -> IntelligenceAnalysis:
     context_records = select_historical_context(item.title, item.summary)
     prior_records = select_prior_event_context(
@@ -623,6 +624,7 @@ def analyze_item(
             format_prior_event_context(prior_records),
             format_thesis_context(item.title, item.summary, historical_theses),
             format_storyline_context(storylines),
+            extra_context,
         ) if part
     )
     user_prompt = build_user_prompt(
@@ -661,6 +663,7 @@ def analyze_cluster(
     historical_events: dict | None = None,
     historical_theses: dict | None = None,
     storylines: dict | None = None,
+    extra_context: str = "",
 ) -> IntelligenceAnalysis:
     primary = cluster.primary
     combined_text = "\n".join(f"{item.title}\n{item.summary}" for item in cluster.members)
@@ -679,6 +682,7 @@ def analyze_cluster(
             format_prior_event_context(prior_records),
             format_thesis_context("\n".join(item.title for item in cluster.members), combined_text, historical_theses),
             format_storyline_context(storylines),
+            extra_context,
         ) if part
     )
     user_prompt = build_cluster_user_prompt(cluster.members, historical_context)

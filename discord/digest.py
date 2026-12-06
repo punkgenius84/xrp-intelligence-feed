@@ -58,6 +58,7 @@ def format_weekly_digest(
     *,
     end: datetime | None = None,
     intelligence_events: list[dict] | None = None,
+    scorecard_lines: list[str] | None = None,
 ) -> str:
     current = end or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -78,6 +79,8 @@ def format_weekly_digest(
         f"{start.strftime('%Y-%m-%d')} → {current.strftime('%Y-%m-%d')}",
         f"**Posted items:** {len(weekly)} · **Validated intelligence developments:** {len(strategic)}",
     ]
+    # Near the top so length trimming never cuts it.
+    lines.extend(scorecard_lines or [])
 
     if strategic:
         lines.append("**Strategic signals & partnership read-through:**")

@@ -35,6 +35,21 @@ jobs:
           key: xrp-state-${{ github.ref_name }}-v1-restore
           restore-keys: |
             xrp-state-${{ github.ref_name }}-v1-
+      - name: Recover missing state from bot-state branch
+        # Same durable backup the feed workflow uses; fills only files the cache missed.
+        run: |
+          set -euo pipefail
+          if git fetch --quiet --depth=1 origin bot-state 2>/dev/null; then
+            mkdir -p state
+            for f in intelligence.json delivery_history.json; do
+              if [ ! -f "state/$f" ] && git cat-file -e "FETCH_HEAD:state/$f" 2>/dev/null; then
+                git show "FETCH_HEAD:state/$f" > "state/$f"
+                echo "Recovered state/$f from bot-state branch"
+              fi
+            done
+          else
+            echo "No bot-state branch; relying on the Actions cache"
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
