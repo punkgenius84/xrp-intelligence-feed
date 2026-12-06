@@ -264,8 +264,9 @@ jobs:
           # Fetch full article text for the items being analyzed (direct links only).
           ARTICLE_TEXT: "true"
           # SEC fair-access rules require a contact address in the EDGAR User-Agent.
-          # Set it as a repository variable named SEC_CONTACT_EMAIL.
-          SEC_CONTACT_EMAIL: ${{ vars.SEC_CONTACT_EMAIL }}
+          # Store it as a repository SECRET named SEC_CONTACT_EMAIL (secrets are masked
+          # in public logs; a variable of the same name still works as a fallback).
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL || vars.SEC_CONTACT_EMAIL }}
           # Free CourtListener API token (court docket monitoring); optional.
           COURTLISTENER_TOKEN: ${{ secrets.COURTLISTENER_TOKEN }}
           # The runtime config previously overrode Ollama’s 300s provider default with 45s.
