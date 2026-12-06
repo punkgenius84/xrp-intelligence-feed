@@ -144,6 +144,7 @@ def build_provider_from_env(*, timeout: float, fallback: LLMProvider | None = No
             timeout=timeout,
             # ~10 requests/minute is the usual Gemini free-tier ceiling.
             min_interval_seconds=float(os.getenv("GEMINI_MIN_INTERVAL", "6.5")),
+            max_rate_limit_wait=60.0,
         ))
     groq_key = os.getenv("GROQ_API_KEY", "")
     if groq_key.strip():
@@ -153,7 +154,10 @@ def build_provider_from_env(*, timeout: float, fallback: LLMProvider | None = No
             api_key=groq_key,
             model=os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL).strip() or DEFAULT_GROQ_MODEL,
             timeout=timeout,
-            min_interval_seconds=float(os.getenv("GROQ_MIN_INTERVAL", "2.5")),
+            # Groq's free tier caps tokens per minute; our prompts are large, so pace hard
+            # and wait out a 429 rather than failing the item.
+            min_interval_seconds=float(os.getenv("GROQ_MIN_INTERVAL", "15")),
+            max_rate_limit_wait=65.0,
         ))
     if fallback is not None:
         providers.append(fallback)

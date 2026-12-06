@@ -650,7 +650,7 @@ def test_source_publisher_label_does_not_support_substantive_claims():
         )
 
 
-def test_entity_grounding_rejects_model_added_quantum_computing_entity():
+def test_entity_grounding_drops_model_added_quantum_computing_entity():
     source = NewsItem(
         title="Coinbase says 99% of customer assets sit in cold storage after Binance breach",
         url="https://example.test/coinbase-cold-storage",
@@ -671,8 +671,8 @@ def test_entity_grounding_rejects_model_added_quantum_computing_entity():
                 model="test-model",
             )
 
-    with pytest.raises(LLMError, match="entity is not grounded"):
-        analyze_item(source, Provider())
+    analysis = analyze_item(source, Provider())
+    assert analysis.entities == ["Coinbase", "Binance"]
 
 
 def test_metadata_grounding_rejects_unsupported_numeric_claim():
@@ -727,28 +727,33 @@ def test_source_ticker_is_not_expanded_into_an_unsupported_entity_name():
     assert normalized.entities == ["ETH"]
 
 
-def test_metadata_grounding_rejects_unsupported_named_entity_in_significance():
+def test_significance_may_name_places_but_not_invent_numbers():
     source = NewsItem(
-        title="Coinbase reports customer assets in cold storage",
-        url="https://example.test/cold-storage",
+        title="Luno partners with Circle to explore finance in Africa",
+        url="https://example.test/luno",
         source="Example",
         source_id="example",
-        summary="Coinbase reports that customer assets are held in cold storage.",
+        summary="Luno partners with Circle to explore USDC in Africa.",
         published_at=datetime.now(timezone.utc),
     )
 
-    class Provider:
-        def generate(self, **kwargs):
-            return LLMResponse(
-                '{"event_type":"announcement","event_summary":"Coinbase reports cold storage.",'
-                '"significance":"Quantum computing creates a new custody threat.",'
-                '"entities":["Coinbase"],'
-                '"claims":[{"text":"Coinbase reports cold storage.","evidence":["source summary"]}]}',
-                model="test-model",
-            )
+    def provider_for(significance):
+        class Provider:
+            def generate(self, **kwargs):
+                return LLMResponse(
+                    '{"event_type":"partnership","event_summary":"Luno partners with Circle.",'
+                    f'"significance":"{significance}",'
+                    '"entities":["Luno","Circle"],'
+                    '"claims":[{"text":"Luno partners with Circle.","evidence":["source title"]}]}',
+                    model="test-model",
+                )
+        return Provider()
 
+    # Real log failure: "African" was rejected for an Africa story.
+    analysis = analyze_item(source, provider_for("Gives Circle African distribution and FX corridors."))
+    assert "African" in analysis.significance
     with pytest.raises(LLMError, match="unsupported factual anchor"):
-        analyze_item(source, Provider())
+        analyze_item(source, provider_for("Luno has 14 million African users."))
 
 
 def test_parse_analysis_normalizes_list_valued_significance_without_python_repr():
