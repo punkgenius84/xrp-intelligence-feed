@@ -88,7 +88,10 @@ def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
             if filed and filed >= cutoff:
                 description = _clean(doc.get("description") or doc.get("short_description"), 400)
                 doc_url = str(doc.get("absolute_url") or "")
-                recent.append({**base, "filed": filed, "description": description,
+                # CourtListener returns the matching passage ("snippet") for full-text hits:
+                # that is where the Ripple/XRP mention actually is.
+                snippet = _clean(doc.get("snippet") or docket.get("snippet"), 500)
+                recent.append({**base, "filed": filed, "description": description, "snippet": snippet,
                                "url": SITE + doc_url if doc_url.startswith("/") else base["docket_url"],
                                "entry_number": str(doc.get("entry_number") or "")})
         if recent:
@@ -97,6 +100,7 @@ def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
         filed = _date(docket.get("dateFiled"))
         if filed and filed >= cutoff:  # newly opened case
             rows.append({**base, "filed": filed, "description": "New case opened",
+                         "snippet": _clean(docket.get("snippet"), 500),
                          "url": base["docket_url"], "entry_number": "new-case"})
     rows.sort(key=lambda r: r["filed"], reverse=True)
     return rows
@@ -152,7 +156,8 @@ class CourtListenerRecapDiscovery:
                                    errors=[f"CourtListener: {exc}"],
                                    pagination={LAST_QUERY_KEY: fetched_at.isoformat()})
         print(f"CourtListener: query={self.source['query']!r} dockets={len(body.get('results') or [])} "
-              f"recent_entries={len(rows)} auth={'token' if token else 'anonymous'}")
+              f"recent_entries={len(rows)} with_snippet={sum(bool(r.get('snippet')) for r in rows)} "
+              f"auth={'token' if token else 'anonymous'}")
 
         candidates = []
         for row in rows[: self.source["max_items"]]:
@@ -161,7 +166,8 @@ class CourtListenerRecapDiscovery:
             summary = (f"Federal court docket (CourtListener/RECAP): {row['case']}"
                        + (f", {row['court']}" if row["court"] else "")
                        + (f", case no. {row['docket_number']}" if row["docket_number"] else "")
-                       + f". Entry filed {row['filed']:%Y-%m-%d}: {row['description']}.")
+                       + f". Entry filed {row['filed']:%Y-%m-%d}: {row['description']}."
+                       + (f" Matching text in the filing: \"{row['snippet']}\"" if row.get("snippet") else ""))
             candidates.append(DiscoveryCandidate(
                 title=title[:300], url=row["url"], source=self.source["name"], published_at=row["filed"],
                 summary=summary[:1000], source_type="discovery", source_id=self.source_id,

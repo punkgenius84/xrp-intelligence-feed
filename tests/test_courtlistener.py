@@ -15,7 +15,8 @@ BODY = {"count": 2, "results": [
      "docket_id": 111, "docket_absolute_url": "/docket/111/doe-v-ripple-labs-inc/", "dateFiled": "2026-03-01",
      "recap_documents": [
          {"description": "Exhibit 12 - internal email re: XRP sales", "entry_date_filed": "2026-12-04",
-          "entry_number": 88, "absolute_url": "/docket/111/88/doe-v-ripple-labs-inc/"},
+          "entry_number": 88, "absolute_url": "/docket/111/88/doe-v-ripple-labs-inc/",
+          "snippet": "the <mark>XRP</mark> escrow schedule discussed with <mark>Ripple Labs</mark> treasury"},
          {"description": "Old order", "entry_date_filed": "2026-05-01", "entry_number": 10, "absolute_url": "/x/"},
      ]},
     {"caseName": "United States v. Smith", "court": "S.D.N.Y.", "docketNumber": "1:26-cr-00999",
@@ -93,3 +94,9 @@ def test_unauthorized_without_token_goes_idle_quietly(monkeypatch):
     monkeypatch.delenv("COURTLISTENER_TOKEN", raising=False)
     result = CourtListenerRecapDiscovery(SOURCE, session=Session(Resp(401, {})), now=lambda: NOW).collect({})
     assert result.status == "not_configured" and not result.errors
+
+
+def test_matching_snippet_is_carried_into_summary_without_markup():
+    result = CourtListenerRecapDiscovery(SOURCE, session=Session(Resp(200, BODY)), now=lambda: NOW).collect({})
+    exhibit = next(c for c in result.candidates if "Exhibit 12" in c.title)
+    assert 'Matching text in the filing: "the XRP escrow schedule discussed with Ripple Labs treasury"' in exhibit.summary
