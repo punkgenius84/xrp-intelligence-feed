@@ -1,38 +1,27 @@
-import re, sys, requests
-UAS = {
- "bot": "XRPIntelligenceFeed/0.4 (+official RSS reader)",
- "bot_contact": "XRPIntelligenceFeed/0.4 (+https://github.com/punkgenius84/xrp-intelligence-feed)",
-}
-URLS = [
- "https://www.fdic.gov/news/press-releases",
- "https://www.fdic.gov/news/press-releases/2026",
- "https://www.fdic.gov/news/press-releases/rss.xml",
- "https://www.fdic.gov/rss.xml",
- "https://www.fdic.gov/news/rss.xml",
- "https://www.fdic.gov/about/rss-feeds",
- "https://www.bnm.gov.my/press-release-2026",
- "https://www.bnm.gov.my/en/pr",
- "https://www.bnm.gov.my/press-releases",
- "https://www.bnm.gov.my/news-publications",
- "https://www.bankofcanada.ca/content_type/press-releases/feed/",
- "https://www.bankofcanada.ca/feed/",
- "https://www.bankofcanada.ca/press/press-releases/",
- "https://www.bankofcanada.ca/content_type/press-releases/",
- "https://gazette.gc.ca/rss/p1-eng.xml",
-]
-for url in URLS:
-  for name, ua in UAS.items():
-    try:
-      r = requests.get(url, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}, timeout=20)
-      t = r.text
-      items = len(re.findall(r"<item[ >]|<entry[ >]", t))
-      links = sorted(set(re.findall(r'href="([^"]*(?:press-release|/-/|/news/press-releases/20\d\d/|/20\d\d/\d\d/)[^"]*)"', t)))[:8]
-      print(f"## {url} [{name}] -> {r.status_code} final={r.url} ct={r.headers.get('content-type')} bytes={len(r.content)} items={items} server={r.headers.get('server')}")
-      print("   links:", links)
-      if items or 'gazette' in url:
-        print("   head:", re.sub(r"\s+"," ",t[:1800]))
-      elif r.status_code != 200:
-        print("   body:", re.sub(r"\s+"," ",t[:300]))
-    except Exception as e:
-      print(f"## {url} [{name}] EXC {type(e).__name__}: {e}")
-    if 'bankofcanada' not in url: break
+import re, requests
+from html.parser import HTMLParser
+UA = "XRPIntelligenceFeed/0.4 (+https://github.com/punkgenius84/xrp-intelligence-feed)"
+def get(u): return requests.get(u, headers={"User-Agent": UA}, timeout=25)
+class A(HTMLParser):
+    def __init__(s): super().__init__(); s.rows=[]; s.cur=None; s.txt=[]
+    def handle_starttag(s,t,a):
+        if t=="a": s.cur=dict(a).get("href"); s.txt=[]
+    def handle_data(s,d):
+        if s.cur is not None: s.txt.append(d)
+    def handle_endtag(s,t):
+        if t=="a" and s.cur is not None:
+            s.rows.append((s.cur," ".join(" ".join(s.txt).split())[:110])); s.cur=None
+for u in ["https://www.bnm.gov.my/news-publications/all-news/?category=pressrelease&year=2026"]:
+    r=get(u); print("##",u,r.status_code,len(r.text))
+    p=A(); p.feed(r.text)
+    for h,t in p.rows:
+        if h and ("news" in h or "press" in h) and len(t)>15: print("  A", h[:140], "|", t)
+    i=r.text.find("International Reserves")
+    print("  SNIPPET:", re.sub(r"\s+"," ",r.text[max(0,i-1500):i+600]))
+    for m in re.finditer(r'(api|ajax|json|fetch\()[^"\']{0,120}', r.text): print("  JS:", m.group(0)[:140])
+r=get("https://gazette.gc.ca/rss/p1-eng.xml")
+links=re.findall(r"<item>.*?<title>(.*?)</title>\s*<link>(.*?)</link>.*?<pubDate>(.*?)</pubDate>", r.text, re.S)
+pat=re.compile(r"https://gazette\.gc\.ca/rp-pr/p1/(20\d{2})/(\d{4}-\d{2}-\d{2})/html/index-eng\.html")
+print("## gazette items", len(links))
+for t,l,d in links[:60]:
+    if not pat.fullmatch(l.strip()): print("  BAD", l, "|", t[:90], "|", d)
