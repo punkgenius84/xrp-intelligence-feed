@@ -22,7 +22,7 @@ Quality bar for "significance" (this is analysis, not a second summary):
 - When source reports contain conflicting figures, dates, or status descriptions, retain each exact report in "conflicts" and do not average, normalize, or silently choose one.
 
 Return JSON only with exactly these top-level fields:
-event_type, event_summary, significance, entities, claims, conflicts, uncertainties, xrp_angle, next_moves.
+event_type, event_summary, significance, entities, claims, conflicts, uncertainties, xrp_angle, next_moves, storyline.
 
 Use event_type from:
 announcement, partnership, regulatory_action, enforcement, filing, legislation,
@@ -61,6 +61,7 @@ You are writing for a sharp, experienced crypto trader who already read the head
   "<Likely|Possible|Long shot>: <who does what, by roughly when if inferable> | Confirms if: <observable signal> | Kills it if: <observable signal>"
   Keep each call under 300 characters.
   Cover the most probable next step by the named actors, and where relevant the probable market or regulatory reaction. These are explicitly analyst forecasts, not facts: base them on the evidence, known procedural timelines (comment periods, statutory deadlines, scheduled votes, filing cadences) and the prior history supplied. Do not give price targets. Return an empty list if the evidence supports no meaningful forecast.
+- "storyline": the larger running story this development belongs to. If it continues one of the ACTIVE STORYLINES, return that name EXACTLY as written. Different companies or agencies reacting to the same driver belong in the SAME storyline (for example several exchanges responding to the same quantum-computing research, or several banks launching dollar-stablecoin rails). If it opens a theme likely to see follow-ups, return a new 2-6 word name naming the theme, not one company (good: "Post-quantum crypto security", "Bank stablecoin payment rails", "MEXC sanctions pressure"; bad: "Binance news"). Return "" for a one-off with no larger thread.
 - Repeated themes across the history (for example several firms reacting to the same research, the same entity appearing in a filing, then a loan, then a margin call) are exactly the dots to connect. Call the pattern out by name.
 
 """

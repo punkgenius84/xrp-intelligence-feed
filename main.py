@@ -501,6 +501,11 @@ def run_pipeline(
                 if isinstance(intelligence_state_value, dict)
                 else {}
             ),
+            storylines=(
+                intelligence_state_value.setdefault("storylines", {})
+                if isinstance(intelligence_state_value, dict)
+                else None
+            ),
         )
         retry_ids = restore_failed_items_for_retry(
             processing_items, intelligence_events, intelligence_failures, seen, intelligence_config
