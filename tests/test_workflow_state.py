@@ -271,3 +271,24 @@ def test_persistent_state_saves_are_not_skipped_by_model_cache_save_failure():
     assert "steps.feed.outcome == 'success'" in _step_block(contents, "name: Save persistent state")
     assert "steps.feed.outcome == 'success'" in _step_block(contents, "name: Check intelligence delivery history")
     assert "steps.feed.outcome == 'success'" in _step_block(contents, "name: Check intelligence quarantine")
+
+
+def test_state_has_durable_branch_backup_and_snapshot_is_last_step():
+    contents = WORKFLOW.read_text(encoding="utf-8")
+    recover = _step_block(contents, "name: Recover missing state from bot-state branch")
+    snapshot = _step_block(contents, "name: Snapshot state to bot-state branch")
+    assert 'if [ ! -f "state/$f" ]' in recover  # never overwrites cache-restored state
+    assert contents.index("name: Recover missing state") < contents.index("python main.py")
+    assert "github.event_name == 'schedule'" in snapshot  # only stateful runs persist
+    assert "--force origin bot-state-next:bot-state" in snapshot
+    assert contents.rstrip().endswith('echo "State snapshot pushed to bot-state"')
+
+
+def test_hosted_llm_skips_ollama_setup_and_passes_keys_from_secrets():
+    contents = WORKFLOW.read_text(encoding="utf-8")
+    assert "HOSTED_LLM: ${{ secrets.GEMINI_API_KEY != '' || secrets.GROQ_API_KEY != '' }}" in contents
+    for step in ("name: Install Ollama", "name: Start Ollama", "name: Ensure intelligence model is available"):
+        assert "env.HOSTED_LLM != 'true'" in _step_block(contents, step)
+    run = _step_block(contents, "run: python main.py")
+    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in run
+    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in run

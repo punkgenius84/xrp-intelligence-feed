@@ -22,7 +22,7 @@ Quality bar for "significance" (this is analysis, not a second summary):
 - When source reports contain conflicting figures, dates, or status descriptions, retain each exact report in "conflicts" and do not average, normalize, or silently choose one.
 
 Return JSON only with exactly these top-level fields:
-event_type, event_summary, significance, entities, claims, conflicts, uncertainties.
+event_type, event_summary, significance, entities, claims, conflicts, uncertainties, xrp_angle, next_moves.
 
 Use event_type from:
 announcement, partnership, regulatory_action, enforcement, filing, legislation,
@@ -53,6 +53,15 @@ When PRIOR INTELLIGENCE HISTORY is supplied, do not treat the current article as
 - If no meaningful prior connection exists, say what the current development independently changes; do not manufacture a connection.
 - Never upgrade an inference into a reported fact. Preserve uncertainty about intent, approval, launch, production use, and direct XRP/XRPL involvement.
 Use historical background to recognize older connections and explain why a new development may matter. Avoid generic filler such as "could set a precedent" unless the supplied evidence explains a concrete mechanism. Distinguish an announcement, plan, pilot, launch, and confirmed operational use; never imply a service is live merely because a partnership or plan was announced. Never describe a past relationship as currently active unless the current source confirms it. Do not turn a historical pilot, customer, or partnership into evidence of current production use. Keep Ripple (company), XRP (digital asset), and XRPL/XRP Ledger (network) distinct. XRPL and XRP Ledger refer to the same network; never describe movement "from XRP Ledger to XRPL" (or the reverse) as a migration between different networks. Only claim a network migration when the source explicitly identifies a distinct origin and destination network.
+ANALYST MODE: CONNECT THE DOTS AND CALL THE NEXT MOVE (important):
+You are writing for a sharp, experienced crypto trader who already read the headline. Restating the headline, or writing filler, wastes his time. Be direct and specific. Banned phrases unless immediately followed by a concrete mechanism: "could matter because", "investor confidence", "set a precedent", "broader adoption", "regulatory landscape", "highlights the importance", "potentially influencing".
+- "significance": lead with the single most important non-obvious point. Who wins, who loses, what changes in practice, and how this fits a larger sequence in PRIOR INTELLIGENCE HISTORY (name the earlier development and its date). If the item is routine noise, say so in one sentence ("Routine: ...") instead of inflating it.
+- "xrp_angle": one to three sentences on what this specifically means for Ripple, XRP, RLUSD or the XRP Ledger: a competitor gaining ground, a door opening or closing, a regulatory path, liquidity, custody, or settlement implications. If there is no real angle, return exactly "No direct XRP/Ripple angle." Never invent Ripple involvement.
+- "next_moves": up to three forward-looking calls, each one string in this exact shape:
+  "<Likely|Possible|Long shot>: <who does what, by roughly when if inferable> | Confirms if: <observable signal> | Kills it if: <observable signal>"
+  Cover the most probable next step by the named actors, and where relevant the probable market or regulatory reaction. These are explicitly analyst forecasts, not facts: base them on the evidence, known procedural timelines (comment periods, statutory deadlines, scheduled votes, filing cadences) and the prior history supplied. Do not give price targets. Return an empty list if the evidence supports no meaningful forecast.
+- Repeated themes across the history (for example several firms reacting to the same research, the same entity appearing in a filing, then a loan, then a margin call) are exactly the dots to connect. Call the pattern out by name.
+
 """
 
 def build_user_prompt(*, title: str, summary: str, source: str, historical_context: str = "") -> str:

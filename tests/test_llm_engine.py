@@ -902,3 +902,37 @@ def test_numeric_publisher_anchor_is_not_whitelisted():
     }
     with pytest.raises(LLMError, match="significance.*24"):
         _validate_metadata_anchors(analysis, evidence)
+
+
+def test_significance_may_name_tracked_players_but_not_invent_numbers():
+    source = NewsItem(
+        title="Coinbase reports customer assets in cold storage",
+        url="https://example.test/cold-storage",
+        source="Example",
+        source_id="example",
+        summary="Coinbase reports that customer assets are held in cold storage.",
+        published_at=datetime.now(timezone.utc),
+    )
+
+    def provider_for(significance, xrp_angle="No direct XRP/Ripple angle."):
+        class Provider:
+            def generate(self, **kwargs):
+                return LLMResponse(
+                    '{"event_type":"announcement","event_summary":"Coinbase reports cold storage.",'
+                    f'"significance":"{significance}","xrp_angle":"{xrp_angle}",'
+                    '"entities":["Coinbase"],'
+                    '"claims":[{"text":"Coinbase reports cold storage.","evidence":["source summary"]}]}',
+                    model="test-model",
+                )
+        return Provider()
+
+    analysis = analyze_item(source, provider_for(
+        "Routine. Watch whether Coinbase and the SEC respond.",
+        "Custody competition for Ripple and its RLUSD stablecoin.",
+    ))
+    assert "SEC" in analysis.significance
+    assert "Ripple" in analysis.xrp_angle
+    with pytest.raises(LLMError, match="unsupported factual anchor"):
+        analyze_item(source, provider_for("Routine, but custody fees rose 40% last quarter."))
+    with pytest.raises(LLMError, match="unsupported factual anchor"):
+        analyze_item(source, provider_for("Routine.", "Ripple holds 12 billion in escrow."))

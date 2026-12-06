@@ -20,6 +20,8 @@ class IntelligenceEvent:
     uncertainties: list[str] = field(default_factory=list)
     evidence: list[Evidence] = field(default_factory=list)
     model: str = ""
+    xrp_angle: str = ""
+    next_moves: list[str] = field(default_factory=list)
 
 
 def event_from_analysis(
@@ -40,6 +42,8 @@ def event_from_analysis(
         uncertainties=list(analysis.uncertainties),
         evidence=list(evidence),
         model=analysis.model,
+        xrp_angle=analysis.xrp_angle,
+        next_moves=list(analysis.next_moves),
     )
 
 
@@ -75,6 +79,8 @@ def event_to_dict(event: IntelligenceEvent) -> dict:
             for evidence_item in event.evidence
         ],
         "model": event.model,
+        "xrp_angle": event.xrp_angle,
+        "next_moves": list(event.next_moves),
     }
 
 
@@ -179,4 +185,10 @@ def event_from_dict(value: dict) -> IntelligenceEvent:
         uncertainties=list(uncertainties),
         evidence=evidence,
         model=model,
+        # Older stored events predate these fields; tolerate absence or bad shapes.
+        xrp_angle=value.get("xrp_angle") if isinstance(value.get("xrp_angle"), str) else "",
+        next_moves=[
+            item for item in value.get("next_moves", [])
+            if isinstance(item, str)
+        ] if isinstance(value.get("next_moves"), list) else [],
     )

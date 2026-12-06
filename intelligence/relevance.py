@@ -346,6 +346,24 @@ def _classify(item, combined: str) -> list[str]:
     return categories
 
 
+_HOMEPAGE_PHRASES = (
+    "news and price data", "latest news", "breaking news", "price data",
+    "news, prices", "news & prices", "live prices", "news today",
+)
+_PUBLISHER_PREFIX = re.compile(
+    r"^(coindesk|cointelegraph|the block|blockworks|decrypt|dl news|reuters|bloomberg)\s*[:|]",
+    re.IGNORECASE,
+)
+
+
+def _is_site_homepage_title(title: str) -> bool:
+    """Google News sometimes surfaces a publisher's homepage as if it were a story,
+    e.g. "CoinDesk: Bitcoin, Ethereum, XRP, Crypto News and Price Data - CoinDesk"."""
+    headline = re.sub(r"\s+-\s+[^-]+$", "", title.strip())  # drop trailing " - Publisher"
+    lowered = headline.casefold()
+    return bool(_PUBLISHER_PREFIX.match(headline)) and any(p in lowered for p in _HOMEPAGE_PHRASES)
+
+
 def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
                     thresholds_path: str | Path = "config/thresholds.json") -> tuple[int, list[str]]:
     """Fixed, additive topical relevance; never a price or market-direction prediction."""
@@ -381,6 +399,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
             "non-event ETF metrics landing page has no reportable figures or new development"
         ]
         item.score_signals = ["filter:non_event_etf_metrics_page"]
+        item.relevance_categories = []
+        return 0, item.score_reasons
+    if _is_site_homepage_title(item.title):
+        item.relevance_score = 0
+        item.score_reasons = ["publisher homepage/section page, not an article"]
+        item.score_signals = ["filter:site_homepage"]
         item.relevance_categories = []
         return 0, item.score_reasons
     categories = _classify(item, combined)

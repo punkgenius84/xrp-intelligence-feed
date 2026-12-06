@@ -293,6 +293,54 @@ def _metadata_anchor_tokens(text: str) -> set[str]:
     text = re.sub(r"\b(?:source|article)\s*[-#]?\s*\d+\b", "", text, flags=re.IGNORECASE)
     return _claim_anchor_tokens(text)
 
+
+def _known_entity_anchor_tokens() -> set[str]:
+    """Lowercased single-token names from config/entities.json (cached)."""
+    global _KNOWN_ENTITY_TOKENS
+    if _KNOWN_ENTITY_TOKENS is None:
+        import json
+        from pathlib import Path
+
+        tokens: set[str] = set()
+        try:
+            payload = json.loads(Path("config/entities.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            payload = {}
+        for group in payload.values() if isinstance(payload, dict) else []:
+            if not isinstance(group, dict):
+                continue
+            for name, aliases in group.items():
+                for value in [name, *(aliases if isinstance(aliases, list) else [])]:
+                    if isinstance(value, str):
+                        tokens.update(_claim_anchor_tokens(value))
+        _KNOWN_ENTITY_TOKENS = {token for token in tokens if not re.search(r"\d", token)}
+    return _KNOWN_ENTITY_TOKENS
+
+
+_KNOWN_ENTITY_TOKENS: set[str] | None = None
+
+
+# Ordinary words an analyst opens a sentence with. Sentence-initial capitals are not
+# blanket-exempt: "Quantum computing..." must still be grounded in the source.
+_ANALYST_SENTENCE_STARTERS = {
+    "routine", "noise", "watch", "expect", "likely", "possible", "unlikely", "bottom",
+    "net", "translation", "read", "signal", "pattern", "context", "meanwhile", "notably",
+    "importantly", "separately", "together", "taken", "combined", "however", "still",
+    "next", "key", "why", "what", "who", "when", "where", "how", "nothing", "everything",
+    "this", "that", "these", "those", "there", "here", "its", "their", "both", "neither",
+    "either", "such", "another", "other", "same", "first", "second", "third", "earlier",
+    "later", "previously", "today", "yesterday", "recent", "prior", "following", "after",
+    "before", "since", "until", "while", "although", "because", "unless", "if", "absent",
+    "without", "with", "for", "from", "into", "onto", "over", "under", "between", "against",
+    "competitors", "competition", "regulators", "banks", "issuers", "traders", "markets",
+    "investors", "holders", "exchanges", "custodians", "stablecoins", "tokenized", "tokenization",
+}
+
+
+def _analysis_exempt_anchors(text: str) -> set[str]:
+    return _ANALYST_SENTENCE_STARTERS | _known_entity_anchor_tokens()
+
+
 def _validate_metadata_anchors(
     analysis: IntelligenceAnalysis,
     evidence_text: dict[str, str],
@@ -317,9 +365,14 @@ def _validate_metadata_anchors(
         *[(f"uncertainties[{index}]", value, source_text) for index, value in enumerate(analysis.uncertainties)],
     ]
     for field_name, value, allowed_text in fields:
+        # Analysis may name well-known tracked players (Ripple, SEC, Bitcoin...) and
+        # start sentences with ordinary capitalized words. Invented numbers, dates and
+        # unknown names still fail closed.
+        exempt = _analysis_exempt_anchors(value) if field_name == "significance" else set()
         unsupported = [
             anchor for anchor in sorted(_metadata_anchor_tokens(value))
-            if not _contains_anchor(allowed_text, anchor)
+            if anchor not in exempt
+            and not _contains_anchor(allowed_text, anchor)
             and not (
                 not re.search(r"\d", anchor)
                 and _contains_anchor(publisher_text, anchor)
@@ -335,7 +388,30 @@ def _validate_metadata_anchors(
                 + " contains unsupported factual anchor(s): "
                 + ", ".join(repr(value) for value in unsupported[:8])
             )
+    # Forward-looking fields are labeled analyst forecasts, so they may name players,
+    # filings and milestones to watch. They may NOT invent amounts or percentages.
+    forward_fields = [("xrp_angle", analysis.xrp_angle)] + [
+        (f"next_moves[{index}]", value) for index, value in enumerate(analysis.next_moves)
+    ]
+    for field_name, value in forward_fields:
+        invented = [
+            figure for figure in _FORWARD_FIGURE.findall(value)
+            if not _contains_anchor(analysis_context, figure.strip())
+        ]
+        if invented:
+            raise LLMError(
+                "LLM analysis rejected: " + field_name
+                + " contains unsupported factual anchor(s): "
+                + ", ".join(repr(figure.strip()) for figure in invented[:8])
+            )
     return analysis
+
+
+_FORWARD_FIGURE = re.compile(
+    r"\$\s?\d[\d,.]*\s*(?:million|billion|trillion|bn|[mbk])?\b"
+    r"|\b\d[\d,.]*\s*(?:%|percent|million|billion|trillion|bn)",
+    re.IGNORECASE,
+)
 
 def _validate_event_metadata_grounding(
     analysis: IntelligenceAnalysis,

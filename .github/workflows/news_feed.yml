@@ -33,6 +33,12 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      # Needed only to push the durable state snapshot to the bot-state branch.
+      contents: write
+    env:
+      # When a hosted free-tier model key exists, skip the slow local Ollama setup entirely.
+      HOSTED_LLM: ${{ secrets.GEMINI_API_KEY != '' || secrets.GROQ_API_KEY != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -74,6 +80,22 @@ jobs:
           key: xrp-intelligence-quarantine-${{ github.ref_name }}-v1-restore
           restore-keys: |
             xrp-intelligence-quarantine-${{ github.ref_name }}-v1-
+      - name: Recover missing state from bot-state branch
+        # The Actions cache can be evicted; the bot-state branch is the durable backup.
+        # Only files the cache did not restore are filled in, so cache-based tools keep working.
+        run: |
+          set -euo pipefail
+          if git fetch --quiet --depth=1 origin bot-state 2>/dev/null; then
+            mkdir -p state
+            for f in seen.json discovery.json correlation.json intelligence.json intelligence_outbox.json outbox.json delivery_history.json intelligence_delivery_history.json intelligence_quarantine.json; do
+              if [ ! -f "state/$f" ] && git cat-file -e "FETCH_HEAD:state/$f" 2>/dev/null; then
+                git show "FETCH_HEAD:state/$f" > "state/$f"
+                echo "Recovered state/$f from bot-state branch"
+              fi
+            done
+          else
+            echo "No bot-state branch yet; relying on the Actions cache"
+          fi
       - name: Report restored state
         if: always()
         env:
@@ -165,7 +187,7 @@ jobs:
                   print(f"State: {name}: unreadable ({exc})")
           PY
       - name: Restore intelligence model cache
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && env.HOSTED_LLM != 'true'
         id: ollama_cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -173,7 +195,7 @@ jobs:
           key: ollama-${{ runner.os }}-qwen2.5-3b-v1
 
       - name: Install Ollama
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && env.HOSTED_LLM != 'true'
         # Pinned v0.40.3 release archive; verify the published SHA-256 before extraction.
         run: |
           set -euo pipefail
@@ -189,7 +211,7 @@ jobs:
           ollama --version
 
       - name: Start Ollama
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && env.HOSTED_LLM != 'true'
         env:
           OLLAMA_MODELS: ${{ github.workspace }}/.ollama/models
         run: |
@@ -205,7 +227,7 @@ jobs:
           exit 1
 
       - name: Ensure intelligence model is available
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && env.HOSTED_LLM != 'true'
         env:
           OLLAMA_MODELS: ${{ github.workspace }}/.ollama/models
         run: |
@@ -223,7 +245,7 @@ jobs:
           # Publish up to eight individually relevant items per run; freshness and scoring remain unchanged.
           DISCORD_MAX_POSTS: "8"
           # Never post anything published more than this many days ago (0 disables).
-          DISCORD_MAX_AGE_DAYS: "14"
+          DISCORD_MAX_AGE_DAYS: "3"
           # Push-triggered runs are diagnostics only; scheduled/manual runs perform enrichment.
           # Scheduled and manual runs keep full intelligence enrichment enabled.
           INTELLIGENCE_ENABLED: ${{ github.event_name != 'push' }}
@@ -237,10 +259,13 @@ jobs:
           INTELLIGENCE_TIMEOUT: "300"
           OLLAMA_ENDPOINT: "http://127.0.0.1:11434/api/chat"
           OLLAMA_MODEL: "qwen2.5:3b"
+          # Hosted analysts: Gemini first, Groq as automatic fallback. Leave unset to keep Ollama.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           DISCORD_DRY_RUN: ${{ github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.dry_run) }}
 
       - name: Save intelligence model cache
-        if: github.event_name != 'push' && success() && steps.ollama_cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'push' && env.HOSTED_LLM != 'true' && success() && steps.ollama_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ollama/models
@@ -289,3 +314,30 @@ jobs:
         with:
           path: state/intelligence_quarantine.json
           key: xrp-intelligence-quarantine-${{ github.ref_name }}-v1-${{ github.run_id }}-${{ hashFiles('state/intelligence_quarantine.json') }}
+
+      - name: Snapshot state to bot-state branch
+        # Must stay the LAST step: it replaces the working tree with the state branch.
+        if: ${{ !cancelled() && steps.feed.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
+        run: |
+          set -euo pipefail
+          snapshot="$(mktemp -d)"
+          for f in seen.json discovery.json correlation.json intelligence.json intelligence_outbox.json outbox.json delivery_history.json intelligence_delivery_history.json intelligence_quarantine.json; do
+            if [ -f "state/$f" ]; then cp "state/$f" "$snapshot/"; fi
+          done
+          git config user.name "xrp-intelligence-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # One orphan commit each time, force-pushed: the branch never grows. Runs are
+          # serialized by the workflow concurrency group, so there is no write race.
+          git checkout --quiet --orphan bot-state-next
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir -p state
+          cp "$snapshot"/*.json state/ 2>/dev/null || true
+          git add -f state
+          if [ -z "$(git diff --cached --name-only)" ]; then
+            echo "No state files to snapshot"
+            exit 0
+          fi
+          git commit --quiet -m "State snapshot from run ${{ github.run_id }}"
+          git push --quiet --force origin bot-state-next:bot-state
+          echo "State snapshot pushed to bot-state"

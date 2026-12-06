@@ -89,8 +89,24 @@ def test_unknown_claim_certainty_is_not_rendered_as_a_confidence_label():
 
 def test_default_status_does_not_claim_event_is_active():
     message = format_intelligence_event(make_event())
-    assert "**Status:** reported" in message
+    # "reported" is the default and no longer printed; it was noise on every post.
+    assert "**Status:**" not in message
     assert "**Status:** active" not in message
+    assert "**Status:** superseded" in format_intelligence_event(make_event(), status="superseded")
+
+
+def test_renders_xrp_angle_and_next_moves_and_skips_headline_echo_claims():
+    base = make_event()
+    event = replace(
+        base,
+        xrp_angle="Competes with RLUSD for bank settlement.",
+        next_moves=["Likely: OCC conditional approval | Confirms if: OCC release | Kills it if: withdrawal"],
+        claims=[replace(base.claims[0], text=base.summary)] + list(base.claims[1:]),
+    )
+    message = format_intelligence_event(event)
+    assert "**XRP angle:** Competes with RLUSD" in message
+    assert "**Next probable moves (analyst forecast, not fact):**" in message
+    assert "Likely: OCC conditional approval" in message
 
 
 def test_partnership_uses_strategic_read_through_label():
