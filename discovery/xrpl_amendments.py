@@ -25,6 +25,9 @@ AMENDMENTS_METHOD = "xrpl_amendments_rpc"
 RIPPLE_EPOCH = 946684800  # 2000-01-01T00:00:00Z
 KNOWN_AMENDMENTS_URL = "https://xrpl.org/resources/known-amendments"
 SUPPORT_BRACKETS = (50, 65)
+AMENDMENTS_OBJECT_ID = "7DB0788C020F02780A673DC74757F23823FA3014C1866E72CC4CD8B226CD6EF4"
+XRPSCAN_AMENDMENTS_URL = "https://api.xrpscan.com/api/v1/amendments"
+KNOWN_VOTING_KEY = "xrpl_known_voting"
 _NAME = re.compile(r"^[A-Za-z0-9_]{2,64}$")
 
 
@@ -81,31 +84,72 @@ class XRPLAmendmentsDiscovery:
         self.session = session or requests
         self.now = now
 
+    def _rpc(self, url: str, method: str, params: dict) -> dict:
+        response = self.session.post(
+            url, json={"method": method, "params": [params]},
+            headers={"User-Agent": "XRPIntelligenceFeed/0.5 (+amendment monitor)"}, timeout=20,
+        )
+        if response.status_code != 200:
+            raise ValueError(f"HTTP {response.status_code}")
+        return response.json()
+
+    def _majorities(self, url: str) -> dict[str, int]:
+        """Amendment hash -> Ripple-epoch time it gained majority, from the on-ledger Amendments object."""
+        body = self._rpc(url, "ledger_entry", {"index": AMENDMENTS_OBJECT_ID, "ledger_index": "validated"})
+        node = (body.get("result") or {}).get("node") or {}
+        out = {}
+        for entry in node.get("Majorities") or []:
+            majority = entry.get("Majority") if isinstance(entry, dict) else None
+            if isinstance(majority, dict) and isinstance(majority.get("CloseTime"), int):
+                out[str(majority.get("Amendment", "")).upper()] = majority["CloseTime"]
+        return out
+
+    def _vote_counts(self) -> dict[str, dict[str, int]]:
+        """Best-effort vote counts by amendment name from XRPScan's public API."""
+        try:
+            response = self.session.get(XRPSCAN_AMENDMENTS_URL, timeout=20,
+                                        headers={"User-Agent": "XRPIntelligenceFeed/0.5 (+amendment monitor)"})
+            rows = response.json() if response.status_code == 200 else []
+        except (requests.RequestException, ValueError):
+            return {}
+        counts = {}
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("name") or "")
+            count, validations = row.get("count"), row.get("validations")
+            if _NAME.match(name) and isinstance(count, int) and isinstance(validations, int) and validations > 0:
+                counts[name] = {"count": count, "validations": validations}
+        return counts
+
     def _fetch(self) -> tuple[list[dict[str, Any]], list[str]]:
         errors = []
         for url in self.source["rpc_urls"]:
             try:
-                response = self.session.post(
-                    url, json={"method": "feature", "params": [{}]},
-                    headers={"User-Agent": "XRPIntelligenceFeed/0.5 (+amendment monitor)"}, timeout=20,
-                )
-                if response.status_code != 200:
-                    errors.append(f"{url}: HTTP {response.status_code}")
-                    continue
-                body = response.json()
+                body = self._rpc(url, "feature", {})
                 rows = parse_features(body)
                 features = body["result"]["features"]
+                try:
+                    majorities = self._majorities(url)
+                except (requests.RequestException, ValueError, AttributeError) as exc:
+                    majorities = {}
+                    print(f"XRPL amendments: majority lookup failed on {url}: {exc.__class__.__name__}")
+                counts = self._vote_counts()
+                for row in rows:
+                    row["majority"] = row["majority"] or majorities.get(row["id"].upper())
+                    if row["count"] is None and row["name"] in counts:
+                        row.update(counts[row["name"]])
                 print(
-                    f"XRPL amendments: server={url} features={len(features)} "
-                    f"in_voting={len(rows)} with_vote_counts={sum(r['count'] is not None for r in rows)} "
-                    f"with_majority={sum(bool(r['majority']) for r in rows)} "
-                    "top=" + ", ".join(
+                    f"XRPL amendments: server={url} features={len(features)} in_voting={len(rows)} "
+                    f"with_vote_counts={sum(r['count'] is not None for r in rows)} "
+                    f"with_majority={sum(bool(r['majority']) for r in rows)} xrpscan_counts={len(counts)} "
+                    "voting=" + ", ".join(
                         f"{r['name']}:{r['count']}/{r['validations']}"
-                        for r in sorted(rows, key=lambda r: -(r['count'] or 0))[:4]
+                        for r in sorted(rows, key=lambda r: -(r['count'] or 0))
                     )
                 )
                 return rows, []
-            except (requests.RequestException, ValueError) as exc:
+            except (requests.RequestException, ValueError, KeyError) as exc:
                 errors.append(f"{url}: {exc.__class__.__name__}")
         return [], errors
 
@@ -134,7 +178,22 @@ class XRPLAmendmentsDiscovery:
         if errors:
             return DiscoveryResult(self.source_id, self.discovery_method, "failed",
                                    fetched_at=fetched_at, errors=errors)
+        stored = (((source_state or {}).get("sources") or {}).get(self.source_id) or {}).get("pagination") or {}
+        known_voting = stored.get(KNOWN_VOTING_KEY)
+        baseline = not isinstance(known_voting, list)  # first run: learn the current ballot silently
+        known_names = set(known_voting or [])
         candidates = []
+        for row in rows:
+            if not baseline and row["name"] not in known_names and not row["majority"]:
+                candidates.append(self._candidate(
+                    native_id=f"voting:{row['name']}",
+                    title=f"XRP Ledger amendment {row['name']} enters validator voting",
+                    summary=(f"On-ledger amendment voting (rippled feature method): {row['name']} is now "
+                             f"an open amendment awaiting validator votes. Activation requires 80%+ of "
+                             f"trusted validators to support it continuously for two weeks; entering the "
+                             f"vote is not activation."),
+                    published=fetched_at, fetched_at=fetched_at, row=row,
+                ))
         for row in rows:
             support = ""
             if row["count"] is not None and row["validations"]:
@@ -172,4 +231,5 @@ class XRPLAmendmentsDiscovery:
                 ))
         return DiscoveryResult(self.source_id, self.discovery_method,
                                "success" if candidates else "empty", candidates=candidates,
-                               fetched_at=fetched_at)
+                               fetched_at=fetched_at,
+                               pagination={KNOWN_VOTING_KEY: sorted(r["name"] for r in rows)})

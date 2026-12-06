@@ -112,11 +112,38 @@ class SECEdgarFullTextDiscovery:
         self.http = http or BoundedHttpClient(user_agent=f"XRPIntelligenceFeed/0.5 {contact}")
         self.now = now
 
-    def _url(self, term: str, start: str, end: str) -> str:
+    def _url(self, term: str, start: str, end: str, *, with_forms: bool = True) -> str:
         params = {"q": term, "dateRange": "custom", "startdt": start, "enddt": end}
-        if self.source["forms"]:
+        if with_forms and self.source["forms"]:
+            # EDGAR's own search UI sends category=custom alongside a forms filter.
+            params["category"] = "custom"
             params["forms"] = ",".join(self.source["forms"])
         return f"{FULLTEXT_URL}?{urlencode(params)}"
+
+    def _search(self, term: str, start: str, end: str) -> tuple[list[dict[str, Any]], str]:
+        """Return (rows, note). Falls back to an unfiltered query + local form filter."""
+        allowed = {form.upper() for form in self.source["forms"]}
+        note = "forms-filter"
+        for with_forms in ((True, False) if allowed else (False,)):
+            response = self.http.get(self._url(term, start, end, with_forms=with_forms),
+                                     expected_content_types=("application/json",))
+            if response.status_code != 200:
+                raise DiscoveryHttpError(f"HTTP {response.status_code}", kind="http_status",
+                                         status_code=response.status_code)
+            rows = parse_fulltext_hits(response.content)
+            try:
+                total = json.loads(response.content.decode("utf-8")).get("hits", {}).get("total", {})
+                total = total.get("value") if isinstance(total, dict) else total
+            except (ValueError, AttributeError, UnicodeDecodeError):
+                total = "?"
+            if not with_forms and allowed:
+                rows = [row for row in rows if row["form"].upper() in allowed]
+                note = "local-filter"
+            print(f"EDGAR full-text: term={term} window={start}..{end} mode={note} "
+                  f"total_hits={total} kept={len(rows)}")
+            if rows or not with_forms:
+                return rows, note
+        return [], note
 
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         fetched_at = self.now()
@@ -136,24 +163,13 @@ class SECEdgarFullTextDiscovery:
         updated_known = {term: list(known.get(term, [])) for term in self.source["search_terms"]}
         for term in self.source["search_terms"]:
             try:
-                response = self.http.get(self._url(term, start, end), expected_content_types=("application/json",))
+                rows, _ = self._search(term, start, end)
             except DiscoveryHttpError as exc:
                 errors.append(f"EDGAR full-text {term}: {exc.kind}" + (f" (HTTP {exc.status_code})" if exc.status_code else ""))
                 continue
-            if response.status_code != 200:
-                errors.append(f"EDGAR full-text {term}: HTTP {response.status_code}")
-                continue
-            try:
-                rows = parse_fulltext_hits(response.content)
             except ValueError as exc:
                 errors.append(f"EDGAR full-text {term}: {exc}")
                 continue
-            try:
-                total = json.loads(response.content.decode("utf-8")).get("hits", {}).get("total", {})
-                total = total.get("value") if isinstance(total, dict) else total
-            except (ValueError, AttributeError, UnicodeDecodeError):
-                total = "?"
-            print(f"EDGAR full-text: term={term} window={start}..{end} total_hits={total} parsed={len(rows)}")
             seen_for_term = set(updated_known[term])
             for row in rows:
                 entry = filings.setdefault(row["adsh"], {**row, "terms": [], "first_mention_terms": []})
