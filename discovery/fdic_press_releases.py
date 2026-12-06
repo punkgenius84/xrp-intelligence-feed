@@ -137,6 +137,7 @@ class _FDICListingParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == "a" and self._anchor is not None:
             title = " ".join(self._anchor["title"].split())
+            self._anchor["title"] = title
             if title:
                 self._all_items.append(self._anchor)
                 if self._anchor_in_main:

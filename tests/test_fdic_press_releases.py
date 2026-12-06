@@ -317,3 +317,16 @@ def test_http_attempt_budget_is_shared_across_page_requests():
     http = FakeHttp([DiscoveryHttpError("budget", kind="attempt_budget_exhausted")])
     result = adapter(http).collect({})
     assert result.status == "failed"
+
+
+def test_titles_are_whitespace_normalized_and_thumbnail_links_ignored():
+    from discovery.fdic_press_releases import _parse_page
+    html = b'''<html><body><main><div class="glider-card-thumbnail">
+      <a href="/news/press-releases/2026/fdic-issues-list"> <img alt="CRA Quarterly"/> </a></div>
+      <div class="glider-card-title"><a href="/news/press-releases/2026/fdic-issues-list">
+                 FDIC Issues List of Banks Examined
+            </a></div></main></body></html>'''
+    rows, complete = _parse_page(html)
+    assert complete
+    assert [(r["native_id"], r["title"]) for r in rows] == [
+        ("2026/fdic-issues-list", "FDIC Issues List of Banks Examined")]
