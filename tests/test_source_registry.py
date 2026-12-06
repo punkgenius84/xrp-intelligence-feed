@@ -5,8 +5,10 @@ from sources.registry import SourceRegistryError, enabled_sources, load_registry
 
 def test_registry_has_valid_metadata_and_enabled_sources():
     sources = load_registry()
-    assert len(sources) == 4
-    assert len(enabled_sources()) == 3
+    assert len(sources) == 16
+    assert len(enabled_sources()) == 15
+    media = [source for source in sources if source["authority_tier"] == 2]
+    assert len(media) == 12 and all(source["url"].startswith("https://") for source in media)
     fed = next(source for source in sources if source["source_id"] == "federal-reserve-press-releases")
     assert fed["enabled"] is False
     assert all(set(source) == {
