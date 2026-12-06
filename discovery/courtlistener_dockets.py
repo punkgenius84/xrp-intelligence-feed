@@ -127,8 +127,10 @@ class CourtListenerRecapDiscovery:
             return DiscoveryResult(self.source_id, self.discovery_method, "not_modified", fetched_at=fetched_at)
 
         cutoff = fetched_at - timedelta(days=self.source["lookback_days"])
+        # Filter on the date of each docket ENTRY (new filing), not the date the case was
+        # opened: an old Ripple case with a new exhibit yesterday must still match.
         params = {"type": "r", "q": self.source["query"], "order_by": "entry_date_filed desc",
-                  "filed_after": cutoff.date().isoformat()}
+                  "entry_date_filed_after": cutoff.date().isoformat()}
         headers = {"User-Agent": "XRPIntelligenceFeed/0.5 (+court docket monitor)"}
         token = os.environ.get("COURTLISTENER_TOKEN", "").strip()
         if token:
