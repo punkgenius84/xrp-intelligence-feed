@@ -530,6 +530,7 @@ def run_pipeline(
             forecast_state=(
                 intelligence_state_value if isinstance(intelligence_state_value, dict) else None
             ),
+            max_age_days=max_age_days,
         )
         retry_ids = restore_failed_items_for_retry(
             processing_items, intelligence_events, intelligence_failures, seen, intelligence_config
