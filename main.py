@@ -58,6 +58,7 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "treasury_press_releases",
     "next_issuer_index",
     "edgar_known_filers",
+    "xrpl_known_voting",
 })
 
 

@@ -90,3 +90,23 @@ def test_edgar_candidate_clears_relevance_gate():
     item = normalize_candidate(result.candidates[0])
     main._score_observed_relevance([item], 30)
     assert item.relevance_score >= 30, item.score_reasons
+
+
+def test_falls_back_to_unfiltered_query_and_filters_forms_locally():
+    class TwoStep:
+        def __init__(self):
+            self.urls = []
+
+        def get(self, url, **_):
+            self.urls.append(url)
+            if "forms=" in url:
+                return HttpResponse(200, {}, payload(), url)  # filter returns nothing
+            return HttpResponse(200, {}, payload(
+                hit("0001234567-26-000111", "98765", "REGIONAL BANCORP", form="10-Q"),
+                hit("0001234567-26-000999", "11111", "SOME FUND", form="424B3"),
+            ), url)
+
+    http = TwoStep()
+    result = SECEdgarFullTextDiscovery({**SOURCE, "search_terms": ['"XRP"']}, http=http, now=lambda: NOW).collect({})
+    assert "category=custom" in http.urls[0] and "forms=" not in http.urls[1]
+    assert [c.title for c in result.candidates] == ["REGIONAL BANCORP files 10-Q mentioning XRP"]
