@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import html
 import re
 import unicodedata
@@ -24,6 +25,7 @@ from intelligence.correlation import (build_correlation_card, correlate,
                                       suppress_correlated_secondary_duplicates)
 from intelligence.configuration import load_intelligence_config
 from intelligence.llm.ollama import OllamaProvider
+from intelligence.llm.hosted import build_provider_from_env, hosted_provider_configured
 from intelligence.pipeline import enrich_clusters, select_items, restore_failed_items_for_retry
 from intelligence.events import event_to_dict
 from intelligence.theses import update_theses
@@ -188,6 +190,47 @@ def _score_observed_relevance(items, publish_score: int) -> None:
             )
 
 
+
+def _discovery_host(source: dict) -> str:
+    url = str(source.get("source_url") or source.get("url") or "")
+    return urlsplit(url).netloc.casefold() or str(source.get("source_id", ""))
+
+
+def _prefetch_discovery(discovery_sources, discovery_state_value):
+    """Fetch discovery sources in parallel; return (result, elapsed_ms) in config order.
+
+    Sources on the same host run one after another inside a single worker so we never
+    hammer one site (several adapters share news.google.com). Different hosts run in
+    parallel. Adapters only read state during collection; every state mutation still
+    happens afterwards on the main thread, in the original configured order.
+    """
+    workers = max(1, int(os.environ.get("DISCOVERY_WORKERS", "8")))
+    by_host: dict[str, list[int]] = {}
+    for index, source in enumerate(discovery_sources):
+        by_host.setdefault(_discovery_host(source), []).append(index)
+
+    def run_group(indices):
+        out = {}
+        for index in indices:
+            source = discovery_sources[index]
+            started_at = time.monotonic()
+            print(f"Discovery start: {source.get('source_id', 'unknown-source')}")
+            result = collect_source(source, discovery_state_value)
+            out[index] = (result, round((time.monotonic() - started_at) * 1000))
+        return out
+
+    results: dict[int, tuple] = {}
+    if workers == 1 or len(by_host) <= 1:
+        for indices in by_host.values():
+            results.update(run_group(indices))
+    else:
+        with ThreadPoolExecutor(max_workers=min(workers, len(by_host))) as pool:
+            futures = [pool.submit(run_group, indices) for indices in by_host.values()]
+            for future in futures:
+                # .result() re-raises configuration errors exactly like the sequential loop.
+                results.update(future.result())
+    return [results[index] for index in range(len(discovery_sources))]
+
 def normalize_item(item):
     item.title = unicodedata.normalize("NFKC", " ".join(item.title.split()))
     if item.source:
@@ -281,12 +324,9 @@ def run_pipeline(
             reports.append(collector.last_report if collector is not None else None)
 
     if run_discovery:
-        for source in discovery_sources:
+        prefetched = _prefetch_discovery(discovery_sources, discovery_state_value)
+        for source, (result, elapsed_ms) in zip(discovery_sources, prefetched):
             source_id = source.get("source_id", "unknown-source")
-            started_at = time.monotonic()
-            print(f"Discovery start: {source_id}")
-            result = collect_source(source, discovery_state_value)
-            elapsed_ms = round((time.monotonic() - started_at) * 1000)
             print(
                 f"Discovery complete: {source_id} status={result.status} "
                 f"candidates={len(result.candidates)} elapsed_ms={elapsed_ms}"
@@ -439,10 +479,14 @@ def run_pipeline(
     intelligence_events = []
     intelligence_failures: list[str] = []
     if intelligence_config.enabled:
-        provider = OllamaProvider(
-            model=intelligence_config.model,
-            timeout=intelligence_config.timeout_seconds,
-        )
+        if hosted_provider_configured():
+            # Hosted free-tier models (Gemini -> Groq) replace the CPU-bound local model.
+            provider = build_provider_from_env(timeout=min(intelligence_config.timeout_seconds, 120.0))
+        else:
+            provider = OllamaProvider(
+                model=intelligence_config.model,
+                timeout=intelligence_config.timeout_seconds,
+            )
         intelligence_events, intelligence_failures = enrich_clusters(
             processing_items,
             provider,

@@ -808,3 +808,42 @@ def test_rejected_model_attempts_log_exact_claims_and_evidence(capsys):
     assert "Ripple announced a $5 billion institutional partnership." in output
     assert "source summary" in output
     assert "unsupported evidence anchor" in output
+
+
+def test_forecast_fields_flow_from_model_to_event_and_survive_round_trip():
+    from intelligence.pipeline import enrich_items
+    from intelligence.llm.base import LLMResponse
+
+    config = load_intelligence_config().__class__(
+        enabled=True, model="test-model", max_items_per_run=1,
+        min_relevance_score=50, timeout_seconds=5,
+    )
+
+    class Provider:
+        def generate(self, **kwargs):
+            return LLMResponse(
+                '{"event_type":"announcement","event_summary":"first","significance":"Routine.",'
+                '"xrp_angle":"No direct XRP/Ripple angle.",'
+                '"next_moves":["Likely: follow-up filing | Confirms if: EDGAR 8-K | Kills it if: withdrawal"],'
+                '"claims":[{"text":"The source reports first.","evidence":["source title"]}]}',
+                model="test-model",
+            )
+
+    events, failures = enrich_items([item(90, "first")], Provider(), config)
+    assert failures == []
+    event = events[0]
+    assert event.xrp_angle == "No direct XRP/Ripple angle."
+    assert event.next_moves[0].startswith("Likely: follow-up filing")
+    restored = event_from_dict(event_to_dict(event))
+    assert restored.next_moves == event.next_moves
+    assert restored.xrp_angle == event.xrp_angle
+
+
+def test_old_stored_events_without_forecast_fields_still_load():
+    from intelligence.events import IntelligenceEvent
+
+    value = event_to_dict(IntelligenceEvent(event_id="e", event_type="other", summary="s", significance=""))
+    value.pop("xrp_angle")
+    value.pop("next_moves")
+    restored = event_from_dict(value)
+    assert restored.xrp_angle == "" and restored.next_moves == []

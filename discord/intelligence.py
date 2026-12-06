@@ -8,6 +8,7 @@ MAX_EVIDENCE = 4
 MAX_CONFLICTS = 3
 MAX_UNCERTAINTIES = 3
 MAX_SIGNIFICANCE_LENGTH = 700
+MAX_NEXT_MOVES = 3
 
 
 def _clean(value: str, limit: int) -> str:
@@ -16,6 +17,10 @@ def _clean(value: str, limit: int) -> str:
         text = text.replace(character, "\\" + character)
     text = text.replace("@", "@\u200b")
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _comparable(value: str) -> str:
+    return "".join(ch for ch in str(value).casefold() if ch.isalnum())
 
 
 def _sources(event: IntelligenceEvent) -> list[str]:
@@ -52,16 +57,26 @@ def format_intelligence_event(
             f"**{'Strategic read-through' if event.event_type == 'partnership' else 'Why it matters'}:** "
             f"{_clean(significance, MAX_SIGNIFICANCE_LENGTH)}"
         )
-    lines.append(f"**Status:** {_clean(status, 32)}")
+    if event.xrp_angle.strip():
+        lines.append(f"**XRP angle:** {_clean(event.xrp_angle, 420)}")
+    if event.next_moves:
+        lines.append("**Next probable moves (analyst forecast, not fact):**")
+        for move in event.next_moves[:MAX_NEXT_MOVES]:
+            lines.append(f"• {_clean(move, 260)}")
+    if status.strip().casefold() != "reported":
+        lines.append(f"**Status:** {_clean(status, 32)}")
 
     if event.entities:
         entities = sorted({value.strip() for value in event.entities if value.strip()}, key=str.casefold)
         if entities:
             lines.append("**Key entities:** " + _clean(", ".join(entities[:6]), 180))
 
-    if event.claims:
+    summary_key = _comparable(event.summary)
+    # Don't repeat the headline back as an "update".
+    fresh_claims = [claim for claim in event.claims if _comparable(claim.text) != summary_key]
+    if fresh_claims:
         lines.append("**Grounded updates:**")
-        for claim in event.claims[:MAX_CLAIMS]:
+        for claim in fresh_claims[:MAX_CLAIMS]:
             certainty_value = str(claim.certainty or "").strip().casefold()
             claim_text = _clean(claim.text, 240)
             if certainty_value and certainty_value != "unknown":

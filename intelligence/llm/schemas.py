@@ -28,6 +28,9 @@ class IntelligenceAnalysis:
     claims: list[Claim] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     uncertainties: list[str] = field(default_factory=list)
+    # Forward-looking analyst output. Always labeled inference, never a reported fact.
+    xrp_angle: str = ""
+    next_moves: list[str] = field(default_factory=list)
     source_url: str = ""
     model: str = ""
 
@@ -54,6 +57,15 @@ def _analysis_text(value: Any, field_name: str, *, max_length: int = 1000) -> st
     if value is None:
         return ""
     raise ValueError(f"LLM {field_name} must be a string or a list of strings")
+
+
+def _optional_text(value: Any, *, max_length: int) -> str:
+    """Lenient: a malformed optional forecast field is dropped, never fatal."""
+    if isinstance(value, str):
+        return value.strip()[:max_length]
+    if isinstance(value, list):
+        return " ".join(item.strip() for item in value if isinstance(item, str) and item.strip())[:max_length]
+    return ""
 
 
 def parse_analysis(raw: str, *, source_url: str, model: str = "", allowed_evidence: set[str] | None = None) -> IntelligenceAnalysis:
@@ -119,6 +131,8 @@ def parse_analysis(raw: str, *, source_url: str, model: str = "", allowed_eviden
         claims=claims,
         conflicts=_strings(value.get("conflicts"), max_items=12, max_length=500),
         uncertainties=_strings(value.get("uncertainties"), max_items=12, max_length=400),
+        xrp_angle=_optional_text(value.get("xrp_angle"), max_length=600),
+        next_moves=_strings(value.get("next_moves"), max_items=4, max_length=300),
         source_url=source_url,
         model=model,
     )
