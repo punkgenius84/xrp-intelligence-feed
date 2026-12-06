@@ -428,7 +428,7 @@
       "authority_tier": 1,
       "category": "regulatory",
       "discovery_method": "institutional_press_html",
-      "source_url": "https://www.bnm.gov.my/press-release-2026",
+      "source_url": "https://www.bnm.gov.my/news-publications/all-news/?category=pressrelease",
       "enabled": true,
       "lookback_days": 180,
       "max_items": 50,
@@ -437,7 +437,7 @@
         "bnm.gov.my"
       ],
       "numeric_date_order": "dmy",
-      "article_path_regex": "/-/[^/?#]+",
+      "article_path_regex": "/news-publications/all-news/[a-z0-9]+(?:-[a-z0-9]+)*",
       "detail_fallback_limit": 2
     },
     {

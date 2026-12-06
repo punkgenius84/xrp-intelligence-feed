@@ -20,6 +20,10 @@ FEED_URL = "https://gazette.gc.ca/rss/p1-eng.xml"
 HOSTS = {"gazette.gc.ca", "www.gazette.gc.ca"}
 _ISSUE_PATH = re.compile(r"/rp-pr/p1/(20\d{2})/(\d{4}-\d{2}-\d{2})/html/index-eng\.html")
 _ARTICLE_PATH = re.compile(r"/rp-pr/p1/20\d{2}/\d{4}-\d{2}-\d{2}/html/reg\d+-eng\.html")
+# Extra editions are single official documents published outside the Saturday issue;
+# quarterly indexes only re-list notices that the weekly issues already carried.
+_EXTRA_PATH = re.compile(r"/rp-pr/p1/(20\d{2})/(\d{4}-\d{2}-\d{2})-x(\d+)/html/extra(\d+)-eng\.html")
+_QUARTERLY_INDEX_PATH = re.compile(r"/rp-pr/p1/20\d{2}/indexq[1-4]-eng\.html")
 MAX_ISSUES = 3
 MAX_ARTICLES = 100
 
@@ -111,6 +115,27 @@ def _safe_url(value: object, *, article: bool = False) -> str | None:
     return f"https://gazette.gc.ca{parts.path}"
 
 
+def _special_edition(value: object) -> tuple[str, str, Any]:
+    """Classify official extra editions and quarterly indexes by their route."""
+    if not isinstance(value, str) or not value.strip():
+        return "", "", None
+    try:
+        parts = urlsplit(value.strip())
+        port = parts.port
+    except ValueError:
+        return "", "", None
+    if (parts.scheme.casefold() != "https" or parts.hostname is None
+            or parts.hostname.casefold() not in HOSTS or port not in (None, 443)
+            or parts.username is not None or parts.password is not None):
+        return "", "", None
+    if _QUARTERLY_INDEX_PATH.fullmatch(parts.path):
+        return "quarterly_index", "", None
+    match = _EXTRA_PATH.fullmatch(parts.path)
+    if match and match.group(3) == match.group(4) and match.group(2).startswith(match.group(1)):
+        return "extra", f"https://gazette.gc.ca{parts.path}", match
+    return "", "", None
+
+
 def _published(entry: Any) -> datetime:
     value = entry.get("published_parsed") or entry.get("updated_parsed")
     if value is None or len(value) < 6:
@@ -180,6 +205,41 @@ class CanadaGazetteRSSDiscovery:
         candidates: dict[str, DiscoveryCandidate] = {}
         for entry in entries:
             try:
+                kind, special_url, special_match = _special_edition(entry.get("link"))
+                if kind == "quarterly_index":
+                    continue
+                if kind == "extra":
+                    feed_published = _published(entry)
+                    route_date = datetime.strptime(special_match.group(2), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                    if abs((route_date.date() - feed_published.date()).days) > 1:
+                        raise ValueError("extra edition route date is inconsistent with RSS publication date")
+                    native_id = urlsplit(special_url).path.casefold()
+                    if native_id not in candidates:
+                        raw_title = " ".join(str(entry.get("title") or "").split())
+                        title = raw_title or f"Canada Gazette Part I extra edition {special_match.group(3)}"
+                        candidates[native_id] = DiscoveryCandidate(
+                            title=title,
+                            url=special_url,
+                            source=self.source["name"],
+                            published_at=route_date,
+                            summary="Canada Gazette Part I extra edition (published outside the weekly issue, "
+                                    "usually for time-sensitive orders or notices).",
+                            source_type="discovery",
+                            source_id=SOURCE_ID,
+                            authority_tier=1,
+                            category=self.source["category"],
+                            source_native_id=native_id,
+                            candidate_id=f"{SOURCE_ID}:{native_id}",
+                            discovery_method=METHOD,
+                            source_url=FEED_URL,
+                            document_type="Canada Gazette Part I extra edition",
+                            primary_url=special_url,
+                            provenance=[FEED_URL, special_url],
+                            collected_at=fetched_at,
+                            first_seen_at=fetched_at,
+                            last_seen_at=fetched_at,
+                        )
+                    continue
                 issue_url = _safe_url(entry.get("link"))
                 if issue_url is None:
                     raise ValueError("missing or non-official issue index URL")
