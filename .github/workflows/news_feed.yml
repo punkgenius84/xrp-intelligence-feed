@@ -263,6 +263,9 @@ jobs:
           INTELLIGENCE_MIN_SCORE: "30"
           # Fetch full article text for the items being analyzed (direct links only).
           ARTICLE_TEXT: "true"
+          # SEC fair-access rules require a contact address in the EDGAR User-Agent.
+          # Set it as a repository variable named SEC_CONTACT_EMAIL.
+          SEC_CONTACT_EMAIL: ${{ vars.SEC_CONTACT_EMAIL }}
           # The runtime config previously overrode Ollama’s 300s provider default with 45s.
           INTELLIGENCE_TIMEOUT: "300"
           OLLAMA_ENDPOINT: "http://127.0.0.1:11434/api/chat"

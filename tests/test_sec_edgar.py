@@ -70,6 +70,8 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
     assert sec["filing_forms"] == ["8-K", "10-K", "10-Q", "S-1", "S-3"]
     assert {source["source_id"] for source in configured} == {
         "sec-edgar-submissions",
+        "sec-edgar-fulltext",
+        "xrpl-amendments",
         "federal-register-api",
         "ofac-recent-actions",
         "cftc-press-releases",

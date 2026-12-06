@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from discovery.sec_fulltext import SECEdgarFullTextDiscovery, validate_sec_fulltext_source
+from discovery.xrpl_amendments import XRPLAmendmentsDiscovery, validate_xrpl_amendments_source
 from discovery.base import DiscoveryResult, DiscoveryStrategy
 from discovery.bny_rss import BNYRSSDiscovery, validate_bny_source
 from discovery.bis_media_releases import BISMediaReleasesDiscovery, validate_bis_source
@@ -77,6 +79,8 @@ def validate_discovery_sources(payload: object) -> list[dict[str, Any]]:
             "xrpl_blog_html": validate_xrpl_source,
             "google_news_official_rss": validate_google_news_source,
             "sgpc_media_releases_api": validate_sgpc_source,
+            "sec_edgar_fulltext": validate_sec_fulltext_source,
+            "xrpl_amendments_rpc": validate_xrpl_amendments_source,
         }.get(method)
         if validator is None:
             raise DiscoveryRegistryError(f"{label}: unsupported discovery_method {method!r}")
@@ -148,6 +152,10 @@ def create_strategy(source: dict[str, Any], **kwargs: Any) -> DiscoveryStrategy:
         return GoogleNewsOfficialRSSDiscovery(source, **kwargs)
     if method == "sgpc_media_releases_api":
         return SGPCMediaReleasesDiscovery(source, **kwargs)
+    if method == "sec_edgar_fulltext":
+        return SECEdgarFullTextDiscovery(source, **kwargs)
+    if method == "xrpl_amendments_rpc":
+        return XRPLAmendmentsDiscovery(source, **kwargs)
     raise DiscoveryDispatchError(
         f"Unsupported discovery_method {method!r} for {source.get('source_id', 'unknown source')}"
     )
