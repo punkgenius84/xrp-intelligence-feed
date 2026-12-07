@@ -88,18 +88,29 @@ def _clip(text: str, limit: int) -> str:
 
 
 def _pack(lines: list[str]) -> list[str]:
-    """Pack lines into Discord-sized messages, splitting only between lines."""
-    parts: list[str] = []
-    current = ""
+    """Pack lines into Discord-sized messages, splitting only between items.
+
+    An indented continuation line ("  Why it matters", "  Source") stays in the same
+    message as its bullet: Discord strips leading spaces at the start of a message,
+    and a sub-line separated from its bullet reads as an orphan.
+    """
+    blocks: list[str] = []
     for line in lines:
         if len(line) > MAX_DIGEST_LENGTH:
             line = _clip(line, MAX_DIGEST_LENGTH)
-        candidate = f"{current}\n{line}" if current else line
+        if blocks and line.startswith(" ") and len(blocks[-1]) + 1 + len(line) <= MAX_DIGEST_LENGTH:
+            blocks[-1] = f"{blocks[-1]}\n{line}"
+        else:
+            blocks.append(line)
+    parts: list[str] = []
+    current = ""
+    for block in blocks:
+        candidate = f"{current}\n{block}" if current else block
         if len(candidate) <= MAX_DIGEST_LENGTH:
             current = candidate
             continue
         parts.append(current)
-        current = line
+        current = block
     if current:
         parts.append(current)
     if len(parts) > MAX_DIGEST_PARTS:
