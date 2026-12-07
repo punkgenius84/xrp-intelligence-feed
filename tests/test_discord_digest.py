@@ -223,3 +223,16 @@ def test_clip_does_not_treat_abbreviations_as_sentence_ends():
     assert clipped.endswith("legal challenge.")
     assert not clipped.endswith("U.S.")
     assert _clip("Ripple Labs Inc. filed a brief today with the court and more words follow here", 30).endswith("…")
+
+
+def test_messages_never_start_with_an_orphaned_indented_line():
+    """Live 2026-12-07: a '  Source:' line opened message 2 and lost its indent."""
+    from discord.digest import MAX_DIGEST_LENGTH, _pack
+    lines = ["**Header**"]
+    for n in range(8):
+        lines += [f"• Item {n} " + "x" * 300, "  **Why it matters:** " + "y" * 300, f"  [Source: {n}](https://e.com/{n})"]
+    parts = _pack(lines)
+    assert len(parts) > 1
+    assert all(len(p) <= MAX_DIGEST_LENGTH for p in parts)
+    assert all(not p.startswith(" ") for p in parts)
+    assert "\n".join(parts) == "\n".join(lines)
