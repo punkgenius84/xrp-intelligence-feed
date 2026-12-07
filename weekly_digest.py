@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from discord.digest import format_weekly_digest
+import time
+
+from discord.digest import format_weekly_digest_parts
 from intelligence.forecasts import format_scorecard
 from discord.publisher import settings_from_env
 from discord.webhook import DiscordError, DiscordWebhook
@@ -27,18 +29,21 @@ def main() -> None:
         raise SystemExit(f"Weekly digest refused: {exc}") from exc
 
     intelligence_events = list(intelligence_state.get("events", {}).values())
-    message = format_weekly_digest(
+    parts = format_weekly_digest_parts(
         history, intelligence_events=intelligence_events,
         scorecard_lines=format_scorecard(intelligence_state),
     )
-    print(message)
+    webhook = DiscordWebhook(webhook_url)
+    for index, message in enumerate(parts, start=1):
+        print(message)
+        try:
+            webhook.send(message)
+        except DiscordError as exc:
+            raise SystemExit(f"Weekly digest post failed on part {index}/{len(parts)}: {exc}") from exc
+        if index < len(parts):
+            time.sleep(1.5)  # keep message order and stay well under webhook rate limits
 
-    try:
-        DiscordWebhook(webhook_url).send(message)
-    except DiscordError as exc:
-        raise SystemExit(f"Weekly digest post failed: {exc}") from exc
-
-    print("Weekly digest: posted")
+    print(f"Weekly digest: posted in {len(parts)} message(s)")
 
 
 if __name__ == "__main__":

@@ -55,7 +55,8 @@ def test_weekly_digest_labels_source_publication_date_separately_from_digest_win
     # was published during the digest week.
     assert "Posted items:** 1" in message
     assert "2026-10-04 → 2026-10-11" in message
-    assert "Published 2026-04-29 · Circle — Circle stablecoin partnership" in message
+    assert ("Published 2026-04-29 · Circle — [Circle stablecoin partnership]"
+            "(<https://example.com/circle-partnership>)") in message
 
 
 def test_weekly_digest_uses_posted_date_when_publication_date_is_unknown():
@@ -73,7 +74,7 @@ def test_weekly_digest_uses_posted_date_when_publication_date_is_unknown():
 
     message = format_weekly_digest([item], end=end)
 
-    assert "Posted 2026-10-10 · Test Source — Undated source item" in message
+    assert "Posted 2026-10-10 · Test Source — [Undated source item]" in message
 
 
 def test_empty_weekly_digest_is_explicit():
@@ -155,3 +156,57 @@ def test_weekly_digest_excludes_stale_or_out_of_window_intelligence():
     assert "Old partnership" not in message
     assert "Superseded partnership" not in message
 
+
+
+def test_long_digest_splits_into_messages_without_losing_sections():
+    """Live 2026-12-06: one 2,000-char message chopped 3 of 5 developments and all of 'What posted'."""
+    from discord.digest import MAX_DIGEST_LENGTH, format_weekly_digest_parts
+    end = datetime(2026, 12, 6, 17, tzinfo=timezone.utc)
+    long_why = ("This move addresses a specific institutional friction: the requirement for federally "
+                "regulated qualified custodians. ") * 6
+    events = [{
+        "event_id": f"evt-{n}", "event_type": "regulatory_action",
+        "summary": f"Development number {n} " + "with a fairly long summary " * 8,
+        "significance": long_why, "status": "active",
+        "evidence": [{"published_at": f"2026-12-0{n}T12:00:00+00:00", "title": f"Source {n}",
+                      "url": f"https://example.com/{n}"}],
+    } for n in range(1, 6)]
+    items = [PostedItem(key=f"k{n}", source="SEC", title=f"Posted headline {n}",
+                        url=f"https://example.com/post/{n}", published_at=end,
+                        posted_at=datetime(2026, 12, 5, tzinfo=timezone.utc),
+                        relevance_score=70, score_reason="primary source") for n in range(12)]
+    parts = format_weekly_digest_parts(items, end=end, intelligence_events=events,
+                                       scorecard_lines=["**Forecast scorecard (all-time):**"])
+    assert len(parts) > 1
+    assert all(len(part) <= MAX_DIGEST_LENGTH for part in parts)
+    joined = "\n".join(parts)
+    for n in range(1, 6):
+        assert f"https://example.com/{n})" in joined
+    assert "**Top posts this week:**" in joined
+    assert sum(1 for line in joined.splitlines() if "https://example.com/post/" in line) == 8
+    assert "…and 4 more news-feed posts." in joined
+    assert parts[0].startswith("**XRP") or "Weekly Digest" in parts[0]
+    assert "Forecast scorecard" in parts[0]
+
+
+def test_clip_cuts_on_sentence_or_word_boundary():
+    from discord.digest import _clip
+    text = ("Kraken can compete for fund managers. This follows a strategic sequence seen with "
+            "Ripple, which activated its own OCC-chartered National Trust Bank in October.")
+    clipped = _clip(text, 60)
+    assert clipped == "Kraken can compete for fund managers."
+    longer = _clip(text, 100)
+    assert longer.endswith("which\u2026") and len(longer) <= 100
+    word_cut = _clip("alpha beta gamma delta epsilon zeta eta theta", 20)
+    assert word_cut == "alpha beta gamma…"
+    assert _clip("short", 20) == "short"
+
+
+def test_top_posts_ranked_by_relevance():
+    end = datetime(2026, 12, 6, 17, tzinfo=timezone.utc)
+    items = [PostedItem(key=f"k{score}", source="S", title=f"Score {score}",
+                        url=f"https://example.com/{score}", published_at=end,
+                        posted_at=datetime(2026, 12, 1 + n, tzinfo=timezone.utc),
+                        relevance_score=score, score_reason="") for n, score in enumerate([20, 90, 55])]
+    message = format_weekly_digest(items, end=end)
+    assert message.index("Score 90") < message.index("Score 55") < message.index("Score 20")
