@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from collections import Counter
 
@@ -55,13 +56,31 @@ def _weekly_intelligence_events(
     return selected
 
 
+_ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "st", "inc", "corp", "co", "ltd", "jr", "sr",
+                  "vs", "no", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept",
+                  "oct", "nov", "dec", "approx", "est", "dept", "gov", "rep", "sen"}
+
+
+def _last_sentence_end(window: str) -> int:
+    """Index of the last real sentence-ending mark, ignoring "U.S.", "Inc.", "Dec." and the like."""
+    for match in reversed(list(re.finditer(r"[.!?](?= )", window))):
+        if window[match.start()] != ".":
+            return match.start()
+        token = window[:match.start()].rsplit(" ", 1)[-1]
+        bare = token.strip("(\"'")
+        if "." in bare or (len(bare) == 1 and bare.isalpha()) or bare.casefold() in _ABBREVIATIONS:
+            continue
+        return match.start()
+    return -1
+
+
 def _clip(text: str, limit: int) -> str:
     """Shorten on a sentence or word boundary, marking the cut with an ellipsis."""
     text = " ".join(str(text).split())
     if len(text) <= limit:
         return text
     window = text[: limit - 1]
-    sentence_end = max(window.rfind(". "), window.rfind("? "), window.rfind("! "))
+    sentence_end = _last_sentence_end(window)
     if sentence_end >= limit * 0.6:
         return window[: sentence_end + 1]
     space = window.rfind(" ")

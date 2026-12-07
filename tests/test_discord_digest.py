@@ -210,3 +210,16 @@ def test_top_posts_ranked_by_relevance():
                         relevance_score=score, score_reason="") for n, score in enumerate([20, 90, 55])]
     message = format_weekly_digest(items, end=end)
     assert message.index("Score 90") < message.index("Score 55") < message.index("Score 20")
+
+
+def test_clip_does_not_treat_abbreviations_as_sentence_ends():
+    """Live 2026-12-07: digest ended a read-through on 'a total U.S.'"""
+    from discord.digest import _clip
+    text = ("This delay follows a November 10, 2026, FinCEN order designating MEXC as a primary "
+            "money laundering concern. The pause could suggest a procedural hurdle or a legal "
+            "challenge. While the immediate threat of a total U.S. ban has eased, the order stands "
+            "and banks must keep screening for MEXC-linked transfers going forward.")
+    clipped = _clip(text, 230)
+    assert clipped.endswith("legal challenge.")
+    assert not clipped.endswith("U.S.")
+    assert _clip("Ripple Labs Inc. filed a brief today with the court and more words follow here", 30).endswith("…")
