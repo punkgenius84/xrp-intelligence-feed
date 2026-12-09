@@ -207,6 +207,25 @@ def _classify(item, combined: str) -> list[str]:
     ))
     if legislative_topic and legislative_action:
         categories.append("legislative_digital_asset_action")
+    # A concrete step that moves the market-structure bill toward or away from law
+    # (cloture filing, floor vote, deal, passage, signature, expiry) is a catalyst, not
+    # just coverage. Commentary that merely mentions the bill does not qualify.
+    market_structure_bill = any(_contains(combined, phrase) for phrase in (
+        "CLARITY Act", "Digital Asset Market Clarity Act", "H.R. 3633",
+        "crypto market structure", "digital asset market structure",
+        "market structure legislation", "market structure bill", "crypto bill",
+    ))
+    decisive_step = any(_contains(combined, term) for term in (
+        "cloture", "motion to reconsider", "floor vote", "second vote", "revote",
+        "passes", "passed", "pass the senate", "clears the senate", "cleared the senate",
+        "advances", "advanced", "signs", "signed", "into law", "veto", "vetoed",
+        "ethics deal", "reach a deal", "reached a deal", "strike a deal", "struck a deal",
+        "agreement reached", "reach agreement", "reached agreement",
+        "dies", "died", "expires", "expired", "lame-duck", "lame duck",
+        "scheduled a vote", "schedules a vote", "sets up a vote", "setting up",
+    ))
+    if market_structure_bill and decisive_step:
+        categories.append("legislative_catalyst")
 
     payment_topic = any(_contains(combined, term) for term in (
         "payment", "payments", "cross-border settlement", "settlement",
@@ -470,6 +489,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
             score += points
             reasons.append(f"{group} keyword(s) {', '.join(hits)} (+{points})")
             signals.extend(f"keyword:{group}:{hit}" for hit in hits)
+
+    if "legislative_catalyst" in categories:
+        points = weights.get("legislative_catalyst_bonus", 20)
+        score += points
+        reasons.append(f"market-structure bill catalyst: vote, deal, passage or expiry (+{points})")
+        signals.append("topic:legislative_catalyst")
 
     if "xrp_protocol_development" in categories:
         points = weights["technical_protocol_bonus"]
