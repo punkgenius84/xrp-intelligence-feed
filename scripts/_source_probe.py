@@ -1,8 +1,10 @@
-import sys; sys.path.insert(0, ".")
-from discovery.dispatch import load_discovery_sources
-from discovery.google_news_official_rss import GoogleNewsOfficialRSSDiscovery as G
-src = {r["source_id"]: r for r in load_discovery_sources()}
-r = G(src["frbservices-google-news-discovery"]).collect()
-print(f"## frbservices: status={r.status} candidates={len(r.candidates)} errors={r.errors[:3]}")
-for c in sorted(r.candidates, key=lambda c: c.published_at or 0, reverse=True)[:10]:
-    print("   ", c.published_at.date() if c.published_at else None, "|", c.title[:110], "|", c.url[:80])
+import re, requests
+from urllib.parse import quote
+for q in ["site:frbservices.org/news/press-releases", "site:frbservices.org", "FedNow site:frbservices.org", "site:frbservices.org/news"]:
+    u = "https://news.google.com/rss/search?q=" + quote(q) + "&hl=en-US&gl=US&ceid=US:en"
+    r = requests.get(u, timeout=25, headers={"User-Agent": "XRPIntelligenceFeed/0.4 (+https://github.com/punkgenius84/xrp-intelligence-feed)"})
+    items = re.findall(r"<item>(.*?)</item>", r.text, re.S)
+    print(f"## {q!r} -> {r.status_code} items={len(items)}")
+    for it in items[:6]:
+        t = re.search(r"<title>(.*?)</title>", it, re.S); d = re.search(r"<pubDate>(.*?)</pubDate>", it); s = re.search(r'<source url="([^"]+)">', it)
+        print("   ", d.group(1) if d else "", "|", (t.group(1) if t else "")[:100], "|", s.group(1) if s else "")
