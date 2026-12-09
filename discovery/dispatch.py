@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from discovery.courtlistener_dockets import CourtListenerRecapDiscovery, validate_courtlistener_source
+from discovery.frbservices_press import FRBServicesPressDiscovery, validate_frbservices_source
 from discovery.sec_fulltext import SECEdgarFullTextDiscovery, validate_sec_fulltext_source
 from discovery.xrpl_amendments import XRPLAmendmentsDiscovery, validate_xrpl_amendments_source
 from discovery.base import DiscoveryResult, DiscoveryStrategy
@@ -83,6 +84,7 @@ def validate_discovery_sources(payload: object) -> list[dict[str, Any]]:
             "sec_edgar_fulltext": validate_sec_fulltext_source,
             "xrpl_amendments_rpc": validate_xrpl_amendments_source,
             "courtlistener_recap_search": validate_courtlistener_source,
+            "frbservices_press_html": validate_frbservices_source,
         }.get(method)
         if validator is None:
             raise DiscoveryRegistryError(f"{label}: unsupported discovery_method {method!r}")
@@ -160,6 +162,8 @@ def create_strategy(source: dict[str, Any], **kwargs: Any) -> DiscoveryStrategy:
         return XRPLAmendmentsDiscovery(source, **kwargs)
     if method == "courtlistener_recap_search":
         return CourtListenerRecapDiscovery(source, **kwargs)
+    if method == "frbservices_press_html":
+        return FRBServicesPressDiscovery(source, **kwargs)
     raise DiscoveryDispatchError(
         f"Unsupported discovery_method {method!r} for {source.get('source_id', 'unknown source')}"
     )

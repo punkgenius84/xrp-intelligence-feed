@@ -62,7 +62,7 @@ def fixture_payload():
 def test_registered_config_is_small_bounded_and_official():
     sources = load_discovery_sources()
     source = next(item for item in sources if item["source_id"] == "federal-register-api")
-    assert source["search_terms"] == ["digital assets", "stablecoin"]
+    assert source["search_terms"] == ["digital assets", "stablecoin", "FedNow"]
     assert source["agencies"] == []
     assert source["page_size"] == 10
     assert source["max_pages"] == 2

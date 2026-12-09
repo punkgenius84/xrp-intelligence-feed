@@ -1084,6 +1084,57 @@
       ],
       "topic": "xrpl_governance",
       "priority": 4
+    },
+    {
+      "id": "fednow-cross-border-reg-j-2026",
+      "date": "2026-12-01",
+      "entities": [
+        "Federal Reserve",
+        "FedNow",
+        "Federal Reserve Financial Services"
+      ],
+      "aliases": [
+        "FedNow",
+        "Regulation J",
+        "instant payments",
+        "cross-border payments",
+        "correspondent bank",
+        "intermediary bank"
+      ],
+      "relationship": "On Dec 1, 2026 the Federal Reserve Board finalized Regulation J amendments letting FedNow participants route payments through intermediary banks other than Reserve Banks, so FedNow can carry the U.S. leg of a cross-border payment; before this a FedNow transfer could involve only two U.S. banks. Federal Reserve Financial Services announced on Dec 4, 2026 that FedNow cross-border functionality takes effect Jan 4, 2027, the same day the rule takes effect. The international leg still runs through correspondent banking.",
+      "classification": "U.S. instant-payment rail expanding into the domestic leg of cross-border payments; competes and interoperates with correspondent banking, stablecoin and blockchain settlement rails",
+      "status": "final rule effective 2027-01-04; which banks and providers enroll for cross-border use must be checked live",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
+      "related_source_urls": [
+        "https://www.frbservices.org/news/press-releases/fednow-enables-cross-border-capabilities/"
+      ],
+      "topic": "us_payment_rails",
+      "priority": 4
+    },
+    {
+      "id": "ripple-treasury-fednow-clearconnect",
+      "date": "2026-04-23",
+      "entities": [
+        "Ripple",
+        "Ripple Treasury",
+        "ClearConnect",
+        "FedNow"
+      ],
+      "aliases": [
+        "Ripple Treasury",
+        "ClearConnect",
+        "GTreasury",
+        "FedNow"
+      ],
+      "relationship": "Ripple Treasury, the corporate treasury platform built on GTreasury (acquired by Ripple in October 2025), connects to banks and payment rails through its ClearConnect connectivity layer; in April 2026 Ripple Treasury materials were reported to list FedNow connectivity through ClearConnect. This is treasury-software connectivity through a service-provider layer: Ripple is not itself a FedNow participant bank, and FedNow does not settle in XRP.",
+      "classification": "Ripple enterprise software connectivity to a U.S. real-time payment rail; indirect link, not FedNow membership or XRP use inside FedNow",
+      "status": "reported April 2026; scope of live FedNow traffic through Ripple Treasury is not public",
+      "source_url": "https://ripple.com/ripple-press/ripple-treasury-launches-the-first-treasury-management-system-tms-with-native-digital-asset-capabilities/",
+      "related_source_urls": [
+        "https://blockonomi.com/ripple-connects-to-fednow-rails-through-clearconnect-hub/"
+      ],
+      "topic": "ripple_payment_rails",
+      "priority": 3
     }
   ]
 }

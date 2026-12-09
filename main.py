@@ -61,6 +61,7 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "edgar_known_filers",
     "xrpl_known_voting",
     "courtlistener_last_query",
+    "frbservices_last_fetch",
 })
 
 
@@ -941,6 +942,44 @@ def score_feed(result: PipelineResult) -> list:
     return relevant
 
 
+def _short(text: object, limit: int = 90) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[: limit - 1] + "\u2026"
+
+
+def _story_summary(event: object) -> str:
+    return event.get("summary", "") if isinstance(event, dict) else getattr(event, "summary", "")
+
+
+def _is_routine_without_xrp(event: object) -> bool:
+    significance = getattr(event, "significance", "")
+    if isinstance(significance, list):
+        significance = " ".join(str(part) for part in significance)
+    if not str(significance or "").lstrip().casefold().startswith("routine"):
+        return False
+    angle = " ".join(str(getattr(event, "xrp_angle", "") or "").split()).casefold()
+    return not angle or angle.startswith("no direct")
+
+
+def _build_story_matcher(history, story_events: dict | None, out):
+    """Same-story matcher seeded with events posted in the last 48h; None if unavailable."""
+    from intelligence.story_similarity import SAME_STORY_WINDOW, StoryMatcher
+    try:
+        if story_events is None:
+            story_events = (JsonIntelligenceState().load() or {}).get("events", {})
+        events = story_events.values() if isinstance(story_events, dict) else list(story_events or [])
+        events = [event for event in events if isinstance(event, dict)]
+        recent_ids = history.recent_event_ids(hours=SAME_STORY_WINDOW.total_seconds() / 3600)
+    except Exception as exc:  # posting a repeat beats failing the whole publish
+        out(f"::warning::Intelligence same-story check unavailable: {exc}")
+        return None
+    matcher = StoryMatcher(events)
+    for event in events:
+        if event.get("event_id") in recent_ids:
+            matcher.add_posted(event)
+    return matcher
+
+
 def publish_intelligence_events(
     events: list,
     discord_settings,
@@ -951,6 +990,7 @@ def publish_intelligence_events(
     stale_after_days: int = 30,
     allowed_event_ids: set[str] | None = None,
     quarantine_store=None,
+    story_events: dict | None = None,
 ) -> int:
     if not events and outbox_store is None:
         return 0
@@ -1014,6 +1054,11 @@ def publish_intelligence_events(
             for evidence in getattr(queued.event, "evidence", []) or []
         )
 
+    # Rewrites of one development by several outlets (e.g. five reports of one SEC
+    # proposal) defeat exact fingerprints; compare against what posted in the last 48h.
+    story_matcher = _build_story_matcher(history, story_events, out)
+    same_story = 0
+
     # When two queued events are the same story, keep the official-source one.
     for item in sorted(pending, key=lambda queued: not _has_primary(queued)):
         signatures = event_signature_keys(item.event)
@@ -1023,6 +1068,15 @@ def publish_intelligence_events(
         ):
             duplicate_keys.add(item.key)
             continue
+        if story_matcher is not None:
+            hit = story_matcher.match(item.event)
+            if hit is not None:
+                duplicate_keys.add(item.key)
+                same_story += 1
+                out(f"Intelligence: same story as already-posted \"{_short(_story_summary(hit[0]))}\" "
+                    f"(score {hit[1]:.2f}); not reposting \"{_short(item.event.summary)}\"")
+                continue
+            story_matcher.add_posted(item.event)
         unique_pending.append(item)
         seen_signatures.update(signatures)
     if duplicate_keys:
@@ -1032,6 +1086,13 @@ def publish_intelligence_events(
             "by title/summary/story fingerprint within the 72-hour window"
         )
     pending = [item for item in pending if item.key not in duplicate_keys]
+
+    # A "Routine" read with no XRP/Ripple angle is noise in the channel; drop it.
+    routine_keys = {item.key for item in pending if _is_routine_without_xrp(item.event)}
+    if routine_keys:
+        queue.remove(routine_keys)
+        out(f"Intelligence: skipped {len(routine_keys)} routine event(s) with no XRP/Ripple angle")
+        pending = [item for item in pending if item.key not in routine_keys]
     if not pending:
         return 0
 
@@ -1412,7 +1473,10 @@ def publish_feed(
         discord_settings,
         publish_enabled=intelligence_config.enabled and intelligence_config.publish_enabled,
         outbox_store=intelligence_outbox_store,
-        stale_after_days=getattr(intelligence_config, "stale_after_days", 30),
+        # Same freshness rule as the news feed: an analysis of a story too old to post
+        # as news is not posted as fresh intelligence either.
+        stale_after_days=(min(getattr(intelligence_config, "stale_after_days", 30), max_age_days)
+                          if max_age_days > 0 else getattr(intelligence_config, "stale_after_days", 30)),
     )
 
 

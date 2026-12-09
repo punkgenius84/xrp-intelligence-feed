@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from intelligence.events import IntelligenceEvent
 
 MAX_INTELLIGENCE_MESSAGE_LENGTH = 2_000
@@ -11,8 +13,13 @@ MAX_SIGNIFICANCE_LENGTH = 700
 MAX_NEXT_MOVES = 3
 
 
+_EVENT_ID_REF = re.compile(r"\s*[\(\[]?\b(?:see\s+)?evt-[0-9a-f]{8,}\b[\)\]]?", re.IGNORECASE)
+
+
 def _clean(value: str, limit: int) -> str:
-    text = " ".join(str(value).split())
+    # The model sometimes cites stored event IDs ("(evt-aa93...)"); readers can't use them.
+    text = " ".join(_EVENT_ID_REF.sub("", str(value)).split())
+    text = re.sub(r"\s+([,.;:)])", r"\1", text)
     for character in ("\\", "*", "_", "~", "`", "|", ">"):
         text = text.replace(character, "\\" + character)
     text = text.replace("@", "@\u200b")
@@ -77,7 +84,11 @@ def format_intelligence_event(
     # priority. Required parts (headline, summary, sources with links) always fit; the
     # analysis is trimmed at a sentence boundary instead of being chopped mid-word.
     sections: dict[str, list[str]] = {}
-    sections["header"] = [f"**{_clean(event.event_type.replace('_', ' ').title(), 70)}**"]
+    kind = _clean(event.event_type.replace('_', ' ').title(), 70)
+    headline = next((_clean(e.title, 150) for e in event.evidence if str(e.title or "").strip()), "")
+    # Name the story on the analysis itself so it pairs with its headline post even
+    # when several posts land together.
+    sections["header"] = [f"**{kind}:** {headline}" if headline else f"**{kind}**"]
     sections["summary"] = [_clean(event.summary, 420)]
     significance_label = (
         "Strategic read-through" if event.event_type == "partnership" else "Why it matters"
@@ -138,23 +149,27 @@ def format_intelligence_event(
     if event.next_moves:
         header = "**Next probable moves (analyst forecast, not fact):**"
         moves: list[str] = []
+        used = 0  # header + lines already accepted (each with its joining newline)
         for move in event.next_moves[:MAX_NEXT_MOVES]:
             line = f"• {_clean_sentences(move, 360)}"
             needed = len(line) + 1 + (0 if moves else len(header) + 1)
-            if needed > remaining() - sum(len(m) + 1 for m in moves):
+            if needed > remaining() - used:
                 break
             moves.append(line)
+            used += needed
         if moves:
             sections["moves"] = [header, *moves]
 
     def add_list(key: str, header: str, values: list[str], limit: int, width: int) -> None:
         picked: list[str] = []
+        used = 0
         for value in values[:limit]:
             line = f"• {value if value.startswith('*') else _clean(value, width)}"
             needed = len(line) + 1 + (0 if picked else len(header) + 1)
-            if needed > remaining() - sum(len(item) + 1 for item in picked):
+            if needed > remaining() - used:
                 break
             picked.append(line)
+            used += needed
         if picked:
             sections[key] = [header, *picked]
 
@@ -181,5 +196,15 @@ def format_intelligence_event(
 
     order = ("header", "summary", "storyline", "scorecard", "significance", "xrp", "moves", "status", "entities",
              "claims", "conflicts", "unclear", "sources", "updated_by")
-    message = "\n".join(line for key in order for line in sections.get(key, []))
+    def render() -> str:
+        return "\n".join(line for key in order for line in sections.get(key, []))
+
+    message = render()
+    # Safety net: a hard cut would land in the Sources block and break its links,
+    # so shed whole low-priority sections first.
+    for key in ("entities", "unclear", "conflicts", "claims", "storyline", "updated_by", "scorecard", "moves"):
+        if len(message) <= MAX_INTELLIGENCE_MESSAGE_LENGTH:
+            break
+        sections.pop(key, None)
+        message = render()
     return message[:MAX_INTELLIGENCE_MESSAGE_LENGTH]

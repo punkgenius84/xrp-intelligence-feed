@@ -37,25 +37,37 @@ class IntelligenceAnalysis:
     model: str = ""
 
 
+def _fit(text: str, max_length: int) -> str:
+    """Shorten model text on a word boundary with an ellipsis instead of mid-word."""
+    text = text.strip()
+    if len(text) <= max_length:
+        return text
+    cut = text[: max_length - 1]
+    space = cut.rfind(" ")
+    if space >= max_length * 0.6:
+        cut = cut[:space]
+    return cut.rstrip(" ,;:|-") + "\u2026"
+
+
 def _strings(value: Any, *, max_items: int = 12, max_length: int = 500) -> list[str]:
     if not isinstance(value, list):
         return []
     result: list[str] = []
     for item in value[:max_items]:
         if isinstance(item, str) and item.strip():
-            result.append(item.strip()[:max_length])
+            result.append(_fit(item, max_length))
     return result
 
 
 def _analysis_text(value: Any, field_name: str, *, max_length: int = 1000) -> str:
     """Normalize model prose without ever exposing Python container reprs."""
     if isinstance(value, str):
-        return value.strip()[:max_length]
+        return _fit(value, max_length)
     if isinstance(value, list):
         parts = [item.strip() for item in value if isinstance(item, str) and item.strip()]
         if len(parts) != len(value):
             raise ValueError(f"LLM {field_name} list must contain only non-empty strings")
-        return " ".join(parts)[:max_length]
+        return _fit(" ".join(parts), max_length)
     if value is None:
         return ""
     raise ValueError(f"LLM {field_name} must be a string or a list of strings")
@@ -64,9 +76,9 @@ def _analysis_text(value: Any, field_name: str, *, max_length: int = 1000) -> st
 def _optional_text(value: Any, *, max_length: int) -> str:
     """Lenient: a malformed optional forecast field is dropped, never fatal."""
     if isinstance(value, str):
-        return value.strip()[:max_length]
+        return _fit(value, max_length)
     if isinstance(value, list):
-        return " ".join(item.strip() for item in value if isinstance(item, str) and item.strip())[:max_length]
+        return _fit(" ".join(item.strip() for item in value if isinstance(item, str) and item.strip()), max_length)
     return ""
 
 
