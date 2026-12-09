@@ -711,6 +711,9 @@ def collect_feed(discord_settings):
 def print_source_health_warnings(result: PipelineResult, *, now: datetime | None = None) -> None:
     current = now or datetime.now().astimezone()
     cutoff_seconds = 24 * 60 * 60
+    # "Empty" is not "broken": keyword searches on niche topics (a Thai stablecoin
+    # hearing, Senate CLARITY Act pages) can be quiet for days. Warn after a week.
+    empty_cutoff_seconds = 7 * 24 * 60 * 60
     for discovery_result in result.discovery_results:
         health = result.health.get(discovery_result.source_id, {})
         status = health.get("last_status")
@@ -724,7 +727,7 @@ def print_source_health_warnings(result: PipelineResult, *, now: datetime | None
         if started.tzinfo is None:
             started = started.replace(tzinfo=current.tzinfo)
         age = (current.astimezone() - started.astimezone()).total_seconds()
-        if age < cutoff_seconds:
+        if age < (empty_cutoff_seconds if status == "empty" else cutoff_seconds):
             continue
         hours = age / 3600
         label = {"failed": "failing", "empty": "empty", "partial": "partially failing"}[status]

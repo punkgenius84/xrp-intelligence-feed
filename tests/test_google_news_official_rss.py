@@ -107,7 +107,9 @@ def test_secondary_crypto_news_discovery_probes_are_restricted_and_selectively_e
         "dlnews-google-news-discovery": "dlnews.com",
         "reuters-google-news-discovery": "reuters.com",
     }
-    enabled_media_sources = set(expected)
+    # Google News stopped indexing blockworks.co (2026-12-09: zero results even for a
+    # bare 7-day site search); Blockworks is read through its own RSS feed instead.
+    enabled_media_sources = set(expected) - {"blockworks-google-news-discovery"}
     for source_id, host in expected.items():
         source = by_id[source_id]
         assert source["enabled"] is (source_id in enabled_media_sources)
