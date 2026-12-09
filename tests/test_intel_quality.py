@@ -181,3 +181,32 @@ def test_fednow_rail_changes_clear_the_publish_threshold_but_fed_speeches_do_not
                  "to subpart C of Regulation J.") >= 30
     assert score("Fed governor speech on labor markets and inflation outlook",
                  "Remarks on the economic outlook and monetary policy.") < 30
+
+
+def test_market_structure_bill_catalysts_outrank_commentary():
+    """A cloture filing or deal on CLARITY must clear the bar comfortably, not at 32."""
+    from models import NewsItem
+    from intelligence.entities import detect_entities
+    from intelligence.relevance import score_relevance
+
+    def score(title, summary):
+        item = NewsItem(title=title, url="https://www.theblock.co/x", source="The Block",
+                        published_at=datetime(2026, 12, 9, tzinfo=timezone.utc), summary=summary,
+                        source_id="theblock-rss", authority_tier=2, category="news", source_quality="secondary")
+        detect_entities(item)
+        return score_relevance(item)[0]
+
+    catalysts = [
+        ("Thune files cloture on CLARITY Act, setting up second Senate vote",
+         "Senate Majority Leader John Thune filed cloture on the motion to proceed to H.R. 3633."),
+        ("Senate Democrats and Republicans reach ethics deal on crypto market structure bill",
+         "Negotiators reached a deal on ethics language for the CLARITY Act in the lame-duck session."),
+        ("Senate votes to advance CLARITY Act in second cloture vote",
+         "The Senate voted 61-38 to invoke cloture on the crypto market structure bill."),
+        ("CLARITY Act dies as Congress adjourns", "The bill expired at the end of the 119th Congress."),
+    ]
+    for title, summary in catalysts:
+        assert score(title, summary) >= 50, title
+    commentary = score("TD Cowen says crypto slump puts no pressure on Congress to pass CLARITY Act",
+                       "Analysts discussed the outlook for crypto legislation in Congress.")
+    assert 30 <= commentary < 50
