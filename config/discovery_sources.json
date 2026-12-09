@@ -920,6 +920,18 @@
       "max_items": 10
     },
     {
+      "source_id": "frbservices-press-releases",
+      "name": "Federal Reserve Financial Services (FedNow/Fedwire)",
+      "authority_tier": 1,
+      "category": "central_bank",
+      "discovery_method": "frbservices_press_html",
+      "source_url": "https://www.frbservices.org/news/press-releases/",
+      "enabled": true,
+      "lookback_days": 14,
+      "min_interval_minutes": 60,
+      "max_items": 10
+    },
+    {
       "source_id": "reuters-leak-alerts",
       "name": "Reuters (scoops and leak reporting)",
       "authority_tier": 2,

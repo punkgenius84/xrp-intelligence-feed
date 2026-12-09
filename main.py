@@ -61,6 +61,7 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "edgar_known_filers",
     "xrpl_known_voting",
     "courtlistener_last_query",
+    "frbservices_last_fetch",
 })
 
 
