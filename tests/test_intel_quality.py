@@ -156,3 +156,28 @@ def test_routine_reads_without_xrp_angle_are_skipped(tmp_path, monkeypatch):
         quarantine_store=JsonIntelligenceQuarantineState(tmp_path / "quarantine.json")) == 1
     assert len(sent) == 1 and "JMWH" in sent[0]
     assert store.load() == []
+
+
+def test_fednow_rail_changes_clear_the_publish_threshold_but_fed_speeches_do_not():
+    """Missed live: the Dec 1 Reg J rule scored 32 only via 'payments'; FRFS's Dec 4
+    cross-border release and the Federal Register notice scored 0."""
+    from models import NewsItem
+    from intelligence.entities import detect_entities
+    from intelligence.relevance import score_relevance
+
+    def score(title, summary):
+        item = NewsItem(title=title, url="https://www.frbservices.org/x", source="Official",
+                        published_at=datetime(2026, 12, 4, tzinfo=timezone.utc), summary=summary,
+                        source_id="s", authority_tier=1, category="central_bank", source_quality="primary")
+        detect_entities(item)
+        return score_relevance(item)[0]
+
+    assert score("FedNow® Service enables cross border transaction capabilities",
+                 "Federal Reserve Financial Services (operator of the FedNow and Fedwire payment services) "
+                 "press release, 2026-12-04: FedNow® Service enables cross border transaction capabilities") >= 30
+    assert score("Collection of Checks and Other Items by Federal Reserve Banks and Funds Transfers Through the "
+                 "Fedwire Funds Service and the FedNow Service; Regulation J",
+                 "Federal Register RULE from the Federal Reserve System. The Board is publishing final amendments "
+                 "to subpart C of Regulation J.") >= 30
+    assert score("Fed governor speech on labor markets and inflation outlook",
+                 "Remarks on the economic outlook and monetary policy.") < 30

@@ -147,7 +147,8 @@ class FRBServicesPressDiscovery:
         for row in rows[: self.source["max_items"]]:
             candidates.append(DiscoveryCandidate(
                 title=row["title"][:300], url=row["url"], source=self.source["name"], published_at=row["published"],
-                summary=(f"Federal Reserve Financial Services (operator of FedNow and Fedwire) press release, "
+                summary=(f"Federal Reserve Financial Services (operator of the FedNow and Fedwire payment services) "
+                         f"press release, "
                          f"{row['published']:%Y-%m-%d}: {row['title']}")[:1000],
                 source_type="discovery", source_id=self.source_id,
                 authority_tier=self.source["authority_tier"], category=self.source["category"],
