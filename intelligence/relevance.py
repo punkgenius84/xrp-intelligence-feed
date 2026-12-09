@@ -121,6 +121,7 @@ def _classify(item, combined: str) -> list[str]:
         "collaborate", "collaboration", "connect", "connects", "connected", "connecting", "integrate", "integration",
         "roll out", "rolls out", "rolled out", "unveil", "unveils", "unveiled", "deploy", "deploys", "deployed",
         "go live", "goes live", "went live",
+        "enables", "enabled", "finalizes", "finalized", "takes effect", "effective date",
         "designation", "designations", "designates", "removal", "removals", "delisting",
         "announcement", "announcements",
         "agreement", "agreements", "integration", "integrations", "issuance", "issuances",
@@ -209,6 +210,10 @@ def _classify(item, combined: str) -> list[str]:
 
     payment_topic = any(_contains(combined, term) for term in (
         "payment", "payments", "cross-border settlement", "settlement",
+        # U.S. payment rails are named rather than described ("FedNow Service enables
+        # cross border transaction capabilities", "Funds Transfers Through the Fedwire").
+        "FedNow", "Fedwire", "instant payment", "real-time payment", "funds transfer",
+        "funds transfers", "cross border transaction", "cross-border transaction",
     ))
 
     # Bank-chartering is relevant institutional-regulatory infrastructure only
