@@ -145,3 +145,23 @@ def test_relevance_audit_reports_per_source_yield_including_zero_yield_sources(m
     assert "Relevance audit source yield" in output
     assert "low-yield-source: observed=1 qualifying=0 best_score=18 primary=0" in output
     assert "high-yield-source: observed=1 qualifying=1 best_score=76 primary=1" in output
+
+
+def test_quiet_searches_warn_after_a_week_but_failures_after_a_day(capsys):
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import main
+
+    now = datetime(2026, 12, 9, 18, tzinfo=timezone.utc)
+    def result(source_id, status, hours):
+        return (SimpleNamespace(source_id=source_id),
+                {"last_status": status, "status_started_at": (now - timedelta(hours=hours)).isoformat(),
+                 "last_attempt": now.isoformat()})
+    rows = [result("quiet-search", "empty", 79), result("long-quiet", "empty", 8 * 24),
+            result("broken-feed", "failed", 30)]
+    pipeline = SimpleNamespace(discovery_results=[r for r, _ in rows],
+                               health={r.source_id: h for r, h in rows})
+    main.print_source_health_warnings(pipeline, now=now)
+    out = capsys.readouterr().out
+    assert "quiet-search" not in out
+    assert "long-quiet is empty" in out and "broken-feed is failing" in out
