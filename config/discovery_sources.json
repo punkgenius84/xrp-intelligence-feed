@@ -546,19 +546,6 @@
       "publisher_name": "Monetary Authority of Singapore"
     },
     {
-      "source_id": "frbservices-google-news-discovery",
-      "name": "Federal Reserve Financial Services (FedNow/Fedwire, Google News discovery)",
-      "authority_tier": 1,
-      "category": "central_bank",
-      "discovery_method": "google_news_official_rss",
-      "source_url": "https://news.google.com/rss/search?q=site%3Afrbservices.org%2Fnews%2Fpress-releases&hl=en-US&gl=US&ceid=US%3Aen",
-      "enabled": true,
-      "lookback_days": 30,
-      "max_items": 100,
-      "publisher_host": "frbservices.org",
-      "publisher_name": "Federal Reserve Financial Services"
-    },
-    {
       "source_id": "bot-google-news-english-discovery",
       "name": "Bank of Thailand (Google News English digital-asset discovery)",
       "authority_tier": 1,
@@ -929,6 +916,18 @@
       "enabled": true,
       "query": "\"Ripple Labs\" OR \"XRP\" OR \"RLUSD\" OR \"Ripple National Trust\"",
       "lookback_days": 7,
+      "min_interval_minutes": 60,
+      "max_items": 10
+    },
+    {
+      "source_id": "frbservices-press-releases",
+      "name": "Federal Reserve Financial Services (FedNow/Fedwire)",
+      "authority_tier": 1,
+      "category": "central_bank",
+      "discovery_method": "frbservices_press_html",
+      "source_url": "https://www.frbservices.org/news/press-releases/",
+      "enabled": true,
+      "lookback_days": 14,
       "min_interval_minutes": 60,
       "max_items": 10
     },
