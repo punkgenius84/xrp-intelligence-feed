@@ -428,11 +428,13 @@ def test_publish_feed_passes_intelligence_outbox_for_retry_delivery(monkeypatch)
     monkeypatch.setattr(main, "publish_intelligence_events", capture)
     main.publish_feed([], [], settings, None, sentinel_outbox)
 
+    # Intelligence uses the same freshness window as the news feed (DEFAULT_MAX_AGE_DAYS
+    # here, since the settings carry no max_age_days), capped by the intelligence default.
     assert captured == {
         "events": [],
         "publish_enabled": True,
         "outbox_store": sentinel_outbox,
-        "stale_after_days": 30,
+        "stale_after_days": min(30, main.DEFAULT_MAX_AGE_DAYS),
     }
 
 

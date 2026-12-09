@@ -207,6 +207,17 @@ class JsonIntelligenceDeliveryHistory:
             if "event_id" in item and _parse_stamp(item["posted_at"]) >= cutoff
         }
 
+    def recent_event_ids(self, *, hours: float = 48, now: datetime | None = None) -> set[str]:
+        """Event IDs posted within the last `hours`."""
+        current = now or datetime.now(timezone.utc)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=timezone.utc)
+        cutoff = current.astimezone(timezone.utc) - timedelta(hours=hours)
+        return {
+            item["event_id"] for item in self._load_records()
+            if "event_id" in item and _parse_stamp(item["posted_at"]) >= cutoff
+        }
+
     def has_duplicate_event(self, event: object, *, now: datetime | None = None) -> bool:
         signatures = event_signature_keys(event)
         if not signatures:
