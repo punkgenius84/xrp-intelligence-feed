@@ -1,52 +1,77 @@
 # XRP Intelligence Feed
 
-A free, source-first intelligence feed for XRP, Ripple, the XRP Ledger, and the wider crypto and financial ecosystem.
+A free, source-first intelligence bot for XRP, Ripple, the XRP Ledger and the wider crypto and financial system. Every 30 minutes it scans official sources, filings, court dockets, ledger governance and the news, posts what matters to Discord, and adds AI analysis that connects each story to what came before and forecasts what comes next.
 
-It looks beyond headlines that literally mention XRP. Regulatory decisions, government policy, banking and payments infrastructure, stablecoins, tokenization, institutional partnerships, and other developments can matter to crypto even when XRP isn't in the headline.
+It looks beyond headlines that literally mention XRP. Regulators, central banks, payment rails (FedNow, Fedwire, SWIFT), stablecoins, tokenization and bank charters can matter to XRP even when XRP isn't in the headline.
 
-## What it does
+## What a Discord post includes
 
-- **Broad signal detection:** Tracks developments across crypto, finance, regulators, governments, and payment networks—not just XRP keywords.
-- **Evidence over hype:** Uses source attribution, publication dates, relevance reasons, and supporting links to show why an item may matter.
-- **Primary-source-first:** Prefers official releases and documents, while clearly distinguishing secondary discovery sources when official sites are unavailable.
-- **Careful relevance filtering:** Applies explicit scoring, freshness, duplicate, and evidence checks before delivery.
-- **Free to run:** Uses Python and GitHub Actions, with Discord delivery; no paid data API is required.
+- **Headline and source link**, posted as soon as the story is found
+- **Why it matters:** context, using the full article text, not just the headline
+- **XRP angle:** how the story touches XRP, Ripple or RLUSD, or a plain "no direct angle"
+- **Next probable moves:** forecasts tagged *Likely / Possible / Long shot*, each with what would confirm it and what would kill it
+- **Storyline:** links the story to earlier developments in the same thread, so readers can follow it over weeks and months
+- **Scorecard line:** when new news settles an earlier forecast (✅ confirmed / ❌ killed)
+- **Grounded updates, conflicting reports, still unclear:** what is confirmed versus unknown
+- **Sources** with full links
 
-## Publishing
+A **weekly digest** posts every Sunday at 17:00 UTC with the forecast hit rate, the week's top developments and the highest-scoring posts.
 
-The **XRP Intelligence Feed** GitHub Actions workflow runs automatically on its configured schedule and publishes eligible items to Discord.
+## Sources
 
-For a manual run:
+About 70 sources are enabled, split between direct feeds and targeted searches:
 
-1. Open the repository's **Actions** tab.
-2. Select **XRP Intelligence Feed** and choose **Run workflow**.
-3. **Dry run is checked by default.** Leave it checked to collect and analyze without posting to Discord or saving production state.
-4. Uncheck **Dry run** only when you deliberately intend to publish and persist production state.
+- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board, Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ
+- **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF
+- **Courts:** federal docket filings that mention Ripple, XRP or RLUSD (CourtListener/RECAP), with the matching passage
+- **XRP Ledger governance:** amendment voting with live validator counts
+- **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift and others
+- **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
+- **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
 
-Scheduled runs publish automatically. Manual runs default to dry-run mode as a safety measure. Push-triggered diagnostic runs do not publish or update production state.
+Source health is monitored on every run. A failing source raises a warning after 24 hours; a search that is simply quiet raises one after 7 days.
 
-### Publishing limits
+## How the analysis stays honest
 
-- The regular Discord feed can publish up to **8 individually relevant news items per run**. This is a delivery cap, not a relevance threshold; freshness and source/evidence checks still apply.
-- The intelligence stage considers up to **12 fresh candidates per run**, with a minimum relevance score of **30** in GitHub Actions, before grouping related evidence into intelligence events.
-- Intelligence-event publishing is enabled for scheduled production runs. It is not enabled for push diagnostics or manual dry runs.
-- Related developments are grouped only when there is supporting evidence; shared words alone are not proof of a connection.
+- **Grounding checks:** analysis that adds numbers, dates or IDs not found in the source or stored history is rejected and retried, and forecasts can't invent amounts or percentages.
+- **Curated history:** about 40 hand-checked records (court rulings, charters, partnerships, payment-rail changes) let the AI connect dots without guessing at history.
+- **One story, one post:** exact-match fingerprints, plus a same-story check against everything posted in the last 48 hours, stop five outlets' versions of one event from posting five times.
+- **Freshness:** stories older than 3 days are not posted as news, and are not sent for AI analysis unless they tie into stored history or an open forecast.
+- **Relevance scoring:** each item gets an explicit score with reasons, and only items at 30 or above post. Concrete catalysts, such as a floor vote or deal on the CLARITY Act, get a bonus over commentary.
+- **Routine noise is dropped:** routine items with no XRP angle are not posted.
 
-## Coverage
+## Forecast scorecard
 
-Coverage includes XRP/Ripple/XRPL, crypto markets and infrastructure, stablecoins, tokenization and real-world assets, CBDCs, regulation, government policy, banks, cross-border payments, institutional finance, and relevant partnerships.
+Every next-move forecast is saved as an open call. When later analysis of related news confirms or kills one, the post says so and the scorecard updates. Calls that never resolve within 45 days count as misses, so the hit rate can't flatter itself. The weekly digest reports hit rates per likelihood level.
 
-Sources are added selectively and validated where practical. A source can remain disabled or marked partial when reliable data cannot be collected. Secondary discovery links are not presented as verified official article URLs.
+## How it runs
 
-## Fresh-start launch
+- **Trigger:** cron-job.org calls the GitHub API every 30 minutes to start the **XRP Intelligence Feed** workflow (`workflow_dispatch`, `dry_run=false`). GitHub's own schedule (every 2 hours) remains as a backup. Runs never overlap; a second trigger waits in a queue.
+- **AI:** hosted models on free tiers, with automatic fallback when one is slow, rate-limited or unavailable: the Gemini Flash family first, then Groq, then Gemma. Analysis has a 7-minute budget per run and a 90-second limit per call. If no API key is set, the workflow falls back to a local Ollama model.
+- **State:** dedup history, events, storylines and forecasts are kept in the Actions cache and snapshotted after each run to the `bot-state` branch, which restores anything the cache loses.
+- **Watchdog:** if a run takes over 12 minutes, or runs start queueing behind each other, a warning posts to Discord.
 
-The **Fresh Start Launch Reset** workflow is a separate, deliberate operation. It previews the current state by default. Applying a reset requires the main branch, a restored production state cache, and the exact confirmation phrase shown in the workflow.
+### Repository secrets
 
-Before clearing operational state, it creates and verifies a pre-reset archive. It clears active deduplication and delivery history, preserves quarantine audit records, verifies the operational state is empty, and does not send Discord messages. Do not apply the reset until you are ready for the fresh production start; the normal scheduled feed should remain untouched until then.
+| Secret | Purpose |
+|---|---|
+| `DISCORD_INTELLIGENCE_DISCORD_WEBHOOK` | Discord channel webhook |
+| `GEMINI_API_KEY` | Primary AI (Google AI Studio free tier) |
+| `GROQ_API_KEY` | AI fallback (Groq free tier) |
+| `SEC_CONTACT_EMAIL` | Contact address SEC requires in automated requests (keep as a secret so it is masked in public logs) |
+| `COURTLISTENER_TOKEN` | Free CourtListener API token for court dockets |
+
+## Running it manually
+
+1. Open the **Actions** tab, select **XRP Intelligence Feed** and choose **Run workflow**.
+2. **Dry run is checked by default:** it collects and analyzes without posting or saving production state.
+3. Uncheck **Dry run** only to publish for real.
+
+Push-triggered runs are diagnostics only and never publish. To post the weekly digest early, run **XRP Intelligence Weekly Digest** from the Actions tab.
 
 ## Run locally
 
-Requires Python 3.12 (the version used in GitHub Actions).
+Requires Python 3.12, the version used in GitHub Actions.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -54,16 +79,22 @@ python -m pytest -q
 python main.py
 ```
 
-The local run prints scored new items and stores deduplication state under `state/`. GitHub Actions handles automated collection and production Discord delivery.
+A local run prints scored items and stores state under `state/`. Set `GEMINI_API_KEY` or `GROQ_API_KEY` to include AI analysis.
 
-## Project principles
+## Other workflows
 
-- Prefer verifiable evidence and honest source-health reporting.
-- Never invent publication dates when a source omits them.
-- Keep relevance thresholds and delivery safeguards explicit.
-- Treat inference as a way to connect evidence—not as permission to invent facts.
-- Keep launch resets and production-state changes deliberate and reviewable.
+- **XRP Intelligence Weekly Digest:** the Sunday digest
+- **Fresh Start Launch Reset:** a deliberate, confirmation-gated reset of operational state. It previews by default and archives and verifies state before clearing it.
+- **Quarantine** workflows: pull a malformed or stale event out of the queue while keeping an audit record
+- **Test Suite:** runs on every push and pull request
 
-## Status and development
+## Principles
 
-See [Actions](https://github.com/punkgenius84/xrp-intelligence-feed/actions) for test and production runs, and [Issues](https://github.com/punkgenius84/xrp-intelligence-feed/issues) for tracked source gaps and engineering work.
+- Prefer verifiable evidence; never invent dates, figures or connections.
+- Forecasts are labeled as forecasts and graded in public.
+- Report source health honestly, including when a source is broken.
+- Keep thresholds, safeguards and production-state changes explicit and reviewable.
+
+Posts are informational, not financial advice.
+
+See [Actions](https://github.com/punkgenius84/xrp-intelligence-feed/actions) for runs and [Issues](https://github.com/punkgenius84/xrp-intelligence-feed/issues) for tracked work.
