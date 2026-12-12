@@ -43,9 +43,16 @@ FED_FEEDS = {
         "category": "other_announcements",
         "url": "https://www.federalreserve.gov/feeds/press_other.xml",
     },
+    # Governors' speeches and congressional testimony: where Board members first signal policy on
+    # stablecoins, payments innovation, crypto supervision and bank charters.
+    "speeches_testimony": {
+        "name": "Speeches & Testimony",
+        "category": "speeches_testimony",
+        "url": "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml",
+    },
 }
 
-_ARTICLE_PATH = re.compile(r"^/newsevents/pressreleases/([A-Za-z0-9_-]+)\.html?$")
+_ARTICLE_PATH = re.compile(r"^/newsevents/(?:pressreleases|speech|testimony)/([A-Za-z0-9_-]+)\.html?$")
 
 
 def validate_federal_reserve_source(source: object) -> dict[str, Any]:
@@ -159,7 +166,8 @@ class FederalReserveRSSDiscovery:
             url=article_url,
             source=self.source["name"],
             published_at=published_at,
-            summary=f"Federal Reserve Board {feed['name']} release {native_id}.",
+            summary=(f"Federal Reserve Board {feed['name']}: {native_id}." if feed_id == "speeches_testimony"
+                     else f"Federal Reserve Board {feed['name']} release {native_id}."),
             source_type="discovery",
             source_id=self.source_id,
             authority_tier=1,
@@ -170,7 +178,8 @@ class FederalReserveRSSDiscovery:
             source_url=feed["url"],
             primary_url=article_url,
             provenance=[feed["url"], article_url],
-            document_type="Federal Reserve Board Press Release",
+            document_type=("Federal Reserve Board Speech or Testimony" if feed_id == "speeches_testimony"
+                           else "Federal Reserve Board Press Release"),
             collected_at=fetched_at,
             source_native_metadata={
                 "release_id": native_id,

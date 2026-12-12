@@ -3,7 +3,8 @@
     "XRP",
     "XRPL",
     "Ripple",
-    "RLUSD"
+    "RLUSD",
+    "Zeconomy"
   ],
   "medium": [
     "SEC",
@@ -90,7 +91,10 @@
     "Regulation J",
     "ISO 20022",
     "correspondent bank",
-    "correspondent banking"
+    "correspondent banking",
+    "Canton Network",
+    "digital commercial paper",
+    "Guggenheim Treasury Services"
   ],
   "context": [
     "ODL",
