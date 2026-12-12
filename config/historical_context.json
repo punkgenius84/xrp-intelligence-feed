@@ -1135,6 +1135,58 @@
       ],
       "topic": "ripple_payment_rails",
       "priority": 3
+    },
+    {
+      "id": "zeconomy-guggenheim-dcp-xrpl-2025",
+      "date": "2025-06-10",
+      "entities": [
+        "Zeconomy",
+        "Guggenheim Treasury Services",
+        "Ripple",
+        "XRP Ledger"
+      ],
+      "aliases": [
+        "Zeconomy",
+        "Digital Commercial Paper",
+        "DCP",
+        "Guggenheim",
+        "Great Bridge Capital"
+      ],
+      "relationship": "Guggenheim Treasury Services administers Digital Commercial Paper (DCP), tokenized, issued and managed on the Zeconomy platform; on June 10, 2025 DCP went live natively on the XRP Ledger. DCP is rated Prime-1 by Moody's, backed by maturity-matched U.S. Treasuries, issued through the bankruptcy-remote SPV Great Bridge Capital Company, and had processed over $280 million in issuance since September 2024. Ripple said it would invest in DCP. Available only to Qualified Institutional Buyers and Qualified Purchasers.",
+      "classification": "Institutional real-world-asset issuance on the XRP Ledger; uses XRPL as issuance and settlement rail, not XRP as collateral",
+      "status": "live since June 2025",
+      "source_url": "https://ripple.com/ripple-press/guggenheim-uses-zeconomy-to-issue-digital-paper-on-xrp-ledger/",
+      "related_source_urls": [
+        "https://www.theblock.co/amp/post/357636/guggenheim-taps-ripples-xrp-ledger-to-offer-tokenized-commercial-paper-in-rwa-push-report"
+      ],
+      "topic": "tokenization",
+      "priority": 4
+    },
+    {
+      "id": "zeconomy-raps-xrp-collateral-canton-2026",
+      "date": "2026-12-09",
+      "entities": [
+        "Zeconomy",
+        "XRP Ledger",
+        "Canton Network"
+      ],
+      "aliases": [
+        "Zeconomy",
+        "RAPS",
+        "Risk Allocation and Pledge Structure",
+        "Canton Network",
+        "XRP collateral"
+      ],
+      "relationship": "Zeconomy completed a first pilot of its Risk Allocation and Pledge Structure (RAPS): a U.S. subcontractor invoice was financed in U.S. dollars through banks while a separate party pledged XRP held in XRP Ledger escrow as collateral; Canton Network kept the private shared record of positions, collateral commitment, payments and release. The invoice was paid about three weeks later and the XRP returned to its holder unsold. Parties related to Zeconomy supplied both the funding and the collateral, and the amounts were not disclosed. Zeconomy says RAPS is designed to accept Bitcoin and Canton Coin too, with Bitcoin named for a future pilot.",
+      "classification": "XRP used as escrowed collateral for real-world business financing; single related-party pilot, not yet an open lending market",
+      "status": "pilot completed December 2026; no public enrollment yet",
+      "source_url": "https://genfinity.io/2026/12/09/xrp-collateral-invoice-financing-canton-network-zeconomy/",
+      "related_source_urls": [
+        "https://coinedition.com/zeconomy-completes-first-xrp-backed-business-financing-pilot/",
+        "https://primexbt.com/news/zeconomy-completes-xrp-backed-invoice-financing-pilot-on-canton-network/"
+      ],
+      "topic": "xrp_utility",
+      "priority": 4
     }
   ]
 }

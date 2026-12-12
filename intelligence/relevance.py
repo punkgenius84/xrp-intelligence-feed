@@ -43,6 +43,18 @@ def _classify(item, combined: str) -> list[str]:
     ))
     if xrp_ledger_surface and xrp_ledger_tokenization and xrp_ledger_tokenization_action:
         categories.append("xrp_ledger_tokenization_development")
+    # XRP put to work in real financing (collateral, escrow-backed loans, invoice/receivable finance):
+    # a concrete use, not price talk. Needs XRP plus a financing term plus a completed/launch action.
+    xrp_finance_use = "XRP" in entities and any(_contains(combined, phrase) for phrase in (
+        "collateral", "collateralized", "collateralised", "pledged", "invoice financing",
+        "business financing", "working capital", "receivable", "receivables", "lending", "loan", "loans",
+        "XRP-backed", "XRP backed",
+    )) and any(_contains(combined, phrase) for phrase in (
+        "completes", "completed", "pilot", "launches", "launched", "goes live", "went live",
+        "uses", "used", "using", "finances", "financed", "announces", "announced", "first",
+    ))
+    if xrp_finance_use:
+        categories.append("xrp_real_world_finance")
     if "Ripple" in entities:
         categories.append("direct_ripple")
     if "RLUSD" in entities or _contains(combined, "Ripple USD"):
@@ -62,7 +74,7 @@ def _classify(item, combined: str) -> list[str]:
         "Franklin Templeton", "Fidelity", "Goldman Sachs", "SoFi", "Robinhood",
         "LMAX Group", "Securitize", "BitGo", "State Street", "Brevan Howard",
         "Kyobo Life Insurance", "Kbank", "Jeonbuk Bank", "CSD BR",
-        "Nubank", "Mercado Pago",
+        "Nubank", "Mercado Pago", "Zeconomy", "Guggenheim",
     })
     partnership_action = any(_contains(combined, term) for term in (
         "partner to", "partners to", "partnered to", "partnered with",
@@ -355,7 +367,7 @@ def _classify(item, combined: str) -> list[str]:
 
     broad_tokenization = any(_contains(combined, term) for term in (
         "tokenization", "tokenisation", "tokenized", "tokenised",
-        "real world asset", "real-world asset", "RWA"))
+        "real world asset", "real-world asset", "RWA", "digital commercial paper"))
     if broad_tokenization and not direct and "RLUSD" not in entities and not _contains(combined, "stablecoin"):
         categories.append("broad_tokenization")
     # Tokenization-only stories should qualify only when an identified regulator,
@@ -507,6 +519,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         score += points
         reasons.append(f"XRP Ledger tokenized fund/share development (+{points})")
         signals.append("topic:xrp_ledger_tokenization_development")
+
+    if "xrp_real_world_finance" in categories:
+        points = weights["xrp_ledger_tokenization_bonus"]
+        score += points
+        reasons.append(f"XRP used in real-world financing (collateral, escrow, lending) (+{points})")
+        signals.append("topic:xrp_real_world_finance")
 
     action_bonus_categories = {
         "crypto_ecosystem_action",

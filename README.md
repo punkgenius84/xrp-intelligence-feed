@@ -21,11 +21,11 @@ A **weekly digest** posts every Sunday at 17:00 UTC with the forecast hit rate, 
 
 About 70 sources are enabled, split between direct feeds and targeted searches:
 
-- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board, Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ
+- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ
 - **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF
 - **Courts:** federal docket filings that mention Ripple, XRP or RLUSD (CourtListener/RECAP), with the matching passage
 - **XRP Ledger governance:** amendment voting with live validator counts
-- **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift and others
+- **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy and others
 - **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
 - **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
 

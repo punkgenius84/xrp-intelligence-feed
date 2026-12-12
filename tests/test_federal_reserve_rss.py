@@ -77,26 +77,43 @@ def test_registry_rejects_invalid_federal_reserve_configuration(changes):
         validate_discovery_sources({"schema_version": 1, "sources": [source(**changes)]})
 
 
-def test_five_official_federal_reserve_category_feeds_are_polled():
+def test_official_federal_reserve_category_feeds_and_speeches_are_polled():
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(fixture) for _ in range(5)])
+    http = FakeHttp([response(fixture) for _ in range(6)])
     result = collect_source(fed, http=http, now=lambda: STAMP)
     assert result.status == "success"
-    assert len(http.calls) == 5
+    assert len(http.calls) == 6
     assert {call[0] for call in http.calls} == {
         "https://www.federalreserve.gov/feeds/press_bcreg.xml",
         "https://www.federalreserve.gov/feeds/press_enforcement.xml",
         "https://www.federalreserve.gov/feeds/press_monetary.xml",
         "https://www.federalreserve.gov/feeds/press_orders.xml",
         "https://www.federalreserve.gov/feeds/press_other.xml",
+        "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml",
     }
+
+
+@pytest.mark.parametrize("path,native", [
+    ("/newsevents/speech/bowman20261204a.htm", "bowman20261204a"),
+    ("/newsevents/testimony/barr20261118a.htm", "barr20261118a"),
+    ("/newsevents/pressreleases/bcreg20261201a.htm", "bcreg20261201a"),
+])
+def test_speech_testimony_and_press_release_links_are_official_identities(path, native):
+    from discovery.federal_reserve_rss import _article_identity
+    assert _article_identity(f"https://www.federalreserve.gov{path}") == (native, f"https://www.federalreserve.gov{path}")
+
+
+def test_non_release_fed_paths_are_still_rejected():
+    from discovery.federal_reserve_rss import _article_identity
+    assert _article_identity("https://www.federalreserve.gov/newsevents/speeches.htm") is None
+    assert _article_identity("https://example.com/newsevents/speech/x.htm") is None
 
 
 def test_same_release_seen_in_multiple_fed_feeds_is_deduplicated_with_provenance():
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(fixture) for _ in range(5)])
+    http = FakeHttp([response(fixture) for _ in range(6)])
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     result = collect_source(fed, http=http, now=lambda: STAMP)
@@ -104,15 +121,15 @@ def test_same_release_seen_in_multiple_fed_feeds_is_deduplicated_with_provenance
     assert len(candidates) == 1
     candidate = candidates[0]
     assert candidate.candidate_id == f"{SOURCE_ID}:bcreg20260924a"
-    assert len(candidate.provenance) == 6
+    assert len(candidate.provenance) == 7
     assert candidate.source_native_metadata["feed_ids"] == (
-        "bcreg,enforcement,monetary,orders,other"
+        "bcreg,enforcement,monetary,orders,other,speeches_testimony"
     )
 
 
 def test_federal_reserve_release_identity_and_date_are_preserved_without_article_fetch():
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(fixture) for _ in range(5)])
+    http = FakeHttp([response(fixture) for _ in range(6)])
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     result = collect_source(fed, http=http, now=lambda: STAMP)
@@ -121,7 +138,7 @@ def test_federal_reserve_release_identity_and_date_are_preserved_without_article
     assert candidate.published_at == datetime(2026, 9, 24, 16, 0, tzinfo=timezone.utc)
     assert candidate.url == "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20260924a.htm"
     assert candidate.document_type == "Federal Reserve Board Press Release"
-    assert len(http.calls) == 5
+    assert len(http.calls) == 6
 
 
 def test_utf8_payload_with_stale_ascii_declaration_is_parsed():
@@ -141,7 +158,7 @@ def test_invalid_external_article_url_is_skipped_and_feed_validator_is_not_saved
     <title>Bad URL</title><link>https://example.org/not-fed</link>
     <pubDate>Thu, 24 Sep 2026 16:00:00 +0000</pubDate><guid>bad-guid</guid></item></channel></rss>'''
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(body)] + [response(fixture) for _ in range(5)])
+    http = FakeHttp([response(body)] + [response(fixture) for _ in range(6)])
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     result = collect_source(fed, http=http, now=lambda: STAMP)
@@ -157,7 +174,7 @@ def test_malformed_record_is_skipped_and_does_not_persist_that_feed_validator():
     <pubDate>Thu, 24 Sep 2026 16:00:00 +0000</pubDate><guid>fed-valid</guid></item>
     </channel></rss>'''
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(body)] + [response(fixture) for _ in range(5)])
+    http = FakeHttp([response(body)] + [response(fixture) for _ in range(6)])
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     result = collect_source(fed, http=http, now=lambda: STAMP)
@@ -170,7 +187,7 @@ def test_lookback_and_item_processing_are_bounded():
     <item><title>Old release</title><link>https://www.federalreserve.gov/newsevents/pressreleases/2026-press.htm</link>
     <pubDate>Thu, 1 Jan 2026 16:00:00 +0000</pubDate><guid>old</guid></item></channel></rss>'''
     fixture = (FIXTURES / "federal_reserve_press.xml").read_bytes()
-    http = FakeHttp([response(old)] + [response(fixture) for _ in range(5)])
+    http = FakeHttp([response(old)] + [response(fixture) for _ in range(6)])
     configured = load_discovery_sources()
     fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
     result = collect_source(fed, http=http, now=lambda: STAMP)
@@ -182,7 +199,7 @@ def test_one_failed_feed_and_other_unchanged_feeds_are_reported_partial():
     from discovery.federal_reserve_rss import FederalReserveRSSDiscovery
 
     http = FakeHttp([response(status=404, body=b"")] + [
-        response(status=304, body=b"") for _ in range(4)
+        response(status=304, body=b"") for _ in range(5)
     ])
     result = FederalReserveRSSDiscovery(source(), http=http, now=lambda: STAMP).collect({})
 
@@ -190,19 +207,19 @@ def test_one_failed_feed_and_other_unchanged_feeds_are_reported_partial():
     assert result.candidates == []
     assert len(result.errors) == 1
     assert "Banking and Consumer Regulatory Policy: unexpected HTTP status 404" in result.errors[0]
-    assert set(result.state_updates) == {"enforcement", "monetary", "orders", "other"}
+    assert set(result.state_updates) == {"enforcement", "monetary", "orders", "other", "speeches_testimony"}
 
 
 def test_all_unchanged_feeds_are_not_reported_as_empty():
     from discovery.federal_reserve_rss import FederalReserveRSSDiscovery
 
-    http = FakeHttp([response(status=304, body=b"") for _ in range(5)])
+    http = FakeHttp([response(status=304, body=b"") for _ in range(6)])
     result = FederalReserveRSSDiscovery(source(), http=http, now=lambda: STAMP).collect({})
 
     assert result.status == "not_modified"
     assert result.candidates == []
-    assert len(http.calls) == 5
-    assert len(result.state_updates) == 5
+    assert len(http.calls) == 6
+    assert len(result.state_updates) == 6
 
 
 def test_disabled_federal_reserve_source_makes_no_requests():
