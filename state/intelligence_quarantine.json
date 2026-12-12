@@ -1,0 +1,1668 @@
+{
+  "items": [
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "The source reports that upcoming blog posts will be announced."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-8005c54bfecb443fc363aa66",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-09-25T00:00:00+00:00",
+            "source": "XRP Ledger Community",
+            "source_id": "xrpl-community-blog",
+            "source_quality": "primary",
+            "title": "Read More",
+            "url": "https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-20261009/"
+          }
+        ],
+        "member_ids": [
+          "xrpl-community-blog:2026/vulnerabilitydisclosurereport-bug-20261009"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "Low",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Announces upcoming blog posts for the XRPL Community Blog.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-8005c54bfecb443fc363aa66",
+      "quarantined_at": "2026-10-21T03:31:36.582556+00:00",
+      "queued_at": "2026-10-10T02:28:52.280216+00:00",
+      "reason": "all evidence titles are empty or generic navigation text"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Citi and Coinbase have expanded their collaboration to integrate digital and fiat payments."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-069ffa87beb2b27d41f41dba",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-09-28T00:00:00+00:00",
+            "source": "Citi",
+            "source_id": "citi-press-releases",
+            "source_quality": "primary",
+            "title": "Citi and Coinbase Expand Collaboration to Connect Digital and Fiat Payments for Corporations and Consumers",
+            "url": "https://www.citigroup.com/global/news/press-release/2026/citi-coinbase-expand-collaboration-connect-digital-fiat-payments-corporations-consumers/"
+          }
+        ],
+        "member_ids": [
+          "citi-press-releases:/global/news/press-release/2026/citi-coinbase-expand-collaboration-connect-digital-fiat-payments-corporations-consumers"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to enhance financial services by bridging different payment systems.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Citi and Coinbase have expanded their collaboration to integrate digital and fiat payments for corporations and consumers.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-069ffa87beb2b27d41f41dba",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-20T18:32:51.845506+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa has announced enhancements to its capabilities."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-0abd01029a2fc4c4ee1b6784",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-10-21T00:00:00+00:00",
+            "source": "Visa",
+            "source_id": "visa-press-releases",
+            "source_quality": "primary",
+            "title": "Visa Announces Enhanced Capabilities That Can Bring Trust and Control to the Future of Business Payments",
+            "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22866.html"
+          }
+        ],
+        "member_ids": [
+          "visa-press-releases:/about-visa/newsroom/press-releases.releaseid.22866.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "The announcement highlights Visa's commitment to advancing the security and reliability of business payment systems.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Visa has announced enhancements to its capabilities aimed at improving trust and control in the future of business payments.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-0abd01029a2fc4c4ee1b6784",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-21T15:05:23.217136+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa has added five new blockchains for stablecoin settlement."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa has accelerated its stablecoin momentum with this addition."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-1810c000d851a7c2d806150e",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-04-29T00:00:00+00:00",
+            "source": "Visa",
+            "source_id": "visa-press-releases",
+            "source_quality": "primary",
+            "title": "Visa Accelerates Stablecoin Momentum: Adding Five Blockchains for Settlement",
+            "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22336.html"
+          }
+        ],
+        "member_ids": [
+          "visa-press-releases:/about-visa/newsroom/press-releases.releaseid.22336.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This development indicates Visa's continued interest and investment in blockchain technology for financial transactions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Visa has announced the addition of five new blockchains for stablecoin settlement.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-1810c000d851a7c2d806150e",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-09T06:03:41.079119+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "J.P. Morgan's Kinexys product has been recognized with three industry awards."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-19158ed1a992e3031e19abb3",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-07-30T00:00:00+00:00",
+            "source": "J.P. Morgan",
+            "source_id": "jpmorgan-payments-newsroom",
+            "source_quality": "primary",
+            "title": "awards Kinexys by J.P. Morgan earns three industry recognitions JPM Coin highlighted as first-of-its-kind bank-issued deposit token on public blockchain infrastructure across three industry awards. July 30, 2026",
+            "url": "https://www.jpmorgan.com/payments/newsroom/kinexys-jpm-coin-industry-recognition-2026/"
+          }
+        ],
+        "member_ids": [
+          "jpmorgan-payments-newsroom:/payments/newsroom/kinexys-jpm-coin-industry-recognition-2026"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "The announcement highlights J.P. Morgan's leadership in the development of bank-issued deposit tokens on a public blockchain, which could have implications for future financial services and regulatory landscapes.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "J.P. Morgan announced that its Kinexys product has been recognized with three industry awards, with JPM Coin highlighted as the first bank-issued deposit token on a public blockchain infrastructure.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-19158ed1a992e3031e19abb3",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T19:21:30.875106+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Citi has launched a multi-market instant payments service on the Swift Payments Scheme."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-1961bd92eddfc7c55b9aab52",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-09-29T00:00:00+00:00",
+            "source": "Citi",
+            "source_id": "citi-press-releases",
+            "source_quality": "primary",
+            "title": "Citi Becomes First Bank to Launch Multi-Market Instant Payments on the Swift Payments Scheme",
+            "url": "https://www.citigroup.com/global/news/press-release/2026/citi-first-bank-launch-multi-market-instant-payments-swift-payments-scheme/"
+          }
+        ],
+        "member_ids": [
+          "citi-press-releases:/global/news/press-release/2026/citi-first-bank-launch-multi-market-instant-payments-swift-payments-scheme"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This marks Citi as the first bank to offer such a service, potentially setting a precedent in the financial industry.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Citi has launched a multi-market instant payments service on the Swift Payments Scheme.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-1961bd92eddfc7c55b9aab52",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-20T18:32:51.845506+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard is expanding its settlement capabilities to include stablecoins."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard is expanding its settlement capabilities to include intraday transactions."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard is expanding its settlement capabilities to include holiday transactions."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard is expanding its settlement capabilities to include weekend transactions."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Mastercard",
+          "stablecoin",
+          "intraday",
+          "holiday",
+          "weekend"
+        ],
+        "event_id": "evt-429e2fd2daf97f0fda4ad53f",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-06-03T00:00:00+00:00",
+            "source": "Mastercard",
+            "source_id": "mastercard-press-releases",
+            "source_quality": "primary",
+            "title": "Mastercard expands settlement capabilities to include stablecoin, intraday, holiday and weekend options",
+            "url": "https://www.mastercard.com/global/en/news-and-trends/press/2026/june/mastercard-expands-settlement-capabilities-to-include-stablecoin.html"
+          }
+        ],
+        "member_ids": [
+          "mastercard-press-releases:/global/en/news-and-trends/press/2026/june/mastercard-expands-settlement-capabilities-to-include-stablecoin.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This expansion allows Mastercard to accommodate a wider range of financial transactions, including those involving stablecoins, which have gained popularity in recent years.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Mastercard expands its settlement capabilities to include stablecoins, intraday transactions, holiday transactions, and weekend transactions.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-429e2fd2daf97f0fda4ad53f",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-08T19:34:46.940440+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "The OCC has issued a final rule to implement the GENIUS Act."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Office of the Comptroller of the Currency (OCC)",
+          "GENIUS Act",
+          "U.S. Digital Asset Leadership"
+        ],
+        "event_id": "evt-530ca07d42181e83c859d0c8",
+        "event_type": "regulatory_action",
+        "evidence": [
+          {
+            "published_at": "2026-10-21T11:00:00+00:00",
+            "source": "Office of the Comptroller of the Currency",
+            "source_id": "occ-news-releases",
+            "source_quality": "primary",
+            "title": "OCC Advances U.S. Digital Asset Leadership with Final Rule to Implement GENIUS Act",
+            "url": "https://www.occ.gov/news-issuances/news-releases/2026/nr-occ-2026-92.html"
+          }
+        ],
+        "member_ids": [
+          "c77b2762f5584c1297319581248f284c3cde1c493840c34dd2fe35d7c182d49a"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This regulatory action could impact the development and oversight of digital asset platforms in the United States, particularly those focused on stablecoins.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "The OCC has issued a final rule to implement the GENIUS Act, which aims to guide and establish national innovation for U.S. stablecoins.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-530ca07d42181e83c859d0c8",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-21T15:05:23.217136+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa and Brale are exploring a private stablecoin settlement for institutional payments."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-7a2f475ccb9932bc2cbe0dc5",
+        "event_type": "other",
+        "evidence": [
+          {
+            "published_at": "2026-06-04T00:00:00+00:00",
+            "source": "Visa",
+            "source_id": "visa-press-releases",
+            "source_quality": "primary",
+            "title": "Visa and Brale Explore Private Stablecoin Settlement for Institutional Payments",
+            "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22481.html"
+          }
+        ],
+        "member_ids": [
+          "visa-press-releases:/about-visa/newsroom/press-releases.releaseid.22481.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "Moderate, as it suggests a potential shift in payment systems or a collaboration between established and emerging technologies.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Visa and Brale are exploring the possibility of a private stablecoin settlement for institutional payments.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-7a2f475ccb9932bc2cbe0dc5",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-09T06:03:41.079119+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "J.P. Morgan expands Blockchain Deposit Accounts to include five new Asia-Pacific currencies."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-7e359609719614142febe995",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-06-29T00:00:00+00:00",
+            "source": "J.P. Morgan",
+            "source_id": "jpmorgan-payments-newsroom",
+            "source_quality": "primary",
+            "title": "news Kinexys by J.P. Morgan expands Blockchain Deposit Accounts with five new Asia-Pacific currencies Blockchain Deposit Accounts now available in eight currencies enable 24/7 payments, onchain FX and programmable treasury across all major markets June 29, 2026",
+            "url": "https://www.jpmorgan.com/payments/newsroom/kinexys-apac-blockchain-deposit-accounts/"
+          }
+        ],
+        "member_ids": [
+          "jpmorgan-payments-newsroom:/payments/newsroom/kinexys-apac-blockchain-deposit-accounts"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "The expansion of Blockchain Deposit Accounts to include more currencies and services highlights J.P. Morgan's commitment to providing more flexible and accessible financial services, particularly in the Asia-Pacific region.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "J.P. Morgan expands Blockchain Deposit Accounts to include five new Asia-Pacific currencies, making the service available in eight currencies, enabling 24/7 payments, onchain FX, and programmable treasury across all major markets.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-7e359609719614142febe995",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T19:21:30.875106+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard introduces new security controls for its virtual card platform."
+          },
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard integrates a new embedded payments network into its virtual card platform."
+          },
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Mastercard provides a single API access point for its virtual card platform."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Mastercard",
+          "virtual card platform",
+          "security controls",
+          "embedded payments network",
+          "single API access"
+        ],
+        "event_id": "evt-7efde9150d7d5e31a0ff1484",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-07-23T00:00:00+00:00",
+            "source": "Mastercard",
+            "source_id": "mastercard-press-releases",
+            "source_quality": "primary",
+            "title": "Mastercard expands virtual card platform with new security controls, embedded payments network and single API access",
+            "url": "https://www.mastercard.com/global/en/news-and-trends/press/2026/july/Mastercard-expands-virtual-card-platform.html"
+          }
+        ],
+        "member_ids": [
+          "mastercard-press-releases:/global/en/news-and-trends/press/2026/july/mastercard-expands-virtual-card-platform.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "The introduction of these features is expected to improve security and streamline the integration of virtual card solutions for financial institutions and merchants.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Mastercard introduces enhancements to its virtual card platform including new security controls, an embedded payments network, and a single API access point.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-7efde9150d7d5e31a0ff1484",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-16T00:45:14.888805+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple is launching support for institutions to access real-world asset perpetual swaps."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-939fac414ee3e3cfb865849f",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-10-15T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple Launches Support for Institutions to Access Real-World Asset Perpetual Swaps",
+            "url": "https://ripple.com/ripple-press/ripple-launches-support-for-institutions-to-access-real-world-asset-perpetual-swaps/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-launches-support-for-institutions-to-access-real-world-asset-perpetual-swaps"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "Ripple is expanding its services to include support for real-world asset perpetual swaps, which could potentially open up new financial opportunities for institutional investors.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple announces support for institutions to access real-world asset perpetual swaps.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-939fac414ee3e3cfb865849f",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T15:23:13.978079+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 title"
+            ],
+            "text": "XRP Ledger has released version 3.4.1."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-9645f1700e7b9e409ce2f0d3",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-09-25T00:00:00+00:00",
+            "source": "XRP Ledger Community",
+            "source_id": "xrpl-community-blog",
+            "source_quality": "primary",
+            "title": "Introducing XRP Ledger version 3.4.1",
+            "url": "https://xrpl.org/blog/2026/xrpld-3.4.1/"
+          }
+        ],
+        "member_ids": [
+          "xrpl-community-blog:2026/xrpld-3.4.1"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "The announcement indicates a new release of the XRP Ledger software, which may include new features or improvements.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "XRP Ledger has released version 3.4.1.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-9645f1700e7b9e409ce2f0d3",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-10T02:28:52.280216+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "J.P. Morgan and NPCI have formed a partnership to integrate real-time FX capabilities for cross-border UPI payments."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-9c8f899d99f20922f49124ea",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-06-30T00:00:00+00:00",
+            "source": "J.P. Morgan",
+            "source_id": "jpmorgan-payments-newsroom",
+            "source_quality": "primary",
+            "title": "news J.P. Morgan Payments and NPCI team up to power real-time FX for cross-border UPI New integration brings transparent, real-time currency conversion and settlement for faster international UPI payments across multiple currencies. June 30, 2026",
+            "url": "https://www.jpmorgan.com/payments/newsroom/npci-cross-border-upi-real-time-fx/"
+          }
+        ],
+        "member_ids": [
+          "jpmorgan-payments-newsroom:/payments/newsroom/npci-cross-border-upi-real-time-fx"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to enhance the efficiency and speed of international UPI payments across multiple currencies, potentially impacting financial services and cross-border transactions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "J.P. Morgan and NPCI have formed a partnership to integrate real-time foreign exchange (FX) capabilities for cross-border Unified Payments Interface (UPI) payments, enabling transparent, real-time currency conversion and settlement.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-9c8f899d99f20922f49124ea",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T19:21:30.875106+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "The Bank of Canada is participating in the Bank for International Settlements' Project Agor\u00e1."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-9e288ac94c92be36e22313ff",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-05-27T09:00:10+00:00",
+            "source": "Bank of Canada",
+            "source_id": "bank-of-canada-press-releases",
+            "source_quality": "primary",
+            "title": "Bank of Canada joins BIS Project Agor\u00e1 to test improvements in wholesale cross-border payments",
+            "url": "https://www.bankofcanada.ca/2026/05/bank-canada-joins-bis-project-agora-test-improvements-wholesale-cross-border-payments/"
+          }
+        ],
+        "member_ids": [
+          "bank-of-canada-press-releases:/2026/05/bank-canada-joins-bis-project-agora-test-improvements-wholesale-cross-border-payments"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to investigate potential enhancements in cross-border payments, which could lead to more efficient and secure financial transactions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "The Bank of Canada has joined the Bank for International Settlements' Project Agor\u00e1 to explore improvements in wholesale cross-border payments through tokenization.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-9e288ac94c92be36e22313ff",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-21T19:15:53.007832+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Tereina and Circle are integrating USDC and EURC into Tereina's platform."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-a4038edb0056d688807b4512",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-10-07T00:00:00+00:00",
+            "source": "Circle",
+            "source_id": "circle-pressroom",
+            "source_quality": "primary",
+            "title": "October 7, 2026 Tereina, an SAP-backed company, and Circle Bring USDC and EURC into Enterprise Workflows, Starting with the SAP Ecosystem Behind 84% of Global Commerce Partnership will integrate USDC and EURC into Tereina's platform, enabling businesses to send and receive stablecoin payments without leaving the applications they already use",
+            "url": "https://www.circle.com/pressroom/tereina-an-sap-backed-company-and-circle-bring-usdc-and-eurc-into-enterprise-workflows-starting-with-the-sap-ecosystem-behind-84-of-global-commerce/"
+          }
+        ],
+        "member_ids": [
+          "circle-pressroom:/pressroom/tereina-an-sap-backed-company-and-circle-bring-usdc-and-eurc-into-enterprise-workflows-starting-with-the-sap-ecosystem-behind-84-of-global-commerce"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to integrate stablecoin payments into enterprise workflows, leveraging the SAP ecosystem which is a significant part of global commerce.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Tereina, an SAP-backed company, and Circle are integrating USDC and EURC into Tereina's platform to enable businesses to send and receive stablecoin payments within their existing applications.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-a4038edb0056d688807b4512",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T19:21:30.875106+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa, BILL, and Billtrust have launched a live pilot for a new type of AI agent payments system."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-a83b99591f5b8c7402bc4bb9",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-10-20T00:00:00+00:00",
+            "source": "Visa",
+            "source_id": "visa-press-releases",
+            "source_quality": "primary",
+            "title": "Visa, BILL and Billtrust Launch First Live Pilot for Trusted AI Agent Payments Between Buyer and Supplier Platforms",
+            "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22856.html"
+          }
+        ],
+        "member_ids": [
+          "visa-press-releases:/about-visa/newsroom/press-releases.releaseid.22856.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This launch represents the first time such a system is being used in a live environment, potentially paving the way for future adoption in the financial industry.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Visa, BILL, and Billtrust have launched a live pilot for a new type of AI agent payments between buyer and supplier platforms.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-a83b99591f5b8c7402bc4bb9",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-20T14:17:52.589580+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "J.P. Morgan Payments is expanding its cross-border payment capabilities."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-c1a83545ff77b83e39b7dd63",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-09-22T00:00:00+00:00",
+            "source": "J.P. Morgan",
+            "source_id": "jpmorgan-payments-newsroom",
+            "source_quality": "primary",
+            "title": "news J.P. Morgan Payments brings faster cross-border payments to more markets Expanded capabilities with Thunes will help clients send faster payouts to bank accounts and mobile wallets across 100+ corridors. September 22, 2026",
+            "url": "https://www.jpmorgan.com/payments/newsroom/cross-border-payments-thunes-expansion/"
+          }
+        ],
+        "member_ids": [
+          "jpmorgan-payments-newsroom:/payments/newsroom/cross-border-payments-thunes-expansion"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to enhance J.P. Morgan's cross-border payment services, potentially improving efficiency and accessibility for clients.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "J.P. Morgan Payments is expanding its cross-border payment capabilities by partnering with Thunes, enabling faster payouts to bank accounts and mobile wallets in over 100 markets.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-c1a83545ff77b83e39b7dd63",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-15T19:21:30.875106+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Visa announced new AI, stablecoin, and token innovations."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-e5aa689cad19eb6917ab499d",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-06-10T00:00:00+00:00",
+            "source": "Visa",
+            "source_id": "visa-press-releases",
+            "source_quality": "primary",
+            "title": "Visa Announces New AI, Stablecoin and Token Innovations to Power Intelligent, Programmable Commerce at Visa Payments Forum",
+            "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22491.html"
+          }
+        ],
+        "member_ids": [
+          "visa-press-releases:/about-visa/newsroom/press-releases.releaseid.22491.html"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "Visa's announcement of new innovations in AI, stablecoins, and tokens could potentially impact the future of payments and commerce.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Visa announced new AI, stablecoin, and token innovations to power intelligent, programmable commerce at the Visa Payments Forum.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-e5aa689cad19eb6917ab499d",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-13T08:27:59.714972+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple and Meritz Securities have entered into a partnership."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-e90cb6d57812de421d92ac7d",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-10-14T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple and Meritz Securities Partner to Bring Institutional Custody and Tokenization to Korea\u2019s Capital Markets",
+            "url": "https://ripple.com/ripple-press/ripple-and-meritz-securities-partner-to-bring-institutional-custody-and-tokenization-to-korea-s-capital-markets/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-and-meritz-securities-partner-to-bring-institutional-custody-and-tokenization-to-korea-s-capital-markets"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership aims to bring advanced financial services to the Korean market, leveraging Ripple's institutional custody and tokenization capabilities.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple and Meritz Securities have entered into a partnership to introduce institutional custody and tokenization services in Korea's capital markets.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-e90cb6d57812de421d92ac7d",
+      "quarantined_at": "2026-10-22T02:43:15.528340+00:00",
+      "queued_at": "2026-10-14T05:25:51.554513+00:00",
+      "reason": "pre-launch queue reset; preserved for audit and intentionally not published"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Three Missouri men have been charged with an attempted Bitcoin robbery scheme."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-010dbed151b6f7af481934d3",
+        "event_type": "other",
+        "evidence": [
+          {
+            "published_at": "2026-08-04T12:00:00+00:00",
+            "source": "U.S. Department of Justice",
+            "source_id": "doj-news-api",
+            "source_quality": "primary",
+            "title": "Three Missouri Men Charged in Cryptocurrency Robbery Scheme",
+            "url": "https://www.justice.gov/usao-ct/pr/three-missouri-men-charged-cryptocurrency-robbery-scheme"
+          }
+        ],
+        "member_ids": [
+          "doj-news-api:8be5c033-ec4d-489b-bb08-74ec81fcdb44"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This development does not directly relate to the crypto ecosystem, stablecoins, tokenization, CBDCs, institutional finance, custody, payments, regulation, liquidity, market structure, or adoption. However, it may signal broader issues with cryptocurrency security and the potential for similar criminal activities in the future.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Three Missouri men charged in an attempted Bitcoin robbery scheme in August 2024.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-010dbed151b6f7af481934d3",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple and Kbank have entered into a partnership to deploy a scalable digital asset wallet infrastructure through Ripple Custody."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-1b62faee3acb026d54b97657",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-04-29T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple Partners with Kbank to Deploy Scalable Digital Asset Wallet Infrastructure through Ripple Custody",
+            "url": "https://ripple.com/ripple-press/ripple-partners-with-kbank-to-deploy-scalable-digital-asset-wallet-infrastructure-through-ripple-custody/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-partners-with-kbank-to-deploy-scalable-digital-asset-wallet-infrastructure-through-ripple-custody"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership could matter because it represents Ripple's continued expansion into the digital asset custody and infrastructure space, potentially influencing other institutions' adoption of digital asset custody solutions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple Partners with Kbank to Deploy Scalable Digital Asset Wallet Infrastructure through Ripple Custody",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-1b62faee3acb026d54b97657",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Circle Foundation announced support for the United Nations Development Programme and World Food Programme to advance digital payments for development and humanitarian action."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-26f5f0f5d4335e372925f820",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-09-25T00:00:00+00:00",
+            "source": "Circle",
+            "source_id": "circle-pressroom",
+            "source_quality": "primary",
+            "title": "September 25, 2026 Circle Foundation Announces Support for United Nations Development Programme and World Food Programme to Advance Digital Payments for Development and Humanitarian Action Circle Foundation Announces Support for United Nations Development Programme and World Food Programme to Advance Digital Payments for Development and Humanitarian Action",
+            "url": "https://www.circle.com/pressroom/circle-foundation-announces-support-for-united-nations-development-programme-and-world-food-programme-to-advance-digital-payments-for-development-and-humanitarian-action/"
+          }
+        ],
+        "member_ids": [
+          "circle-pressroom:/pressroom/circle-foundation-announces-support-for-united-nations-development-programme-and-world-food-programme-to-advance-digital-payments-for-development-and-humanitarian-action"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This announcement could matter because it signals Circle's commitment to using digital payments for development and humanitarian efforts, potentially influencing other organizations and initiatives in the space.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Circle Foundation announced support for the United Nations Development Programme and World Food Programme to advance digital payments for development and humanitarian action.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-26f5f0f5d4335e372925f820",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Rodney 'Bitcoin Rodney' Burton has pleaded guilty to conspiracy to operate an unlicensed money transmitting business."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-2b2f5a8e4e24c487faa9c405",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-06-17T12:00:00+00:00",
+            "source": "U.S. Department of Justice",
+            "source_id": "doj-news-api",
+            "source_quality": "primary",
+            "title": "Miami Man Pleads Guilty to Conspiracy Charge Connected to Cryptocurrency Fraud Scheme",
+            "url": "https://www.justice.gov/usao-md/pr/miami-man-pleads-guilty-conspiracy-charge-connected-cryptocurrency-fraud-scheme"
+          }
+        ],
+        "member_ids": [
+          "doj-news-api:e56108c1-334c-4e6d-b47c-a57943722106"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This announcement could matter because it signals potential regulatory scrutiny and enforcement actions in the cryptocurrency space, which could affect the broader ecosystem, including stablecoins, tokenization, CBDCs, institutional finance, custody, payments, regulation, liquidity, market structure, and adoption.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "A Miami man, identified as Rodney 'Bitcoin Rodney' Burton, has pleaded guilty to conspiracy to operate an unlicensed money transmitting business, which is connected to a cryptocurrency fraud scheme involving $1.8 billion.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-2b2f5a8e4e24c487faa9c405",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple and Jeonbuk Bank have entered into a partnership to modernize cross-border payments for Korea's regional banking sector."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-6cb02ef4978b6d32d2cd3db4",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-08-18T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple and Jeonbuk Bank Partner to Modernize Cross-border Payments for Korea\u2019s Regional Banking Sector",
+            "url": "https://ripple.com/ripple-press/ripple-and-jeonbuk-bank-partner-to-modernize-cross-border-payments-for-korea-s-regional-banking-sector/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-and-jeonbuk-bank-partner-to-modernize-cross-border-payments-for-korea-s-regional-banking-sector"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership could matter because it represents Ripple's continued engagement in the cross-border payments space, potentially influencing other banks and financial institutions to adopt similar solutions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple and Jeonbuk Bank have entered into a partnership to modernize cross-border payments for Korea's regional banking sector.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-6cb02ef4978b6d32d2cd3db4",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple has secured a preliminary MiCA CASP license."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Ripple",
+          "MiCA",
+          "CASP",
+          "European Economic Area"
+        ],
+        "event_id": "evt-a7e761b19f9736c40aaf35c0",
+        "event_type": "regulatory_action",
+        "evidence": [
+          {
+            "published_at": "2026-06-23T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple Secures Preliminary MiCA CASP License, Enabling Full-Scale Payments Services Across Europe",
+            "url": "https://ripple.com/ripple-press/ripple-secures-preliminary-mica-casp-license/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-secures-preliminary-mica-casp-license"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This regulatory action could matter because it represents a significant step towards Ripple's ability to offer regulated cryptoasset services across the European Economic Area, following preliminary approval in June 2026.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple secures preliminary MiCA CASP license, enabling full-scale payments services across Europe",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-a7e761b19f9736c40aaf35c0",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "unknown",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 title"
+            ],
+            "text": "Ripple and SBI Group have partnered to launch Ripple USD (RLUSD) in Japan."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-ebd67ddab2cf7a862cae43ab",
+        "event_type": "partnership",
+        "evidence": [
+          {
+            "published_at": "2026-06-24T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "Ripple and SBI Group Partner to Launch Ripple USD (RLUSD) in Japan",
+            "url": "https://ripple.com/ripple-press/ripple-and-sbi-group-partner-to-launch-ripple-usd-in-japan/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:ripple-and-sbi-group-partner-to-launch-ripple-usd-in-japan"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This partnership could matter because it signals Ripple's continued expansion into the Japanese market and its commitment to offering stablecoin solutions.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple and SBI Group Partner to Launch Ripple USD (RLUSD) in Japan",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-ebd67ddab2cf7a862cae43ab",
+      "quarantined_at": "2026-10-26T05:01:47.275551+00:00",
+      "queued_at": "2026-10-25T17:31:18.629602+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "Ripple and CSD BR have announced the use of the XRP Ledger blockchain to expand Brazil's financial market infrastructure."
+          }
+        ],
+        "conflicts": [],
+        "entities": [],
+        "event_id": "evt-aa267109571274139ca777ff",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-09-29T00:00:00+00:00",
+            "source": "Ripple",
+            "source_id": "ripple-press-center",
+            "source_quality": "primary",
+            "title": "CSD BR and Ripple Use the XRP Ledger Blockchain to Expand Brazil's Financial Market Infrastructure",
+            "url": "https://ripple.com/ripple-press/csdbr-and-ripple-use-the-xrpl-blockchain-to-expand-brazils-financial-market-infrastructure/"
+          }
+        ],
+        "member_ids": [
+          "ripple-press-center:csdbr-and-ripple-use-the-xrpl-blockchain-to-expand-brazils-financial-market-infrastructure"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This announcement could matter because it represents a new application of the XRP Ledger in a different jurisdiction, potentially setting a precedent for future blockchain implementations in financial markets.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "Ripple and CSD BR have announced the use of the XRP Ledger blockchain to expand Brazil's financial market infrastructure.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-aa267109571274139ca777ff",
+      "quarantined_at": "2026-10-30T07:28:25.442640+00:00",
+      "queued_at": "2026-10-30T07:28:15.840275+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source-1 summary"
+            ],
+            "text": "J.P. Morgan Payments wins Fintech Futures PayTech 2026 award for best use of tech in business payments."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "J.P. Morgan",
+          "J.P. Morgan Payments",
+          "Fintech Futures PayTech 2026 award",
+          "best use of tech in business payments"
+        ],
+        "event_id": "evt-f3e4eab4cf77883c6d3e7c4c",
+        "event_type": "announcement",
+        "evidence": [
+          {
+            "published_at": "2026-06-26T00:00:00+00:00",
+            "source": "J.P. Morgan",
+            "source_id": "jpmorgan-payments-newsroom",
+            "source_quality": "primary",
+            "title": "awards J.P. Morgan Payments wins Fintech Futures PayTech 2026 award for best use of tech in business payments Recognition highlights our API-first approach, spanning the Payments Partner Network, Payments Developer Portal and ERP integrations June 26, 2026",
+            "url": "https://www.jpmorgan.com/payments/newsroom/paytech-awards-2026-business-payments/"
+          }
+        ],
+        "member_ids": [
+          "jpmorgan-payments-newsroom:/payments/newsroom/paytech-awards-2026-business-payments"
+        ],
+        "model": "qwen2.5:3b",
+        "next_moves": [],
+        "significance": "This development could matter because it represents J.P. Morgan's continued focus on leveraging technology to enhance their business payments capabilities, potentially influencing other financial institutions to adopt similar technological advancements in their own offerings.",
+        "storyline": "",
+        "storyline_recap": "",
+        "summary": "J.P. Morgan Payments wins Fintech Futures PayTech 2026 award for best use of tech in business payments, highlighting their API-first approach and integrations.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": ""
+      },
+      "key": "intelligence|evt-f3e4eab4cf77883c6d3e7c4c",
+      "quarantined_at": "2026-11-09T19:24:17.503584+00:00",
+      "queued_at": "2026-11-09T19:24:10.451557+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source summary"
+            ],
+            "text": "Aviva Investors adds a tokenized share class to its \u00a322 billion Sterling Liquidity Fund on the XRP Ledger, backed by a \u00a350 million commitment."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Aviva Investors",
+          "XRP Ledger",
+          "BNY",
+          "Ripple",
+          "Komainu",
+          "Licuido",
+          "RLUSD"
+        ],
+        "event_id": "evt-6843eeb9dd27252db20012d7",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-10-28T20:48:13+00:00",
+            "source": "DL News",
+            "source_id": "dlnews-rss",
+            "source_quality": "high_signal",
+            "title": "Aviva\u2019s \u00a350m tokenized fund: What changes for investors",
+            "url": "https://www.dlnews.com/articles/markets/aviva-tokenized-liquidity-fund-explained/"
+          }
+        ],
+        "member_ids": [
+          "e88c288078a154240ccc15c1a5a7cf3b11c2214f5e066cf31c81f269854de154"
+        ],
+        "model": "gemini/gemini-3.6-flash:gemini-3.6-flash",
+        "next_moves": [
+          "Likely: Aviva Investors tokenizes additional European money market funds | Confirms if: Official filings or announcements for new MMF tokenized share classes | Kills it if: Regulatory restrictions or low institutional demand halt expansions",
+          "Possible: BNY completes regulatory approvals to enable tokenized investment product features on XRPL | Confirms if: Formal BNY disclosure of live production integration for fund tokens | Kills it if: Regulatory objection or delayed platform approval"
+        ],
+        "significance": "This development operationalizes institutional money-market fund tokenization on the XRP Ledger by linking traditional custody at BNY Mellon with digital token custody at Komainu and platform technology from Licuido and Ripple. Building on earlier tokenized fund initiatives from October 2026, Aviva's total commitment across sterling and US dollar tokenized share classes exceeds \u00a386 million. The mechanism allows eligible investors to hold fund units in digital wallets on XRPL while underlying asset management and regulatory protections remain unchanged, establishing a model for traditional asset managers seeking operational efficiency in European MMF distribution.",
+        "storyline": "Institutional MMF tokenization",
+        "storyline_recap": "",
+        "summary": "Aviva Investors added a tokenized share class to its \u00a322 billion Sterling Liquidity Fund on the XRP Ledger, backed by a \u00a350 million investment, while BNY and Ripple announced digital asset custody support for XRP and RLUSD.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": "The deployment establishes the XRP Ledger as a live issuance rail for institutional money market funds. While tokenized share recordkeeping occurs on XRPL and BNY custody platform supports XRP and RLUSD, the underlying fund assets remain conventional UK debt securities, meaning ledger activity reflects unit ownership tracking rather than native XRP settlement."
+      },
+      "key": "intelligence|evt-6843eeb9dd27252db20012d7",
+      "quarantined_at": "2026-12-06T18:08:29.517831+00:00",
+      "queued_at": "2026-12-06T18:08:24.022841+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source title",
+              "source summary"
+            ],
+            "text": "Lightspeed IR was launched with the Solana Foundation to provide allocators with a single surface for diligence and communication aimed at improving crypto investor relations."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Lightspeed IR",
+          "Solana Foundation"
+        ],
+        "event_id": "evt-774da055f4f1254e13e5ca6c",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2025-12-11T20:37:17+00:00",
+            "source": "Blockworks",
+            "source_id": "blockworks-feed",
+            "source_quality": "high_signal",
+            "title": "Fixing crypto\u2019s broken investor relations",
+            "url": "https://blockworks.com/news/fixing-investor-relations"
+          }
+        ],
+        "member_ids": [
+          "c2f3f21e56edddb2f9795b0bc1c56261d9db145e36ca74000def6d820430599e"
+        ],
+        "model": "gemini/gemini-3.6-flash:gemini-3.6-flash",
+        "next_moves": [
+          "Possible: Solana ecosystem projects initiate onboarding to Lightspeed IR | Confirms if: Major Solana protocols announce active diligence profiles on the platform | Kills it if: Projects continue managing allocator communications exclusively via private channels"
+        ],
+        "significance": "Solana Foundation is backing standardized investor relations infrastructure to reduce information asymmetry for institutional allocators evaluating ecosystem projects. Following DTCC's Solana tokenization announcement (2026-11-12), establishing a unified IR layer addresses operational friction in institutional diligence workflows. However, the mechanism relies entirely on protocol participation; without widespread adoption by Solana developers, allocators will continue to rely on fragmented off-chain communication.",
+        "storyline": "Institutional crypto diligence tooling",
+        "storyline_recap": "",
+        "summary": "Lightspeed IR launched in partnership with the Solana Foundation to give allocators a centralized platform for project diligence and investor communication.",
+        "supersedes": [],
+        "uncertainties": [],
+        "xrp_angle": "No direct XRP/Ripple angle."
+      },
+      "key": "intelligence|evt-774da055f4f1254e13e5ca6c",
+      "quarantined_at": "2026-12-06T18:08:29.517831+00:00",
+      "queued_at": "2026-12-06T18:08:24.022841+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source title",
+              "source summary"
+            ],
+            "text": "The Clarity Act's odds of passing in 2026 surged following a compromise on stablecoin yield and public support from Coinbase."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Coinbase",
+          "Brian Armstrong",
+          "Tim Scott",
+          "Blockchain Association",
+          "Summer Mersinger",
+          "Polymarket"
+        ],
+        "event_id": "evt-77ce5f25645d481b1d9f999d",
+        "event_type": "legislation",
+        "evidence": [
+          {
+            "published_at": "2026-05-04T17:10:48+00:00",
+            "source": "DL News",
+            "source_id": "dlnews-rss",
+            "source_quality": "high_signal",
+            "title": "Clarity Act odds surge on stablecoin compromise, Coinbase support",
+            "url": "https://www.dlnews.com/articles/regulation/clarity-act-odds-surge-on-stablecoin-compromise/"
+          }
+        ],
+        "member_ids": [
+          "a91ab2647e4e0b8d20c897a5090356218e281db76ffa77f4f6f6d2b37fdeff2a"
+        ],
+        "model": "gemini/gemini-3.6-flash:gemini-3.6-flash",
+        "next_moves": [
+          "Likely: Senate Banking Committee convenes a markup vote for the Clarity Act | Confirms if: Official markup scheduled on committee calendar in May | Kills it if: Industry support fractures or markup is postponed",
+          "Possible: Federal regulators release draft rules defining permitted stablecoin activity incentives within 12 months | Confirms if: Proposed rulemaking published in Federal Register post-enactment | Kills it if: Legislation fails reconciliation in the House"
+        ],
+        "significance": "The compromise addresses bank concerns regarding deposit flight to high-yield digital assets by prohibiting direct interest on stablecoins while preserving a path for activity-based rewards like transaction and DeFi liquidity incentives. Resolving this issue unblocks the Senate Banking Committee process, targeting a markup as early as May. However, vague wording distinguishing interest equivalents from bona fide activity rewards defers operational details to a one-year regulatory rulemaking window. The ultimate hurdle remains reconciling Senate draft text with the House-passed bill before election-season legislative slowdowns.",
+        "storyline": "US crypto market structure legislation",
+        "storyline_recap": "",
+        "summary": "A legislative deal among U.S. Senators restricting interest-bearing stablecoins prompted Coinbase CEO Brian Armstrong to signal support, raising Polymarket odds for the Clarity Act's 2026 passage to 64%. The compromise bans stablecoin yield equivalent to bank deposits while permitting activity-based rewards, subject to rulemaking by U.S. financial regulators within one year.",
+        "supersedes": [],
+        "uncertainties": [
+          "Exact regulatory scope defining prohibited interest-equivalent yields versus permitted activity incentives during the one-year rulemaking phase.",
+          "Timeline for reconciling Senate draft legislation with the House-passed version ahead of election season."
+        ],
+        "xrp_angle": "Standardizing stablecoin rules provides regulatory certainty for payment stablecoins like Ripple's RLUSD on the XRP Ledger. Restricting yield-bearing competition while preserving operational transaction incentives creates a clearer legal framework for non-yielding payment rails and commercial settlement applications across U.S. institutions."
+      },
+      "key": "intelligence|evt-77ce5f25645d481b1d9f999d",
+      "quarantined_at": "2026-12-06T18:08:29.517831+00:00",
+      "queued_at": "2026-12-06T18:08:24.022841+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source summary"
+            ],
+            "text": "Securitize stock is down 38% since it launched tokenised Apple, Nvidia and Tesla shares on Solana."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source summary"
+            ],
+            "text": "Securitize has not disclosed trading volumes for its tokenized stock tokens."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Securitize",
+          "Solana",
+          "Apple",
+          "Nvidia",
+          "Tesla",
+          "SEC",
+          "Citi",
+          "OKXICE",
+          "Jump Trading",
+          "USDC",
+          "Microsoft",
+          "Alphabet"
+        ],
+        "event_id": "evt-8ca9c63b4092a013256b4131",
+        "event_type": "product_launch",
+        "evidence": [
+          {
+            "published_at": "2026-10-22T18:18:21+00:00",
+            "source": "DL News",
+            "source_id": "dlnews-rss",
+            "source_quality": "high_signal",
+            "title": "Securitize shares slide 38% since it put Apple and Nvidia stock on Solana",
+            "url": "https://www.dlnews.com/articles/markets/securitize-shares-fall-38percent-since-solana-stock-token-launch-or-dl-news/"
+          }
+        ],
+        "member_ids": [
+          "c07e9bc9cb8a9b32cac192f979a0329ac33ed8e50f5e424c760e404428c1f06f"
+        ],
+        "model": "gemini/gemini-3.6-flash:gemini-3.6-flash",
+        "next_moves": [
+          "Likely: OKXICE clarifies launch status or updates notices following the Nov 3 statutory objection date | Confirms if: Public filings confirm whether additional issuers filed formal objections | Kills it if: OKXICE indefinitely delays XLayer pool deployment",
+          "Possible: Securitize discloses tokenized stock trading volume and revenue in its Q3 earnings report | Confirms if: Q3 report includes broken-out metrics for Securitize Stocks | Kills it if: Financial statements omit tokenized stock performance data"
+        ],
+        "significance": "Securitize's share decline highlights early market skepticism over commercial adoption and regulatory friction surrounding onchain equity tokenization. Although Securitize structured its tokens as security entitlements with dividend and voting rights under the SEC's Sept 17 Innovation Exemption, structural constraints limit near-term upside. Specifically, volume caps limiting token trading to 0.25% of monthly ADV and a 30-day issuer objection window have allowed major firms like Microsoft and Alphabet to push back against listing. Furthermore, the deployment relies on Solana and USDC with Jump Trading as market maker, reinforcing prior intelligence on Solana's growing role in securities tokenization rails while demonstrating that regulatory hurdles and issuer opt-outs currently supersede public-blockchain throughput.",
+        "storyline": "Tokenized equity market rails",
+        "storyline_recap": "",
+        "summary": "Securitize shares dropped 38% following its launch of tokenized US stocks on Solana, as the firm withheld trading volumes and faced regulatory caps alongside issuer objections from Microsoft and Alphabet.",
+        "supersedes": [],
+        "uncertainties": [
+          "Securitize has not disclosed trading volumes or token holder counts for its 12 stock tokens."
+        ],
+        "xrp_angle": "Ripple previously partnered with Securitize in September 2025 to enable RLUSD smart-contract off-ramps for BUIDL and VBILL funds and integrate with the XRP Ledger. Securitize's choice of Solana and USDC for tokenized equity settlement highlights active competition for tokenized asset rails. However, issuer objections and SEC volume limits show that regulatory settlement frameworks remain the primary bottleneck across all ledgers, including XRPL."
+      },
+      "key": "intelligence|evt-8ca9c63b4092a013256b4131",
+      "quarantined_at": "2026-12-06T18:08:29.517831+00:00",
+      "queued_at": "2026-12-06T18:08:24.022841+00:00",
+      "reason": "latest evidence older than 30 days"
+    },
+    {
+      "event": {
+        "claims": [
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source title",
+              "source summary"
+            ],
+            "text": "Bitcoin passed $80,000 as Senator Tim Scott announced the Clarity Act is heading for a bipartisan Senate markup in May."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source summary"
+            ],
+            "text": "US spot Bitcoin exchange-traded funds recorded $630 million in inflows on the first day of May."
+          },
+          {
+            "certainty": "high",
+            "claim_type": "reported_fact",
+            "evidence": [
+              "source summary"
+            ],
+            "text": "BlackRock's iShares Preferred & Income Securities ETF holds a $210 million position in Strategy's STRC preferred stock."
+          }
+        ],
+        "conflicts": [],
+        "entities": [
+          "Bitcoin",
+          "Tim Scott",
+          "Clarity Act",
+          "Strategy",
+          "Michael Saylor",
+          "STRC",
+          "BlackRock",
+          "iShares Preferred & Income Securities ETF",
+          "Kevin Warsh",
+          "Federal Reserve",
+          "DefiLlama",
+          "Digital Wealth Partners",
+          "Max Kahn"
+        ],
+        "event_id": "evt-cd3ff276226b95c52a2df7ae",
+        "event_type": "legislation",
+        "evidence": [
+          {
+            "published_at": "2026-05-04T06:24:41+00:00",
+            "source": "DL News",
+            "source_id": "dlnews-rss",
+            "source_quality": "high_signal",
+            "title": "Bitcoin tops $80,000 price as Clarity Act nears Senate floor with new Fed chair imminent",
+            "url": "https://www.dlnews.com/articles/markets/bitcoin-tops-80k-price-as-clarity-act-nears-senate-floor-with-new-fed-chair-imminent/"
+          }
+        ],
+        "member_ids": [
+          "ec169d5b8b2998c4bbff1fa13916f25c9ab1f22f824e771f68babb98eb89155f"
+        ],
+        "model": "gemini/gemini-3.6-flash:gemini-3.6-flash",
+        "next_moves": [
+          "Likely: Senate Banking Committee holds a formal markup for the Clarity Act in May | Confirms if: Committee releases official markup calendar | Kills it if: Bipartisan negotiations stall and delay markup past May",
+          "Possible: Senate floor votes on Kevin Warsh's confirmation as Fed chair following Jerome Powell's term end on May 15 | Confirms if: Senate floor vote is scheduled | Kills it if: Nomination fails to clear committee"
+        ],
+        "significance": "Advancement of the Clarity Act to a Senate Banking Committee markup signals a concrete step toward resolving US digital asset jurisdictional ambiguity between the SEC and CFTC. Comprehensive market structure clarity reduces compliance friction for institutional asset managers, which likely sustains ETF inflows and encourages corporate treasury products such as Strategy's preferred stock rails. Watch for specific statutory provisions regarding stablecoin reserve requirements and exchange registration to assess whether bank-issued tokenized rails or decentralized ledger protocols gain an operational edge.",
+        "storyline": "US crypto market structure legislation",
+        "storyline_recap": "",
+        "summary": "Bitcoin reached $80,000 as Senate Banking Committee Chair Tim Scott announced that the Clarity Act market structure bill is scheduled for a bipartisan committee markup in May, accompanied by $630 million in single-day spot Bitcoin ETF inflows and reports of Kevin Warsh's imminent Fed chair nomination.",
+        "supersedes": [],
+        "uncertainties": [
+          "Exact timing of the Senate floor vote following the planned May committee markup."
+        ],
+        "xrp_angle": "Federal market structure legislation via the Clarity Act would establish clear statutory boundaries for digital asset classification, directly affecting XRP secondary market liquidity and exchange compliance in the US. The regulatory framework also defines operating rules for stablecoin issuers, establishing clear guidelines for Ripple's RLUSD stablecoin."
+      },
+      "key": "intelligence|evt-cd3ff276226b95c52a2df7ae",
+      "quarantined_at": "2026-12-06T18:08:29.517831+00:00",
+      "queued_at": "2026-12-06T18:08:24.022841+00:00",
+      "reason": "latest evidence older than 30 days"
+    }
+  ],
+  "schema_version": 1
+}
