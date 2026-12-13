@@ -85,6 +85,33 @@ def _match_passage(raw: Any, *, radius: int = 220) -> str:
     return _clean(window, 2 * radius)
 
 
+_RELEVANT_TERMS = re.compile(r"\b(?:ripple|xrp|xrpl|rlusd)\b", re.IGNORECASE)
+_CRYPTO_TERMS = re.compile(
+    r"\b(?:digital[- ]assets?|crypto\w*|tokens?|blockchains?|stablecoins?|virtual currenc\w*)\b", re.IGNORECASE)
+# Ripple named only as a cited precedent: "SEC v. Ripple Labs, Inc., 682 F. Supp. 3d 308",
+# "Ripple Labs Inc. v. YouTube, LLC", "Doe v. Ripple Labs". Unrelated lawsuits (employment,
+# health care, platform liability) cite these opinions for expert-testimony or pleading rules.
+_RIPPLE_CITATION = re.compile(
+    r"(?:\b[\w.&'’-]+(?:\s+[\w.&'’-]+){0,6}\s+v\.?\s+Ripple\s+Labs,?(?:\s+Inc\.?)?"
+    r"|\bRipple\s+Labs,?(?:\s+Inc\.?)?,?\s+v\.?\s+[\w.&'’-]+(?:\s+[\w.&'’-]+){0,4}"
+    r"|\bIn\s+re\s+Ripple\s+Labs,?(?:\s+Inc\.?)?)",
+    re.IGNORECASE)
+
+
+def citation_only_mention(case: str, snippet: str) -> bool:
+    """True when the matched text only cites a Ripple case as precedent in an unrelated lawsuit.
+
+    Kept: any case whose name involves Ripple/XRP/RLUSD, any snippet that still mentions
+    Ripple/XRP/RLUSD once the case citations are removed, any snippet about crypto or digital
+    assets (a crypto case citing SEC v. Ripple matters to XRP holders), and any row with no
+    matching passage to judge (new cases are reported as before).
+    """
+    if _RELEVANT_TERMS.search(case or "") or not snippet:
+        return False
+    remainder = _RIPPLE_CITATION.sub(" ", snippet)
+    return not (_RELEVANT_TERMS.search(remainder) or _CRYPTO_TERMS.search(snippet))
+
+
 def parse_recap_results(body: Any, *, cutoff: datetime) -> list[dict[str, Any]]:
     """One row per recent docket entry (or per docket when entries are absent)."""
     results = body.get("results") if isinstance(body, dict) else None
@@ -176,9 +203,13 @@ class CourtListenerRecapDiscovery:
             return DiscoveryResult(self.source_id, self.discovery_method, "failed", fetched_at=fetched_at,
                                    errors=[f"CourtListener: {exc}"],
                                    pagination={LAST_QUERY_KEY: fetched_at.isoformat()})
+        cited_only = [r for r in rows if citation_only_mention(r["case"], r.get("snippet", ""))]
+        rows = [r for r in rows if r not in cited_only]
         print(f"CourtListener: query={self.source['query']!r} dockets={len(body.get('results') or [])} "
               f"recent_entries={len(rows)} with_snippet={sum(bool(r.get('snippet')) for r in rows)} "
-              f"auth={'token' if token else 'anonymous'}")
+              f"citation_only_skipped={len(cited_only)} auth={'token' if token else 'anonymous'}")
+        for row in cited_only[:5]:
+            print(f"CourtListener: skipped {row['case']!r} (only cites a Ripple case as precedent)")
 
         candidates = []
         for row in rows[: self.source["max_items"]]:

@@ -234,6 +234,30 @@
     "Guggenheim": [
       "Guggenheim Treasury Services",
       "Guggenheim"
+    ],
+    "Nasdaq": [
+      "Nasdaq"
+    ],
+    "DTCC": [
+      "DTCC",
+      "Depository Trust & Clearing Corporation",
+      "Depository Trust and Clearing Corporation"
+    ],
+    "NYSE": [
+      "NYSE",
+      "New York Stock Exchange"
+    ],
+    "Intercontinental Exchange": [
+      "Intercontinental Exchange",
+      "ICE Futures",
+      "ICE Clear"
+    ],
+    "CME Group": [
+      "CME Group",
+      "Chicago Mercantile Exchange"
+    ],
+    "The Clearing House": [
+      "The Clearing House"
     ]
   },
   "regulators": {

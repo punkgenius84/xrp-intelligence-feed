@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .evidence import Evidence
+from .forecasts import drop_stale_moves
 from .llm.schemas import Claim, IntelligenceAnalysis
 
 
@@ -46,7 +47,8 @@ def event_from_analysis(
         evidence=list(evidence),
         model=analysis.model,
         xrp_angle=analysis.xrp_angle,
-        next_moves=list(analysis.next_moves),
+        # A call whose own deadline has passed ("by mid-2026" written in December 2026) is dropped.
+        next_moves=drop_stale_moves(analysis.next_moves),
         storyline=analysis.storyline,
     )
 

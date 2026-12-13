@@ -858,7 +858,8 @@
         "Ripple National Trust Bank",
         "RNTB",
         "OCC",
-        "RLUSD"
+        "RLUSD",
+        "Standard Custody & Trust Company"
       ],
       "aliases": [
         "Ripple",
@@ -868,14 +869,19 @@
         "trust bank charter",
         "OCC",
         "Office of the Comptroller of the Currency",
-        "RLUSD"
+        "RLUSD",
+        "GENIUS Act",
+        "payment stablecoin issuer",
+        "permitted payment stablecoin issuer",
+        "Standard Custody"
       ],
-      "relationship": "The OCC's application record lists Ripple National Trust Bank as a new national trust bank charter, approved December 12, 2025 and consummated/effective October 26, 2026. Ripple's announcement describes the approved activities as management of segregated RLUSD reserves, serving as collateral trustee for those reserves, and fiduciary digital-asset custody. This is a national trust bank, not proof of a full-service commercial deposit-taking bank, and the charter does not by itself establish that the bank uses XRP for payments or settlement.",
+      "relationship": "The OCC's application record lists Ripple National Trust Bank as a new national trust bank charter, approved December 12, 2025 and consummated/effective October 26, 2026. Ripple's announcement describes the approved activities as management of segregated RLUSD reserves, serving as collateral trustee for those reserves, and fiduciary digital-asset custody. This is a national trust bank, not proof of a full-service commercial deposit-taking bank, and the charter does not by itself establish that the bank uses XRP for payments or settlement. Who regulates what: RLUSD is issued by Standard Custody & Trust Company, a New York (NYDFS) limited-purpose trust company; Ripple National Trust Bank (OCC) holds and manages the segregated reserves. Neither is an FDIC-supervised bank, so FDIC rules for stablecoin subsidiaries of FDIC-supervised banks (GENIUS Act, Dec 2026) do not govern RLUSD directly; RLUSD's federal GENIUS Act path runs through the OCC and New York. FDIC rules matter to RLUSD only through partner banks that hold reserve deposits.",
       "classification": "effective federal national trust bank charter and institutional custody/reserve-management milestone; specific approved activities must not be generalized into universal banking powers or XRP usage",
       "status": "OCC application record shows consummated/effective October 26, 2026; service scope, launch status, and geographic/customer availability require current OCC and bank disclosures",
       "source_url": "https://apps.occ.gov/CAS/home/details?FilingID=RjzoD2gxmYOv&FilingSubtypeID=1093&FilingTypeID=2",
       "related_source_urls": [
-        "https://ripple.com/ripple-press/ripple-receives-final-occ-approval-to-establish-national-trust-bank/"
+        "https://ripple.com/ripple-press/ripple-receives-final-occ-approval-to-establish-national-trust-bank/",
+        "https://www.theblock.co/news/regulation/2026-10-26-ripple-gains-final-occ-approval-rlusd-431810"
       ],
       "topic": "institutional_banking",
       "priority": 5

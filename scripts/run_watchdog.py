@@ -1,9 +1,10 @@
-"""Warn in Discord when feed runs get long enough to collide with the 15-minute timer.
+"""Warn when feed runs get long enough to collide with the 15-minute timer.
 
 Runs never execute at the same time (the workflow's concurrency group queues them), but a
 slow run makes the next one wait, and GitHub cancels extra waiting runs. That means late
-news, so this posts a short warning whenever a run is long, waited in line, or is holding
-up another run. Never fails the job.
+news, so this flags a run that is long, waited in line, or is holding up another run: as a
+GitHub warning on the run page, and in Discord only if DISCORD_OPS_WEBHOOK_URL (a private ops
+channel) is set. It never posts to the public news channel. Never fails the job.
 """
 from __future__ import annotations
 
@@ -72,7 +73,11 @@ def main() -> int:
         return 0
     message = "⚠️ **Feed timing warning:** " + "; ".join(warnings) + "."
     print(message)
-    webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    # GitHub shows this on the run's summary page; members never see it.
+    print("::warning title=Feed timing::" + "; ".join(warnings))
+    # Only an ops/admin channel gets it. It used to go to the public news channel, where
+    # members saw "1 more run(s) were already waiting..." between stories.
+    webhook = os.environ.get("DISCORD_OPS_WEBHOOK_URL", "").strip()
     if webhook.startswith("https://"):
         try:
             requests.post(webhook, json={"content": message, "allowed_mentions": {"parse": []}}, timeout=15)

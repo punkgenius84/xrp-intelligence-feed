@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import hashlib
+from itertools import combinations
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import re
 import unicodedata
 
 MAX_HISTORY_ENTRIES = 2_000
+MAX_SIGNATURE_ENTRIES = 12_000  # publisher-day keys add up to 56 per headline; 72-hour window only
 RETENTION_DAYS = 35
 SIGNATURE_RETENTION_HOURS = 72
 SCHEMA_VERSION = 2
@@ -139,7 +141,59 @@ def story_signature_keys(event: object) -> set[str]:
             if token not in _COMMON_ACRONYMS:
                 keys.add("story-name:" + token + "|" + event_type)
 
+    keys.update(publisher_day_keys(getattr(event, "evidence", []) or []))
     return {hashlib.sha256(key.encode("utf-8")).hexdigest() for key in keys}
+
+
+# Words too common in crypto/finance headlines to tell two stories apart.
+_COMMON_HEADLINE_WORDS = {
+    "crypto", "cryptocurrency", "cryptocurrencies", "bitcoin", "ethereum", "stablecoin", "stablecoins",
+    "market", "markets", "report", "reports", "update", "updates", "launch", "launches", "launched",
+    "announce", "announces", "announced", "according", "should", "would", "could", "becomes", "become",
+    "another", "amid", "following", "despite", "billion", "million", "investors", "investor", "traders",
+    "trading", "prices", "price", "rally", "surges", "plunges", "former", "people", "company", "companies",
+    "exchange", "exchanges", "digital", "assets", "asset", "token", "tokens", "network", "platform",
+    "global", "first", "second", "latest", "official", "officials", "industry", "business", "financial",
+    "finance", "federal", "states", "united", "government", "senate", "senator", "congress", "house",
+}
+_MAX_HEADLINE_STEMS = 8
+
+
+def _headline_stems(title: str) -> list[str]:
+    words = re.findall(r"[a-z]+", unicodedata.normalize("NFKC", title).casefold())
+    stems: list[str] = []
+    for word in words:
+        if len(word) < 6 or word in _COMMON_HEADLINE_WORDS:
+            continue
+        stem = word[:6]
+        if stem not in stems:
+            stems.append(stem)
+    return stems[:_MAX_HEADLINE_STEMS]
+
+
+def publisher_day_keys(evidence: list[object]) -> set[str]:
+    """One news outlet, one day, three shared distinctive headline words: the same article.
+
+    Google News sometimes shows a publisher's SEO headline ("Lummis Says CLARITY Act Could
+    Guide SEC, CFTC Regulation") while the publisher's own feed shows another ("Lummis says
+    US regulators could use stalled CLARITY Act as regulatory blueprint"). Same outlet, same
+    day, and both headlines share "lummis", "clarity" and "regula(tors/tion)", so the write-up
+    is posted once. Different outlets never match on this key. Primary sources (regulators,
+    central banks, companies' own releases) are skipped: they often publish several related
+    but distinct documents on one day, and each deserves its own post.
+    """
+    keys: set[str] = set()
+    for item in evidence:
+        if str(getattr(item, "source_quality", "") or "").casefold() == "primary":
+            continue
+        publisher = " ".join(str(getattr(item, "source", "") or "").casefold().split())
+        day = str(getattr(item, "published_at", "") or "")[:10]
+        if not publisher or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        stems = sorted(_headline_stems(str(getattr(item, "title", "") or "")))
+        for trio in combinations(stems, 3):
+            keys.add(f"story-publisher-day:{publisher}|{day}|" + "|".join(trio))
+    return keys
 
 
 class JsonIntelligenceDeliveryHistory:
@@ -270,7 +324,7 @@ class JsonIntelligenceDeliveryHistory:
         for fingerprint in fingerprints:
             current_signatures.setdefault(fingerprint, {"fingerprint": fingerprint, "posted_at": _stamp(now)})
         ordered_ids = sorted(current_ids.values(), key=lambda item: (item["posted_at"], item["event_id"]))[-MAX_HISTORY_ENTRIES:]
-        ordered_signatures = sorted(current_signatures.values(), key=lambda item: (item["posted_at"], item["fingerprint"]))[-MAX_HISTORY_ENTRIES:]
+        ordered_signatures = sorted(current_signatures.values(), key=lambda item: (item["posted_at"], item["fingerprint"]))[-MAX_SIGNATURE_ENTRIES:]
         payload = {"schema_version": SCHEMA_VERSION, "items": ordered_ids, "event_signatures": ordered_signatures}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(self.path.suffix + ".tmp")
