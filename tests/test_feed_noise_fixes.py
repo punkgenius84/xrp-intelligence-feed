@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from discovery.courtlistener_dockets import (COURT_API_URL, CourtListenerRecapDiscovery,
                                              citation_only_mention)
 from discovery.google_news_official_rss import strip_publisher_attribution
+from discord.titles import display_headline
 from intelligence.events import event_from_analysis
 from intelligence.forecasts import stale_move
 from intelligence.llm.prompts import build_cluster_user_prompt, build_user_prompt
@@ -95,6 +96,25 @@ def test_google_news_publisher_tail_is_removed():
     # Nothing to strip, or stripping would leave too little: unchanged.
     assert strip_publisher_attribution("Fed holds rates", "Reuters") == "Fed holds rates"
     assert strip_publisher_attribution("Brief - Reuters", "Reuters") == "Brief - Reuters"
+
+
+def test_display_strips_google_tails_but_stored_titles_keep_them():
+    # Delivery history keys on the exact stored title, so only the display changes.
+    assert display_headline("Chairman Scott, Senate Banking Committee Advance Clarity Act in Historic "
+                            "Bipartisan Vote - U.S. Senate (.gov)") == (
+        "Chairman Scott, Senate Banking Committee Advance Clarity Act in Historic Bipartisan Vote")
+    assert display_headline("US SEC proposes changes to broker-dealer rules for crypto assets - Reuters",
+                            "Reuters") == "US SEC proposes changes to broker-dealer rules for crypto assets"
+    assert display_headline("Bitcoin - what comes next for the market", "CoinDesk") == (
+        "Bitcoin - what comes next for the market")
+
+
+def test_google_candidate_title_is_not_rewritten():
+    import inspect
+    from discovery import google_news_official_rss as module
+    assert "title = strip_publisher_attribution(" not in inspect.getsource(module.GoogleNewsOfficialRssDiscovery
+                                                                           if hasattr(module, "GoogleNewsOfficialRssDiscovery")
+                                                                           else module)
 
 
 # --- Same article, two headlines, two runs --------------------------------------------------

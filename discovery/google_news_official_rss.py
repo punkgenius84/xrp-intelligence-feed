@@ -131,11 +131,11 @@ def _publisher_article_url(entry: Any, publisher_host: str) -> str | None:
     return None
 
 def strip_publisher_attribution(title: str, publisher: str) -> str:
-    """Drop Google News' trailing " - Publisher" so posts show the publisher's own headline.
+    """Drop Google News' trailing " - Publisher" (for display only; see discord/titles.py).
 
     "Lummis Says CLARITY Act Could Guide SEC, CFTC Regulation - cointelegraph.com" becomes
-    "Lummis Says CLARITY Act Could Guide SEC, CFTC Regulation". The publisher is still named
-    on the post and kept in the candidate's attribution metadata.
+    "Lummis Says CLARITY Act Could Guide SEC, CFTC Regulation". The stored title keeps the
+    tail: delivery history matches on the exact title, so changing it would re-post stories.
     """
     name = (publisher or "").strip()
     suffix = " - " + name
@@ -251,7 +251,6 @@ class GoogleNewsOfficialRSSDiscovery:
                 attributed_url = _clean(source_meta.get("href"))
                 if not attributed_name:
                     raise ValueError("missing publisher attribution")
-                title = strip_publisher_attribution(title, attributed_name)
                 native_id = link.rstrip("/").rsplit("/", 1)[-1]
                 summary_text = _clean(entry.get("summary"))[:MAX_SUMMARY]
                 summary = f"Google News discovery; publisher attribution: {attributed_name}."

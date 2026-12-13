@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from intelligence.events import IntelligenceEvent
+from discord.titles import display_headline
 
 MAX_INTELLIGENCE_MESSAGE_LENGTH = 2_000
 MAX_CLAIMS = 4
@@ -85,7 +86,8 @@ def format_intelligence_event(
     # analysis is trimmed at a sentence boundary instead of being chopped mid-word.
     sections: dict[str, list[str]] = {}
     kind = _clean(event.event_type.replace('_', ' ').title(), 70)
-    headline = next((_clean(e.title, 150) for e in event.evidence if str(e.title or "").strip()), "")
+    headline = next((_clean(display_headline(e.title, e.source), 150) for e in event.evidence
+                     if str(e.title or "").strip()), "")
     # Name the story on the analysis itself so it pairs with its headline post even
     # when several posts land together.
     sections["header"] = [f"**{kind}:** {headline}" if headline else f"**{kind}**"]
@@ -102,7 +104,7 @@ def format_intelligence_event(
     if event.evidence:
         source_lines.append("**Sources:**")
         for evidence in event.evidence[:MAX_EVIDENCE]:
-            label = _clean(evidence.title, 90) or _clean(evidence.source, 80)
+            label = _clean(display_headline(evidence.title, evidence.source), 90) or _clean(evidence.source, 80)
             quality = str(evidence.source_quality or "").strip().casefold()
             source_kind = {"primary": "Primary source", "secondary": "Independent reporting"}.get(quality, "Source")
             published = str(evidence.published_at or "").strip()[:10]
