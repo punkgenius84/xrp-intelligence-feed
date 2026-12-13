@@ -11,6 +11,7 @@ from typing import Any, Callable, Mapping
 from storage.outbox import publication_key
 
 from discord.webhook import DiscordError, DiscordWebhook, is_valid_webhook_url
+from discord.titles import display_headline
 
 DEFAULT_MAX_POSTS = 5
 MAX_POSTS_LIMIT = 25
@@ -83,7 +84,7 @@ def format_message(item: Any) -> str:
     """Render a compact source-first post; keep scoring internals out of the channel."""
     when = _when(item).astimezone(timezone.utc).strftime("%Y-%m-%d")
     source = _clean(item.source, 80) or "Unknown source"
-    title = _clean(item.title, 220) or "Untitled source item"
+    title = _clean(display_headline(item.title, item.source), 220) or "Untitled source item"
     lines = [f"**{title}**"]
     summary = _clean(getattr(item, "summary", "") or "", 360)
     if summary:
