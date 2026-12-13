@@ -130,6 +130,22 @@ def _publisher_article_url(entry: Any, publisher_host: str) -> str | None:
             return value
     return None
 
+def strip_publisher_attribution(title: str, publisher: str) -> str:
+    """Drop Google News' trailing " - Publisher" so posts show the publisher's own headline.
+
+    "Lummis Says CLARITY Act Could Guide SEC, CFTC Regulation - cointelegraph.com" becomes
+    "Lummis Says CLARITY Act Could Guide SEC, CFTC Regulation". The publisher is still named
+    on the post and kept in the candidate's attribution metadata.
+    """
+    name = (publisher or "").strip()
+    suffix = " - " + name
+    if name and title.casefold().endswith(suffix.casefold()):
+        bare = title[: -len(suffix)].rstrip()
+        if len(bare) >= 15:
+            return bare
+    return title
+
+
 def _published(entry: Any) -> datetime:
     # FeedParserDict aliases updated -> published and updated_parsed ->
     # published_parsed on lookup when the published fields are absent. Inspect
@@ -235,6 +251,7 @@ class GoogleNewsOfficialRSSDiscovery:
                 attributed_url = _clean(source_meta.get("href"))
                 if not attributed_name:
                     raise ValueError("missing publisher attribution")
+                title = strip_publisher_attribution(title, attributed_name)
                 native_id = link.rstrip("/").rsplit("/", 1)[-1]
                 summary_text = _clean(entry.get("summary"))[:MAX_SUMMARY]
                 summary = f"Google News discovery; publisher attribution: {attributed_name}."

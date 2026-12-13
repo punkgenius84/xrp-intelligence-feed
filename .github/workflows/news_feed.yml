@@ -332,11 +332,12 @@ jobs:
           key: xrp-intelligence-quarantine-${{ github.ref_name }}-v1-${{ github.run_id }}-${{ hashFiles('state/intelligence_quarantine.json') }}
 
       - name: Run timing watchdog
-        # Posts a Discord warning if runs get long enough to back up behind the 15-min timer.
+        # Flags runs long enough to back up behind the 15-min timer: a warning on the run page,
+        # plus a Discord message only to the optional private ops channel (never the news channel).
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_INTELLIGENCE_DISCORD_WEBHOOK }}
+          DISCORD_OPS_WEBHOOK_URL: ${{ secrets.DISCORD_OPS_WEBHOOK }}
         run: python scripts/run_watchdog.py
 
       - name: Snapshot state to bot-state branch

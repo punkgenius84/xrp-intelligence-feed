@@ -60,6 +60,44 @@ def parse_move(text: str) -> dict[str, str]:
     return {"likelihood": likelihood, "call": call, "confirm": confirm, "kill": kill}
 
 
+_MONTHS = {name: index for index, name in enumerate(
+    ("january", "february", "march", "april", "may", "june", "july", "august", "september",
+     "october", "november", "december"), start=1)}
+_DEADLINE = re.compile(
+    r"\b(?:by|before|in|during|through|until)\s+(?:the\s+)?(?:(end|year-end|late|mid|early|first half|"
+    r"second half|q[1-4]|h[12]|" + "|".join(_MONTHS) + r")(?:\s+of)?[\s\-\u2010-\u2015]+)?(20\d\d)\b",
+    re.IGNORECASE)
+
+
+def _period_end(period: str | None, year: int) -> datetime:
+    """The last moment of the named period ("mid-2026" -> June 30, 2026)."""
+    key = (period or "").casefold()
+    if key in _MONTHS:
+        month = _MONTHS[key]
+    elif key in {"q1"}:
+        month = 3
+    elif key in {"q2", "h1", "mid", "early", "first half"}:
+        month = 6
+    elif key in {"q3"}:
+        month = 9
+    else:  # q4, h2, end, year-end, late, second half, or a bare year
+        month = 12
+    first_of_next = datetime(year + (month == 12), month % 12 + 1, 1, tzinfo=timezone.utc)
+    return first_of_next - timedelta(seconds=1)
+
+
+def stale_move(move: str, *, now: datetime | None = None) -> bool:
+    """True when a call's own deadline ("... by mid-2026") has already passed."""
+    current = now or _now()
+    call = parse_move(move)["call"]
+    deadlines = [_period_end(m.group(1), int(m.group(2))) for m in _DEADLINE.finditer(call)]
+    return bool(deadlines) and max(deadlines) < current
+
+
+def drop_stale_moves(moves: Iterable[str], *, now: datetime | None = None) -> list[str]:
+    return [move for move in moves if not stale_move(move, now=now)]
+
+
 def _tokens(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9]+", str(text).casefold()) if len(t) > 2 and t not in _STOP}
 

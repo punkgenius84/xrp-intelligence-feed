@@ -75,6 +75,8 @@ def _classify(item, combined: str) -> list[str]:
         "LMAX Group", "Securitize", "BitGo", "State Street", "Brevan Howard",
         "Kyobo Life Insurance", "Kbank", "Jeonbuk Bank", "CSD BR",
         "Nubank", "Mercado Pago", "Zeconomy", "Guggenheim",
+        # Market infrastructure: exchanges, clearing and settlement (tokenized stocks, collateral).
+        "Nasdaq", "DTCC", "NYSE", "Intercontinental Exchange", "CME Group", "The Clearing House",
     })
     partnership_action = any(_contains(combined, term) for term in (
         "partner to", "partners to", "partnered to", "partnered with",
