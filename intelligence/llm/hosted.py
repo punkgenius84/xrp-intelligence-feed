@@ -40,6 +40,9 @@ class OpenAICompatibleProvider:
         timeout: float = 120.0,
         min_interval_seconds: float = 0.0,
         max_rate_limit_wait: float = 30.0,
+        max_request_tokens: int = 0,
+        max_output_tokens: int = 0,
+        extra_payload: dict[str, Any] | None = None,
         session: Any | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
@@ -54,6 +57,11 @@ class OpenAICompatibleProvider:
         # Free tiers cap requests per minute; pace calls instead of burning retries on 429s.
         self.min_interval_seconds = max(0.0, min_interval_seconds)
         self.max_rate_limit_wait = max_rate_limit_wait
+        # Per-request token cap (Groq's free tier rejects any single request above its
+        # tokens-per-minute limit with HTTP 413). 0 = no cap.
+        self.max_request_tokens = max(0, int(max_request_tokens))
+        self.max_output_tokens = max(0, int(max_output_tokens))
+        self.extra_payload = dict(extra_payload or {})
         self._session = session or requests
         self._sleep = sleep
         self._clock = clock
@@ -72,6 +80,12 @@ class OpenAICompatibleProvider:
 
     def generate(self, *, system: str, user: str, options: dict[str, Any] | None = None) -> LLMResponse:
         options = options or {}
+        if self.max_request_tokens:
+            compacted = fit_user_prompt(system, user, self.max_request_tokens - self.max_output_tokens)
+            if compacted != user:
+                print(f"LLM call: {self.name} request trimmed from {len(user)} to {len(compacted)} chars "
+                      f"to fit its {self.max_request_tokens}-token per-request limit")
+                user = compacted
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": [
@@ -80,7 +94,10 @@ class OpenAICompatibleProvider:
             ],
             "response_format": {"type": "json_object"},
             "temperature": float(options.get("temperature", 0.2)),
+            **self.extra_payload,
         }
+        if self.max_output_tokens:
+            payload["max_tokens"] = self.max_output_tokens
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         if self.exhausted:
             raise LLMUnavailable(f"{self.name} skipped: out of quota earlier this run")
@@ -123,6 +140,43 @@ class OpenAICompatibleProvider:
         if not isinstance(content, str) or not content.strip():
             raise LLMInvalidResponse(f"{self.name} response had empty message content")
         return LLMResponse(content=_strip_code_fence(content), model=f"{self.name}:{body.get('model') or self.model}")
+
+
+# Conservative: English prose runs ~4 characters per token; JSON-heavy prompts fewer.
+_CHARS_PER_TOKEN = 3.6
+_MIN_LINE = 160
+_KEEP_MARKERS = ("--- BEGIN", "--- END", "ARTICLE METADATA", "OUTPUT CONTRACT", "today_utc:", "source:",
+                 "source_id:", "source_count:", "TITLE:")
+
+
+def fit_user_prompt(system: str, user: str, token_budget: int) -> str:
+    """Shorten the longest lines of the user prompt (article summaries, history) until the
+    whole request fits the budget. Structure lines and delimiters are never touched, so the
+    trust boundary and the output contract stay intact. Returns the prompt unchanged if it fits."""
+    allowed = int(token_budget * _CHARS_PER_TOKEN) - len(system)
+    if token_budget <= 0 or len(user) <= allowed:
+        return user
+    allowed = max(allowed, 1200)
+    lines = user.split("\n")
+    excess = len(user) - allowed
+    done: set[int] = set()  # lines already cut to the floor are never cut again
+    while excess > 0:
+        candidates = [(len(line), index) for index, line in enumerate(lines)
+                      if index not in done and len(line) > _MIN_LINE + len(" [...]")
+                      and not line.lstrip().startswith(_KEEP_MARKERS)]
+        if not candidates:
+            break
+        length, index = max(candidates)
+        cut_to = max(_MIN_LINE, length - excess - len(" [...]"))
+        lines[index] = lines[index][:cut_to].rstrip() + " [...]"
+        if cut_to == _MIN_LINE:
+            done.add(index)
+        saved = length - len(lines[index])
+        if saved <= 0:
+            done.add(index)
+            continue
+        excess -= saved
+    return "\n".join(lines)
 
 
 class FailoverProvider:
@@ -199,6 +253,14 @@ def build_provider_from_env(
             # and wait out a 429 rather than failing the item.
             min_interval_seconds=float(os.getenv("GROQ_MIN_INTERVAL", "15")),
             max_rate_limit_wait=20.0,
+            # Free tier: 8,000 tokens per minute, and one bigger request is refused outright
+            # (HTTP 413). Our system prompt alone is ~5,000, so trim the article/history part
+            # and cap the answer. gpt-oss "thinks" before answering; keep that short too.
+            max_request_tokens=int(os.getenv("GROQ_MAX_REQUEST_TOKENS", "7800")),
+            max_output_tokens=int(os.getenv("GROQ_MAX_OUTPUT_TOKENS", "1600")),
+            extra_payload=({"reasoning_effort": "low"}
+                           if (os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL) or "").startswith("openai/gpt-oss")
+                           else None),
             session=session,
         ))
     if gemini_key and not os.getenv("GEMINI_MODELS", "").strip():

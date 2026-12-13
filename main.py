@@ -19,6 +19,7 @@ from discord.publisher import (DEFAULT_MAX_AGE_DAYS, publish, settings_from_env,
                                split_future_dated, split_stale)
 from discord.intelligence import format_intelligence_event
 from discord.webhook import DiscordError, DiscordWebhook
+from intelligence.catch_up import effective_max_age_days, record_run_health
 from intelligence.deduplication import deduplicate, reconsider_newly_qualified
 from intelligence.correlation import (build_correlation_card, correlate,
                                       filter_secondary_opinion_commentary,
@@ -93,6 +94,7 @@ class PipelineResult:
     intelligence_events: list = field(default_factory=list)
     intelligence_failures: list[str] = field(default_factory=list)
     reconsidered: list = field(default_factory=list)
+    max_age_days: float | None = None  # this run's age cutoff (widened after an outage)
 
 
 class _PlainText(HTMLParser):
@@ -290,6 +292,8 @@ def run_pipeline(
         seeded = backfill_forecasts(intelligence_state_value)
         if seeded:
             print(f"Forecasts: seeded {seeded} open call(s) from existing analyses")
+        # Widen the age cutoff after an outage so stories from the gap aren't dropped.
+        max_age_days = effective_max_age_days(max_age_days, intelligence_state_value)
 
     correlation_store = correlation_state or JsonCorrelationState()
     correlation_state_value = correlation_store.load()
@@ -536,6 +540,7 @@ def run_pipeline(
         retry_ids = restore_failed_items_for_retry(
             processing_items, intelligence_events, intelligence_failures, seen, intelligence_config
         )
+        record_run_health(intelligence_state_value, intelligence_failures, attempted=len(processing_items))
         if retry_ids:
             print(
                 f"Intelligence retry safety: released {len(retry_ids)} failed high-relevance "
@@ -647,6 +652,7 @@ def run_pipeline(
         intelligence_events,
         intelligence_failures,
         reconsidered,
+        max_age_days,
     )
 
 
@@ -1506,6 +1512,9 @@ def main() -> None:
         publish_one_intelligence_test_event(target_event_id, discord_settings)
         return
 
+    if getattr(result, "max_age_days", None) and result.max_age_days > discord_settings.max_age_days:
+        # Queued posts from an outage window must not be dropped as too old either.
+        discord_settings.max_age_days = result.max_age_days
     publish_feed(
         relevant,
         result.intelligence_events,
