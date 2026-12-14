@@ -409,6 +409,22 @@ def _is_site_homepage_title(title: str) -> bool:
     return bool(_PUBLISHER_PREFIX.match(headline)) and any(p in lowered for p in _HOMEPAGE_PHRASES)
 
 
+
+_ADMIN_PAPERWORK_TITLE = re.compile(
+    r"(?:^\s*\d{3,5}/\d{2}\s*,)"                     # form codes such as "6930/02,"
+    r"|\breporting form\b"
+    r"|^\s*instructions for\b"
+    r"|\bpaperwork reduction act\b"
+    r"|\binformation collection\b"
+    r"|\bOMB (?:control )?number\b",
+    re.IGNORECASE,
+)
+
+
+def _is_administrative_paperwork_title(title: str) -> bool:
+    return bool(_ADMIN_PAPERWORK_TITLE.search(title or ""))
+
+
 def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
                     thresholds_path: str | Path = "config/thresholds.json") -> tuple[int, list[str]]:
     """Fixed, additive topical relevance; never a price or market-direction prediction."""
@@ -444,6 +460,15 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
             "non-event ETF metrics landing page has no reportable figures or new development"
         ]
         item.score_signals = ["filter:non_event_etf_metrics_page"]
+        item.relevance_categories = []
+        return 0, item.score_reasons
+    if _is_administrative_paperwork_title(item.title):
+        # Regulator forms, form instructions and Paperwork Reduction Act / information-collection
+        # notices (e.g. FDIC Reporting Form PS-02) implement a rule already covered elsewhere;
+        # they are filing paperwork, not a new development. The rule itself still scores normally.
+        item.relevance_score = 0
+        item.score_reasons = ["administrative paperwork (form, instructions or information-collection notice)"]
+        item.score_signals = ["filter:administrative_paperwork"]
         item.relevance_categories = []
         return 0, item.score_reasons
     if _is_site_homepage_title(item.title):
