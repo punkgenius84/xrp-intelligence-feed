@@ -68,3 +68,13 @@ def test_cuinsight_source_is_publisher_restricted_and_crypto_scoped():
     assert source["publisher_host"] == "cuinsight.com" and source["authority_tier"] == 2
     query = source["source_url"].casefold()
     assert "xrp" in query and "crypto-backed" in query and "collateral" in query
+
+
+def test_cuinsight_search_note_adds_no_scoring_keywords():
+    # The context hint is shown to scoring as "Search context"; it must not inject XRP/crypto signals
+    # into unrelated CUInsight articles (a live dry run showed it lifting a payments-rail article).
+    payload = json.loads((ROOT / "config" / "discovery_sources.json").read_text(encoding="utf-8"))
+    source = next(s for s in payload["sources"] if s["source_id"] == "cuinsight-crypto-lending")
+    hint = source.get("context_hint", "").casefold()
+    for word in ("xrp", "crypto", "digital asset", "collateral", "stablecoin", "bitcoin", "ripple"):
+        assert word not in hint
