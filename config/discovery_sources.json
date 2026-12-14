@@ -986,48 +986,6 @@
       "publisher_host": "theblock.co",
       "publisher_name": "The Block",
       "context_hint": "Scoop/leak reporting: information sourced to unnamed people or non-public documents; treat as reported, not confirmed."
-    },
-    {
-      "source_id": "cuinsight-crypto-lending",
-      "name": "CUInsight (credit union crypto lending and custody press releases)",
-      "authority_tier": 2,
-      "category": "institutional",
-      "discovery_method": "google_news_official_rss",
-      "source_url": "https://news.google.com/rss/search?q=site%3Acuinsight.com%20%28XRP%20OR%20crypto%20OR%20cryptocurrency%20OR%20%22digital%20asset%22%20OR%20%22digital%20assets%22%20OR%20bitcoin%20OR%20stablecoin%20OR%20tokenization%29%20%28loan%20OR%20loans%20OR%20lending%20OR%20collateral%20OR%20custody%20OR%20%22crypto-backed%22%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
-      "enabled": true,
-      "lookback_days": 30,
-      "max_items": 100,
-      "publisher_host": "cuinsight.com",
-      "publisher_name": "CUInsight",
-      "context_hint": "US credit union press releases"
-    },
-    {
-      "source_id": "ffnews-bank-crypto-lending",
-      "name": "FF News (bank and credit union crypto lending)",
-      "authority_tier": 2,
-      "category": "institutional",
-      "discovery_method": "google_news_official_rss",
-      "source_url": "https://news.google.com/rss/search?q=site%3Affnews.com%20%28%22credit%20union%22%20OR%20%22credit%20unions%22%20OR%20bank%20OR%20banks%29%20%28crypto%20OR%20XRP%20OR%20%22digital%20asset%22%20OR%20%22digital%20assets%22%20OR%20stablecoin%29%20%28loan%20OR%20loans%20OR%20lending%20OR%20collateral%20OR%20%22crypto-backed%22%20OR%20%22asset-backed%22%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
-      "enabled": true,
-      "lookback_days": 30,
-      "max_items": 100,
-      "publisher_host": "ffnews.com",
-      "publisher_name": "FF News",
-      "context_hint": "Bank and credit union fintech news"
-    },
-    {
-      "source_id": "disruptionbanking-crypto-lending",
-      "name": "Disruption Banking (bank and credit union crypto lending)",
-      "authority_tier": 2,
-      "category": "institutional",
-      "discovery_method": "google_news_official_rss",
-      "source_url": "https://news.google.com/rss/search?q=site%3Adisruptionbanking.com%20%28%22credit%20union%22%20OR%20%22credit%20unions%22%20OR%20bank%20OR%20banks%29%20%28crypto%20OR%20XRP%20OR%20%22digital%20asset%22%20OR%20%22digital%20assets%22%20OR%20stablecoin%29%20%28loan%20OR%20loans%20OR%20lending%20OR%20collateral%20OR%20%22crypto-backed%22%20OR%20%22asset-backed%22%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
-      "enabled": true,
-      "lookback_days": 30,
-      "max_items": 100,
-      "publisher_host": "disruptionbanking.com",
-      "publisher_name": "Disruption Banking",
-      "context_hint": "Bank and credit union fintech news"
     }
   ]
 }

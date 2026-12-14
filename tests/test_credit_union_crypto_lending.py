@@ -1,15 +1,14 @@
-"""Credit union crypto-backed lending (CUTX UNLOC, Dec 2026) must reach the feed; generic credit-union news must not."""
-import json
-from datetime import datetime, timezone
-from pathlib import Path
+"""Credit union crypto-backed lending (CUTX UNLOC, Dec 2026) must clear the relevance gate when a covered outlet reports it; generic credit-union news must not.
 
-from discovery.google_news_official_rss import validate_google_news_source
+A CUInsight/FF News/Disruption Banking Google News trial (dry runs 2026-12-14) did not surface the CUTX release and mostly
+returned duplicates of primary-source stories, so no source was added."""
+from datetime import datetime, timezone
+
 from intelligence.entities import detect_entities
 from intelligence.relevance import score_relevance
 from intelligence.source_quality import classify_source_quality
 from models import NewsItem
 
-ROOT = Path(__file__).resolve().parents[1]
 GATE = 50
 
 
@@ -60,21 +59,3 @@ def test_generic_credit_union_news_stays_out():
     ):
         assert _score(title, summary).relevance_score < GATE
 
-
-def test_cuinsight_source_is_publisher_restricted_and_crypto_scoped():
-    payload = json.loads((ROOT / "config" / "discovery_sources.json").read_text(encoding="utf-8"))
-    source = next(s for s in payload["sources"] if s["source_id"] == "cuinsight-crypto-lending")
-    validate_google_news_source(source)
-    assert source["publisher_host"] == "cuinsight.com" and source["authority_tier"] == 2
-    query = source["source_url"].casefold()
-    assert "xrp" in query and "crypto-backed" in query and "collateral" in query
-
-
-def test_cuinsight_search_note_adds_no_scoring_keywords():
-    # The context hint is shown to scoring as "Search context"; it must not inject XRP/crypto signals
-    # into unrelated CUInsight articles (a live dry run showed it lifting a payments-rail article).
-    payload = json.loads((ROOT / "config" / "discovery_sources.json").read_text(encoding="utf-8"))
-    source = next(s for s in payload["sources"] if s["source_id"] == "cuinsight-crypto-lending")
-    hint = source.get("context_hint", "").casefold()
-    for word in ("xrp", "crypto", "digital asset", "collateral", "stablecoin", "bitcoin", "ripple"):
-        assert word not in hint

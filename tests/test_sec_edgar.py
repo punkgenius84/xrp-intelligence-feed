@@ -137,9 +137,6 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "coindesk-institutional-radar",
         "theblock-institutional-radar",
         "blockworks-institutional-radar",
-        "cuinsight-crypto-lending",
-        "ffnews-bank-crypto-lending",
-        "disruptionbanking-crypto-lending",
     }
 
 

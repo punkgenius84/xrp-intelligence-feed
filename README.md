@@ -26,7 +26,6 @@ About 70 sources are enabled, split between direct feeds and targeted searches:
 - **Courts:** federal docket filings that mention Ripple, XRP or RLUSD (CourtListener/RECAP), with the matching passage
 - **XRP Ledger governance:** amendment voting with live validator counts
 - **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy and others
-- **Credit unions:** crypto-backed loan and custody announcements from credit union press releases (CUInsight), e.g. Credit Union of Texas loans backed by BTC, ETH and LINK, with XRP announced as coming soon
 - **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
 - **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
 
