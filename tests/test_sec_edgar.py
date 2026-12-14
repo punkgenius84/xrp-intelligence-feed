@@ -147,7 +147,6 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "esma-google-news-discovery",
         "fca-google-news-discovery",
         "hkma-google-news-discovery",
-        "dfsa-google-news-discovery",
         "sbi-google-news-discovery",
         "cme-google-news-discovery",
     }
