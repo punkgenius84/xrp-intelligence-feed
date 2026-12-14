@@ -59,3 +59,34 @@ def test_generic_credit_union_news_stays_out():
     ):
         assert _score(title, summary).relevance_score < GATE
 
+
+
+def test_administrative_paperwork_titles_are_filtered_but_rules_are_not():
+    from intelligence.relevance import score_relevance as _score_relevance
+
+    def score(title):
+        item = NewsItem(title=title, summary="Google News discovery; publisher attribution: FDIC. " + title,
+                        url="https://news.google.com/rss/articles/x", source="FDIC",
+                        source_id="fdic-google-news-fallback", source_quality="primary", authority_tier=1,
+                        category="regulatory", published_at=datetime(2026, 12, 12, tzinfo=timezone.utc))
+        detect_entities(item)
+        classify_source_quality(item)
+        return _score_relevance(item)[0]
+
+    for paperwork in (
+        "6930/02, Permitted Payment Stablecoin Issuer Reports of Condition and Income (Quarterly) FDIC Reporting Form PS-02",
+        "Instructions for FDIC Reporting Form PS-02, Permitted Payment Stablecoin Issuer Reports of Condition and Income",
+        "Agency Information Collection Activities: Proposed Collection; Comment Request (GENIUS Act)",
+        "Reporting Forms and Instructions Associated with Requirements and Standards for FDIC-Supervised Permitted Payment Stablecoin Issuers",
+    ):
+        assert score(paperwork) == 0, paperwork
+    assert score("Final Rulemaking to Establish GENIUS Act Requirements and Standards for FDIC-Supervised "
+                 "Permitted Payment Stablecoin Issuers") >= GATE
+
+
+def test_xrp_angle_prompt_allows_labeled_background_for_the_same_regime_only():
+    from intelligence.llm import prompts
+    text = open(prompts.__file__, encoding="utf-8").read()
+    assert "mark it as background" in text
+    assert "the story must be about the same regime" in text
+    assert "without claiming the article mentions Ripple" in text
