@@ -266,6 +266,12 @@
     "BankSocial": [
       "BankSocial",
       "Fivancial"
+    ],
+    "SBI Holdings": [
+      "SBI Holdings",
+      "SBI Ripple Asia",
+      "SBI VC Trade",
+      "SBI Group"
     ]
   },
   "regulators": {
@@ -331,6 +337,37 @@
     "IMF": [
       "IMF",
       "International Monetary Fund"
+    ],
+    "Financial Stability Board": [
+      "Financial Stability Board"
+    ],
+    "FATF": [
+      "FATF",
+      "Financial Action Task Force"
+    ],
+    "IOSCO": [
+      "IOSCO",
+      "International Organization of Securities Commissions"
+    ],
+    "ESMA": [
+      "ESMA",
+      "European Securities and Markets Authority"
+    ],
+    "FCA": [
+      "Financial Conduct Authority",
+      "UK FCA"
+    ],
+    "HKMA": [
+      "HKMA",
+      "Hong Kong Monetary Authority"
+    ],
+    "NCUA": [
+      "NCUA",
+      "National Credit Union Administration"
+    ],
+    "DFSA": [
+      "DFSA",
+      "Dubai Financial Services Authority"
     ]
   },
   "government": {

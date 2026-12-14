@@ -67,7 +67,8 @@ def _classify(item, combined: str) -> list[str]:
             or (_contains(combined, "ODL") and bool(entities & {"Ripple", "XRP"}))):
         categories.append("ripple_payments_network")
 
-    regulatory = bool(entities & {"SEC", "CFTC", "Federal Reserve", "OCC", "FDIC", "Treasury", "OFAC", "FinCEN", "BIS", "ECB", "Bank of Canada", "Bank of England", "Monetary Authority of Singapore", "Bank Negara Malaysia", "Bank of Thailand", "Department of Finance Canada"})
+    regulatory = bool(entities & {"SEC", "CFTC", "Federal Reserve", "OCC", "FDIC", "Treasury", "OFAC", "FinCEN", "BIS", "ECB", "Bank of Canada", "Bank of England", "Monetary Authority of Singapore", "Bank Negara Malaysia", "Bank of Thailand", "Department of Finance Canada",
+        "Financial Stability Board", "FATF", "IOSCO", "ESMA", "FCA", "HKMA", "NCUA", "DFSA"})
     government = bool(entities & {"White House", "DOJ", "Treasury", "Government of Canada", "Trump administration"})
     institutional = bool(entities & {
         "Citi", "Circle", "Coinbase", "Mastercard", "Swift", "Visa", "DBS",
@@ -81,6 +82,8 @@ def _classify(item, combined: str) -> list[str]:
         "Nasdaq", "DTCC", "NYSE", "Intercontinental Exchange", "CME Group", "The Clearing House",
         # US credit unions offering crypto-backed lending (XRP collateral announced as "coming soon").
         "Credit Union of Texas", "BankSocial",
+        # Ripple's largest Japanese partner.
+        "SBI Holdings",
     })
     partnership_action = any(_contains(combined, term) for term in (
         "partner to", "partners to", "partnered to", "partnered with",

@@ -19,15 +19,17 @@ A **weekly digest** posts every Sunday at 17:00 UTC with the forecast hit rate, 
 
 ## Sources
 
-About 70 sources are enabled, split between direct feeds and targeted searches:
+About 80 sources are enabled, split between direct feeds and targeted searches:
 
-- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ
-- **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF
+- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ, NCUA (credit unions)
+- **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF, Financial Stability Board, FATF, IOSCO, ESMA (MiCA), UK FCA, Hong Kong Monetary Authority
 - **Courts:** federal docket filings that mention Ripple, XRP or RLUSD (CourtListener/RECAP), with the matching passage
 - **XRP Ledger governance:** amendment voting with live validator counts
-- **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy and others
+- **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy, SBI Holdings (Ripple's Japan partner), CME Group (XRP futures) and others
 - **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
 - **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
+
+When an official site blocks the runner (FDIC, BNY and Bank Negara Malaysia currently return HTTP 403), a Google News search restricted to that site's own pages fills the gap.
 
 Source health is monitored on every run. A failing source raises a warning after 24 hours; a search that is simply quiet raises one after 7 days.
 
