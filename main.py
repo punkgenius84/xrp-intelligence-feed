@@ -1489,6 +1489,18 @@ def publish_feed(
     )
 
 
+def widen_for_catch_up(settings, run_max_age_days):
+    """Return settings whose age cutoff covers this run's catch-up window.
+
+    DiscordSettings is frozen, so this returns a copy instead of assigning. Queued
+    posts from an outage window must not be dropped as too old either.
+    """
+    current = getattr(settings, "max_age_days", DEFAULT_MAX_AGE_DAYS)
+    if run_max_age_days and run_max_age_days > current:
+        return replace(settings, max_age_days=run_max_age_days)
+    return settings
+
+
 def main() -> None:
     try:
         discord_settings = settings_from_env()
@@ -1512,9 +1524,7 @@ def main() -> None:
         publish_one_intelligence_test_event(target_event_id, discord_settings)
         return
 
-    if getattr(result, "max_age_days", None) and result.max_age_days > discord_settings.max_age_days:
-        # Queued posts from an outage window must not be dropped as too old either.
-        discord_settings.max_age_days = result.max_age_days
+    discord_settings = widen_for_catch_up(discord_settings, getattr(result, "max_age_days", None))
     publish_feed(
         relevant,
         result.intelligence_events,

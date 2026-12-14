@@ -76,3 +76,22 @@ def test_capped_provider_sends_trimmed_prompt_output_cap_and_extras():
     sent = session.payloads[0]
     assert sent["max_tokens"] == 1600 and sent["reasoning_effort"] == "low"
     assert len(sent["messages"][1]["content"]) < 40000
+
+
+def test_catch_up_widening_works_on_the_real_frozen_discord_settings():
+    # Regression: main() used to assign to the frozen DiscordSettings, which crashed
+    # the first run after an outage (FrozenInstanceError) - exactly when catch-up is needed.
+    import dataclasses
+    from discord.publisher import DiscordSettings
+    from main import widen_for_catch_up
+
+    settings = DiscordSettings("https://example.invalid/webhook", 3, True, max_age_days=3)
+    assert dataclasses.is_dataclass(settings)
+    import pytest
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        settings.max_age_days = 5  # the old in-place assignment
+    widened = widen_for_catch_up(settings, 5.5)
+    assert widened.max_age_days == 5.5 and widened.webhook_url == settings.webhook_url
+    assert settings.max_age_days != 5.5  # original untouched
+    assert widen_for_catch_up(settings, None) is settings
+    assert widen_for_catch_up(settings, 1) is settings  # never narrows

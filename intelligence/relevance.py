@@ -52,6 +52,8 @@ def _classify(item, combined: str) -> list[str]:
     )) and any(_contains(combined, phrase) for phrase in (
         "completes", "completed", "pilot", "launches", "launched", "goes live", "went live",
         "uses", "used", "using", "finances", "financed", "announces", "announced", "first",
+        "now accepts", "now accept", "accepts", "adds", "added", "expands", "expanded",
+        "can now", "now available", "now eligible", "now supports",
     ))
     if xrp_finance_use:
         categories.append("xrp_real_world_finance")
@@ -77,6 +79,8 @@ def _classify(item, combined: str) -> list[str]:
         "Nubank", "Mercado Pago", "Zeconomy", "Guggenheim",
         # Market infrastructure: exchanges, clearing and settlement (tokenized stocks, collateral).
         "Nasdaq", "DTCC", "NYSE", "Intercontinental Exchange", "CME Group", "The Clearing House",
+        # US credit unions offering crypto-backed lending (XRP collateral announced as "coming soon").
+        "Credit Union of Texas", "BankSocial",
     })
     partnership_action = any(_contains(combined, term) for term in (
         "partner to", "partners to", "partnered to", "partnered with",
