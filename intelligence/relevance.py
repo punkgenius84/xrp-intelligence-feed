@@ -412,7 +412,7 @@ def _is_site_homepage_title(title: str) -> bool:
 
 _ADMIN_PAPERWORK_TITLE = re.compile(
     r"(?:^\s*\d{3,5}/\d{2}\s*,)"                     # form codes such as "6930/02,"
-    r"|\breporting form\b"
+    r"|\breporting forms?\b"
     r"|^\s*instructions for\b"
     r"|\bpaperwork reduction act\b"
     r"|\binformation collection\b"

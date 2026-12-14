@@ -77,6 +77,7 @@ def test_administrative_paperwork_titles_are_filtered_but_rules_are_not():
         "6930/02, Permitted Payment Stablecoin Issuer Reports of Condition and Income (Quarterly) FDIC Reporting Form PS-02",
         "Instructions for FDIC Reporting Form PS-02, Permitted Payment Stablecoin Issuer Reports of Condition and Income",
         "Agency Information Collection Activities: Proposed Collection; Comment Request (GENIUS Act)",
+        "Reporting Forms and Instructions Associated with Requirements and Standards for FDIC-Supervised Permitted Payment Stablecoin Issuers",
     ):
         assert score(paperwork) == 0, paperwork
     assert score("Final Rulemaking to Establish GENIUS Act Requirements and Standards for FDIC-Supervised "
