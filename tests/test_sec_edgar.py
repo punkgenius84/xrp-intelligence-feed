@@ -137,6 +137,19 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "coindesk-institutional-radar",
         "theblock-institutional-radar",
         "blockworks-institutional-radar",
+        "fdic-google-news-fallback",
+        "bny-google-news-fallback",
+        "bnm-google-news-fallback",
+        "ncua-google-news-discovery",
+        "fsb-google-news-discovery",
+        "iosco-google-news-discovery",
+        "fatf-google-news-discovery",
+        "esma-google-news-discovery",
+        "fca-google-news-discovery",
+        "hkma-google-news-discovery",
+        "dfsa-google-news-discovery",
+        "sbi-google-news-discovery",
+        "cme-google-news-discovery",
     }
 
 
