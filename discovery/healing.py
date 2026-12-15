@@ -138,11 +138,12 @@ def plan_healing(sources: list[dict[str, Any]], state: dict[str, Any] | None,
         if (blocked and cover and last_attempt is not None
                 and current - last_attempt < timedelta(hours=RECHECK_HOURS)):
             next_check = last_attempt + timedelta(hours=RECHECK_HOURS)
-            note = (f"{source_id} is blocked by {host} ({error[:80]}) for {hours:.0f}h; "
+            note = (f"{source_id} this run: blocked by {host} ({error[:80]}) for {hours:.0f}h; "
                     f"covered by {cover}; official page rechecked after "
                     f"{next_check.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC")
             plan.skipped[source_id] = note
             plan.notes.append(f"Source healing: skipping {note}")
+            note = note.replace(" this run: ", ": ", 1)
             continue
         run.append(source)
         if cover:

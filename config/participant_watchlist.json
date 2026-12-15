@@ -97,7 +97,7 @@
     "roundtable",
     "/events/"
   ],
-  "max_items_per_run": 8,
+  "max_items_per_run": 10,
   "max_linked_pages_per_item": 2,
   "max_age_days": 45
 }
