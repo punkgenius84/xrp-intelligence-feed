@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 
 from collectors.rss import FeedCollectionError, RSSCollector
 from discovery.base import DiscoveryResult
+from discovery.healing import plan_healing, recovery_notes
 from discovery.dispatch import (DiscoveryDispatchError, DiscoveryRegistryError,
                                 collect_source, load_discovery_sources)
 from discovery.models import DiscoveryCandidate
@@ -35,6 +36,7 @@ from intelligence.forecasts import backfill_forecasts
 from intelligence.buried_signals import detect_buried_signals
 from intelligence.entities import detect_entities
 from intelligence.relevance import score_relevance
+from intelligence.participant_dig import dig_event_participants
 from intelligence.source_quality import classify_source_quality
 from intelligence.event_quality import has_only_generic_evidence_titles
 from sources.registry import SourceRegistryError, enabled_sources
@@ -95,6 +97,8 @@ class PipelineResult:
     intelligence_failures: list[str] = field(default_factory=list)
     reconsidered: list = field(default_factory=list)
     max_age_days: float | None = None  # this run's age cutoff (widened after an outage)
+    healing_notes: list[str] = field(default_factory=list)
+    healing_covered: dict[str, str] = field(default_factory=dict)
 
 
 class _PlainText(HTMLParser):
@@ -349,9 +353,15 @@ def run_pipeline(
             failures.append(f"{source_id}: unexpected collection error: {exc}")
             reports.append(collector.last_report if collector is not None else None)
 
+    healing = None
     if run_discovery:
-        prefetched = _prefetch_discovery(discovery_sources, discovery_state_value)
-        for source, (result, elapsed_ms) in zip(discovery_sources, prefetched):
+        # Back off from official sites that block the runner, cover them with a
+        # same-site Google News search, and let them recover on their own.
+        healing = plan_healing(discovery_sources, discovery_state_value)
+        for note in healing.notes:
+            print(note)
+        prefetched = _prefetch_discovery(healing.sources, discovery_state_value)
+        for source, (result, elapsed_ms) in zip(healing.sources, prefetched):
             source_id = source.get("source_id", "unknown-source")
             print(
                 f"Discovery complete: {source_id} status={result.status} "
@@ -403,6 +413,13 @@ def run_pipeline(
     # run with New: 0 can still tell us whether discovery is finding relevant news.
     # The audit itself is diagnostic; a separate 72-hour threshold-crossing check
     # below can safely reconsider recent seen items after scoring logic changes.
+    # Regulator events (roundtables, hearings, advisory committees) often name nobody in
+    # the headline. Read the official page for named Ripple people or XRP before scoring.
+    if run_discovery:
+        try:
+            normalized.extend(dig_event_participants(normalized))
+        except Exception as exc:  # never let the check stop a run
+            print(f"Participant check: skipped after an unexpected error: {exc}")
     _score_observed_relevance(normalized, thresholds["publish_score"])
     fresh, seen = deduplicate(normalized, seen)
     reconsidered = (
@@ -640,7 +657,13 @@ def run_pipeline(
         for result in discovery_results
         if discovery_state_value is not None
     }
-    return PipelineResult(
+    healing_notes = []
+    if healing is not None:
+        healing_notes = list(healing.skipped.values())
+        for note in recovery_notes(healing, discovery_results):
+            print(note)
+            healing_notes.append(note)
+    pipeline_result = PipelineResult(
         collected,
         fresh,
         failures,
@@ -654,6 +677,10 @@ def run_pipeline(
         reconsidered,
         max_age_days,
     )
+    if healing is not None:
+        pipeline_result.healing_notes = healing_notes
+        pipeline_result.healing_covered = dict(healing.covered)
+    return pipeline_result
 
 
 class _NoSaveState:
@@ -737,6 +764,12 @@ def print_source_health_warnings(result: PipelineResult, *, now: datetime | None
             continue
         hours = age / 3600
         label = {"failed": "failing", "empty": "empty", "partial": "partially failing"}[status]
+        cover = (getattr(result, "healing_covered", None) or {}).get(discovery_result.source_id)
+        if status == "failed" and cover:
+            # Covered by a same-site fallback: a note, not a repeating warning.
+            print(f"Source healing: {discovery_result.source_id} still failing for {hours:.1f}h "
+                  f"({health.get('last_error', '')[:80]}); covered by {cover}")
+            continue
         print(
             f"::warning::Source health — {discovery_result.source_id} is {label} "
             f"for {hours:.1f}h (last attempt {health.get('last_attempt', 'unknown')})"
@@ -948,6 +981,8 @@ def score_feed(result: PipelineResult) -> list:
                 f"incomplete/empty={health.get('consecutive_empty', 0)}"
             )
     print_source_health_warnings(result)
+    for note in result.healing_notes:
+        print(f"Source healing: {note}" if not note.startswith("Source healing") else note)
     return relevant
 
 

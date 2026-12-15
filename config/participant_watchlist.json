@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "flag_label": "Ripple",
+  "terms": [
+    {
+      "term": "Ripple",
+      "display": "Ripple",
+      "kind": "participant"
+    },
+    {
+      "term": "Ripple Labs",
+      "display": "Ripple",
+      "kind": "participant"
+    },
+    {
+      "term": "RippleX",
+      "display": "RippleX",
+      "kind": "participant"
+    },
+    {
+      "term": "Garlinghouse",
+      "display": "Brad Garlinghouse (Ripple CEO)",
+      "kind": "participant"
+    },
+    {
+      "term": "David Schwartz",
+      "display": "David Schwartz (Ripple)",
+      "kind": "participant"
+    },
+    {
+      "term": "Stuart Alderoty",
+      "display": "Stuart Alderoty (Ripple)",
+      "kind": "participant"
+    },
+    {
+      "term": "Monica Long",
+      "display": "Monica Long (Ripple)",
+      "kind": "participant"
+    },
+    {
+      "term": "Chris Larsen",
+      "display": "Chris Larsen (Ripple)",
+      "kind": "participant"
+    },
+    {
+      "term": "RLUSD",
+      "display": "RLUSD",
+      "kind": "mention"
+    },
+    {
+      "term": "XRP Ledger",
+      "display": "XRP Ledger",
+      "kind": "mention"
+    },
+    {
+      "term": "XRPL",
+      "display": "XRP Ledger",
+      "kind": "mention"
+    },
+    {
+      "term": "XRP",
+      "display": "XRP",
+      "kind": "mention"
+    }
+  ],
+  "event_title_terms": [
+    "roundtable",
+    "round table",
+    "hearing",
+    "advisory committee",
+    "open meeting",
+    "commission meeting",
+    "agenda",
+    "participants",
+    "panelists",
+    "panel",
+    "witness",
+    "witnesses",
+    "speakers",
+    "town hall",
+    "forum",
+    "summit",
+    "conference",
+    "listening session",
+    "workshop",
+    "symposium"
+  ],
+  "linked_page_terms": [
+    "agenda",
+    "participant",
+    "panelist",
+    "panel",
+    "speaker",
+    "witness",
+    "roster",
+    "attendee",
+    "roundtable",
+    "/events/"
+  ],
+  "max_items_per_run": 8,
+  "max_linked_pages_per_item": 2,
+  "max_age_days": 45
+}
