@@ -33,6 +33,10 @@ When an official site blocks the runner (FDIC, BNY and Bank Negara Malaysia curr
 
 Source health is monitored on every run. A failing source raises a warning after 24 hours; a search that is simply quiet raises one after 7 days.
 
+**Source healing.** When an official site fails for a day or longer, the run covers it with a Google News search restricted to that same site (a configured `*-google-news-fallback`, or an automatic `<source>-auto-fallback` when none exists). A site that refuses the runner with HTTP 401/403 and is covered is rechecked every 6 hours instead of every run, its failure prints as a `Source healing:` note rather than a repeating warning, and the first successful recheck puts it back on every run. The bot never disguises itself to get past a site that blocks it.
+
+**Participant check.** Regulator events (roundtables, hearings, advisory committees, open meetings) often name nobody in the headline. For up to 8 recent official regulator items per run whose title reads like an event, the run reads the official page and up to 2 same-site agenda/participant/event pages it links, and searches them for the names in `config/participant_watchlist.json` (Ripple, its executives, XRP, RLUSD, XRP Ledger). A match adds a separate `Ripple named as a participant: …` item that is scored as Ripple news; no match, or an unreadable page, leaves the normal score in charge. The CFTC events page (`cftc-events`) is a source so scheduled meetings are checked the day they are listed. Set `PARTICIPANT_DIG=0` to switch the check off.
+
 ## How the analysis stays honest
 
 - **Grounding checks:** analysis that adds numbers, dates or IDs not found in the source or stored history is rejected and retried, and forecasts can't invent amounts or percentages.
