@@ -180,3 +180,9 @@ def test_pipeline_adds_the_alert_before_scoring(tmp_path, monkeypatch):
 def load_discovery_sources_for_test():
     from discovery.dispatch import load_discovery_sources
     return load_discovery_sources()
+
+
+def test_market_participant_rules_are_not_events():
+    watchlist = load_watchlist()
+    assert not looks_like_event("CFTC Seeks Public Comment on Rulemaking to Protect Retail Market Participants", watchlist)
+    assert looks_like_event("CFTC Announces 24/7 Trading Roundtable Participants", watchlist)

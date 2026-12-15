@@ -113,8 +113,15 @@ def find_watchlist_hits(text: str, watchlist: dict[str, Any]) -> list[str]:
     return hits
 
 
+# Phrases that contain an event word but describe people or rules, not an event.
+_NOT_EVENT_PHRASES = ("market participants", "retail participants", "program participants",
+                      "plan participants", "participants group")
+
+
 def looks_like_event(title: str, watchlist: dict[str, Any]) -> bool:
     lowered = (title or "").casefold()
+    for phrase in _NOT_EVENT_PHRASES:
+        lowered = lowered.replace(phrase, " ")
     return any(re.search(r"(?<![a-z])" + re.escape(term.casefold()) + r"(?![a-z])", lowered)
                for term in watchlist["event_title_terms"])
 
@@ -175,12 +182,20 @@ Fetcher = Callable[[str], str | None]
 def _default_fetcher() -> Fetcher:
     http = BoundedHttpClient(
         user_agent="XRPIntelligenceFeed/0.5 (+participant check for official events)",
-        timeout=(5.0, 15.0), max_bytes=1_500_000, max_attempts=2,
+        timeout=(5.0, 15.0), max_bytes=3_000_000, max_attempts=2,
+    )
+    # SEC fair-access rules want a contact address in the User-Agent (the same
+    # SEC_CONTACT_EMAIL repository variable the article reader uses).
+    contact = os.environ.get("SEC_CONTACT_EMAIL", "").strip() or "contact-unset"
+    sec_http = BoundedHttpClient(
+        user_agent=f"XRPIntelligenceFeed/0.5 {contact}",
+        timeout=(5.0, 20.0), max_bytes=3_000_000, max_attempts=2,
     )
 
     def fetch(url: str) -> str | None:
+        client = sec_http if _host(url).endswith("sec.gov") else http
         try:
-            response = http.get(url)
+            response = client.get(url)
         except DiscoveryHttpError:
             return None
         if response.status_code != 200:
