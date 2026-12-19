@@ -418,3 +418,22 @@ def test_ofac_authority_alone_does_not_make_generic_story_relevant(tmp_path):
     assert "relevant_regulatory_digital_asset_payments" not in generic.relevance_categories
     assert "relevant_regulatory_digital_asset_payments" in direct.relevance_categories
     assert direct.relevance_score > generic.relevance_score
+
+
+def test_browser_built_pagefind_listing_fails_with_a_plain_reason():
+    # Shape of the live page since Dec 2026: an empty list that a script fills in.
+    from discovery.ofac_recent_actions import _parse_page
+    page = (b'<!doctype html><html><body><div class=views-element-container>'
+            b'<div class="view view-recent-actions-search view-recent-actions-search--pagefind" data-category>'
+            b'<div class=view-header><p id=action-count>Loading actions...</p></div>'
+            b'<div id=actions-list class=view-content></div></div></div>'
+            b'<a href=/recent-actions/sanctions-list-updates/>Sanctions List Updates</a></body></html>')
+    with pytest.raises(ValueError, match="Pagefind"):
+        _parse_page(page)
+
+
+def test_ofac_is_covered_by_an_official_site_google_news_fallback():
+    configured = {item["source_id"]: item for item in load_discovery_sources()}
+    cover = configured["ofac-google-news-fallback"]
+    assert cover["enabled"] is True
+    assert cover["publisher_host"] == "ofac.treasury.gov"

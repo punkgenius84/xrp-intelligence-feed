@@ -242,6 +242,13 @@ def _parse_page(content: bytes) -> tuple[list[dict[str, Any]], bool]:
         recovered_ids = {row["native_id"] for row in fallback_rows}
         if official_ids and official_ids <= recovered_ids:
             return fallback_rows, True
+        if not official_ids and "view-recent-actions-search--pagefind" in text:
+            # Dec 2026: OFAC moved Recent Actions to a static page whose list is
+            # filled in by the browser from a Pagefind search index, so the HTML
+            # holds no action rows. Say so plainly; ofac-google-news-fallback
+            # covers OFAC until this adapter can read the new index.
+            raise ValueError("OFAC now builds Recent Actions in the browser (Pagefind); "
+                             "the page HTML has no action rows")
         raise ValueError("OFAC response is missing the Recent Actions listing structure")
     parsed: list[dict[str, Any]] = []
     complete = True

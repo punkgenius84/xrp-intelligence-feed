@@ -132,6 +132,19 @@
       "lookback_days": 7
     },
     {
+      "source_id": "ofac-google-news-fallback",
+      "name": "OFAC (Google News fallback; ofac.treasury.gov now builds Recent Actions in the browser)",
+      "authority_tier": 1,
+      "category": "regulatory",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Aofac.treasury.gov%20%28crypto%20OR%20cryptocurrency%20OR%20%22digital%20asset%22%20OR%20%22digital%20assets%22%20OR%20%22virtual%20currency%22%20OR%20stablecoin%20OR%20stablecoins%20OR%20blockchain%20OR%20mixer%20OR%20Ripple%20OR%20XRP%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "ofac.treasury.gov",
+      "publisher_name": "OFAC"
+    },
+    {
       "source_id": "cftc-press-releases",
       "name": "U.S. Commodity Futures Trading Commission",
       "authority_tier": 1,

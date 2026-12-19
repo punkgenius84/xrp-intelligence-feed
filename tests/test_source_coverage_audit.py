@@ -73,6 +73,7 @@ def test_fca_search_is_limited_to_press_releases_not_scam_warning_pages():
 
 def test_403_sources_use_google_news_fallbacks():
     discovery = _sources()
-    for fallback in ("fdic-google-news-fallback", "bny-google-news-fallback", "bnm-google-news-fallback"):
+    for fallback in ("fdic-google-news-fallback", "bny-google-news-fallback", "bnm-google-news-fallback",
+                     "ofac-google-news-fallback"):
         assert discovery[fallback]["enabled"] is True
         validate_google_news_source(discovery[fallback])
