@@ -17,3 +17,11 @@ for name, url in urls.items():
         print(name, r.status_code, r.headers.get("content-type"), len(r.content))
     except Exception as exc:
         print(name, "ERROR", exc)
+import base64, gzip
+for name in ("ofac_p0.html", "fed_speeches.xml"):
+    data = open(f"probe_out/{name}", "rb").read()
+    blob = base64.b64encode(gzip.compress(data)).decode()
+    print(f"BEGIN {name}")
+    for i in range(0, len(blob), 4000):
+        print("B64:" + blob[i:i + 4000])
+    print(f"END {name}")
