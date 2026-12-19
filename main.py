@@ -68,6 +68,23 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
 })
 
 
+
+_TITLE_SUFFIX = re.compile(r"\s+[-\u2013\u2014|]\s+([^-\u2013\u2014|]{2,60})$")
+
+
+def delivery_title_key(title: str, source: str = "") -> str:
+    """Title identity for "already posted": Google News adds " - cointelegraph.com" (or the
+    outlet's name) to a headline the outlet's own RSS feed gives plain, so the same story
+    arrived twice with different URLs and candidate IDs and was posted twice (Dec 17)."""
+    text = unicodedata.normalize("NFKC", str(title or "")).strip()
+    match = _TITLE_SUFFIX.search(text)
+    if match:
+        suffix = match.group(1).strip().casefold()
+        if "." in suffix or suffix == str(source or "").strip().casefold():
+            text = text[:match.start()]
+    words = re.findall(r"[a-z0-9]+", text.casefold())
+    return " ".join(words)
+
 def _has_pagination_progress(pagination: object) -> bool:
     return isinstance(pagination, dict) and bool(
         _PAGINATION_PROGRESS_KEYS.intersection(pagination)
@@ -1445,12 +1462,24 @@ def publish_feed(
             for item in delivered_items
             if item.url.strip()
         }
+        # Same headline posted in the last week (repeating official titles such as
+        # "Notice of OFAC Sanctions Action" are separate documents over longer spans).
+        title_window_start = datetime.now(timezone.utc) - timedelta(days=7)
+        delivered_titles = {
+            delivery_title_key(item.title, item.source)
+            for item in delivered_items
+            if delivery_title_key(item.title, item.source)
+            and getattr(item, "posted_at", None) is not None
+            and item.posted_at >= title_window_start
+        }
         posted_keys = delivered_keys
         if posted_keys or delivered_urls:
             already_delivered = {
                 item.key for item in pending
                 if item.key in posted_keys
                 or (getattr(item, "url", "").strip().rstrip("/") in delivered_urls)
+                or delivery_title_key(getattr(item, "title", ""), getattr(item, "source", ""))
+                in delivered_titles
             }
             if already_delivered:
                 already_delivered_count = len(already_delivered)
@@ -1467,6 +1496,8 @@ def publish_feed(
                 item for item in relevant
                 if publication_key(item) not in delivered_keys
                 and getattr(item, "url", "").strip().rstrip("/") not in delivered_urls
+                and delivery_title_key(getattr(item, "title", ""), getattr(item, "source", ""))
+                not in delivered_titles
             ]
             fallback_candidates, future_fallback = split_future_dated(fallback_candidates)
             unreported_future = [

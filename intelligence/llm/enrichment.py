@@ -68,9 +68,13 @@ _GROUNDING_STOPWORDS = {
 
 def _claim_anchor_tokens(text: str) -> set[str]:
     """Extract high-signal anchors whose invention should fail closed."""
+    # Code-style identifiers such as an XRP Ledger amendment name (fixCleanup3_5_0) are one
+    # anchor. Without this, the digits inside them were taken as separate figures, and "3"
+    # preceded by a letter could never be matched in the source, so the event was rejected.
     patterns = re.findall(
+        r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b|"
         r"\b[A-Za-z]{1,8}\d[A-Za-z0-9]*\b|"
-        r"\$?\d+(?:[,.]\d+)*(?:%|[A-Za-z]+)?|"
+        r"(?<![A-Za-z0-9_])\$?\d+(?:[,.]\d+)*(?:%|[A-Za-z]+)?|"
         r"\b[A-Z]{2,}(?:-[A-Z]{2,})?\b|"
         r"\b[A-Z][a-z]{2,}\b",
         text,
