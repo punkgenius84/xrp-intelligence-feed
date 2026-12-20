@@ -401,6 +401,32 @@ _PUBLISHER_PREFIX = re.compile(
 )
 
 
+_CME_SUFFIX = re.compile(r"\s+[-\u2013]\s+CME Group\s*$", re.IGNORECASE)
+_CME_SECTION = re.compile(
+    r"(?:contract specs|quotes|calendar|margins|settlements|volume\s*(?:&|and)\s*open interest|"
+    r"trading hours|exchange summary|overview|market data|price limits)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _is_cme_product_page(item) -> bool:
+    """CME Group's product, spec, quote, calendar and margin pages (Google News lists them as
+    articles). A real CME announcement, such as a new XRP futures launch, names an action."""
+    title = str(getattr(item, "title", "") or "")
+    url = str(getattr(item, "url", "") or "")
+    if not (_CME_SUFFIX.search(title) or "cmegroup.com" in url.casefold()
+            or str(getattr(item, "source", "")).casefold() == "cme group"):
+        return False
+    core = _CME_SUFFIX.sub("", title).strip(" -\u2013")
+    if _CME_SECTION.search(core):
+        return True
+    if _HEADLINE_ACTION.search(core) or re.search(r"\b(?:to|will)\b", core, re.IGNORECASE):
+        return False
+    words = core.split()
+    return (len(words) <= 10 and bool(re.search(r"\b(?:futures|options|index)\b", core, re.IGNORECASE))) \
+        or bool(re.fullmatch(r"[A-Z0-9]{2,6}", core))
+
+
 def _is_site_homepage_title(title: str) -> bool:
     """Google News sometimes surfaces a publisher's homepage as if it were a story,
     e.g. "CoinDesk: Bitcoin, Ethereum, XRP, Crypto News and Price Data - CoinDesk"."""
@@ -423,6 +449,18 @@ _ADMIN_PAPERWORK_TITLE = re.compile(
 
 def _is_administrative_paperwork_title(title: str) -> bool:
     return bool(_ADMIN_PAPERWORK_TITLE.search(title or ""))
+
+
+# A concrete development named in the headline (a launch, a listing, a retirement, a filing),
+# as opposed to price talk or opinion ("Here's why XRP failed to ...").
+_HEADLINE_ACTION = re.compile(
+    r"\b(?:new(?!\s+(?:all-time\s+|yearly\s+|monthly\s+)?(?:highs?|lows?|records?)\b)|launch(?:es|ed|ing)?|debut(?:s|ed)?|introduc(?:es|ed|ing)|unveil(?:s|ed)?|"
+    r"roll(?:s|ed)? out|add(?:s|ed)|list(?:s|ed|ing)|delist(?:s|ed)?|integrat(?:es|ed|ion)|"
+    r"partner(?:s|ed|ship)|acquir(?:es|ed)|retir(?:es|ed|ing)|end(?:s|ed|ing)|shut(?:s|ting)? down|"
+    r"approv(?:es|ed|al)|fil(?:es|ed|ing)|activat(?:es|ed|ion)|upgrade[sd]?|goes live|went live|"
+    r"opens?|expands?|expanded|enables?|enabled|issues?|issued|mints?|minted|burns?|burned)\b",
+    re.IGNORECASE,
+)
 
 
 def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
@@ -469,6 +507,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         item.relevance_score = 0
         item.score_reasons = ["administrative paperwork (form, instructions or information-collection notice)"]
         item.score_signals = ["filter:administrative_paperwork"]
+        item.relevance_categories = []
+        return 0, item.score_reasons
+    if _is_cme_product_page(item):
+        item.relevance_score = 0
+        item.score_reasons = ["CME Group product, quote or spec page, not an announcement"]
+        item.score_signals = ["filter:cme_product_page"]
         item.relevance_categories = []
         return 0, item.score_reasons
     if _is_site_homepage_title(item.title):
@@ -605,6 +649,17 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         score += points
         reasons.append(f"title keyword(s) {', '.join(title_hits)} (+{points})")
         signals.extend(f"title:{term}" for term in title_hits)
+
+    # The feed is about XRP: a story that names XRP, XRPL, Ripple or RLUSD in its headline
+    # (and is about it, per entity detection) gets a small lift, so stories such as a new
+    # XRP yield product or retired XRP payment routes that scored 27 clear the 30 bar.
+    # Generic or opinion headlines that name XRP still need other signals to pass.
+    headline_terms = [term for term in keywords["high"] if _contains(item.title, term)]
+    if direct and headline_terms and _HEADLINE_ACTION.search(item.title):
+        points = weights.get("direct_headline_bonus", 5)
+        score += points
+        reasons.append(f"XRP/Ripple named in the headline (+{points})")
+        signals.append("title:direct_entity")
 
     item.relevance_score = min(100, score)
     item.score_reasons = reasons
