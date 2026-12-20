@@ -9,6 +9,7 @@ import requests
 
 
 MAX_CONTENT_LENGTH = 2_000
+MAX_EMBED_DESCRIPTION = 4_096
 _MAX_RATE_LIMIT_WAIT = 30.0
 _WEBHOOK_ENV_VAR = "DISCORD_WEBHOOK_URL"
 
@@ -75,6 +76,29 @@ class DiscordWebhook:
         """Send content to the configured Discord webhook."""
         if not isinstance(content, str):
             raise DiscordError("Discord message content must be a string")
+        self._post({
+            "content": content[:MAX_CONTENT_LENGTH],
+            # Prevent @everyone, @here, user, and role mentions.
+            "allowed_mentions": {
+                "parse": [],
+            },
+            # Keep source links clickable without expanding large Google News/publisher embeds.
+            "flags": 4,
+        })
+
+    def send_embed(self, description: str, color: int) -> None:
+        """Send the text as one embed whose left bar shows the topic color. The suppress-embeds
+        flag is left off (it would hide this embed too); links inside an embed don't unfurl."""
+        if not isinstance(description, str) or not description.strip():
+            raise DiscordError("Discord embed description must be a non-empty string")
+        if type(color) is not int or not 0 <= color <= 0xFFFFFF:
+            raise DiscordError("Discord embed color must be an RGB integer")
+        self._post({
+            "embeds": [{"description": description[:MAX_EMBED_DESCRIPTION], "color": color}],
+            "allowed_mentions": {"parse": []},
+        })
+
+    def _post(self, payload: dict) -> None:
 
         if not self.webhook_url:
             raise DiscordError(
@@ -85,16 +109,6 @@ class DiscordWebhook:
             raise DiscordError(
                 f"{_WEBHOOK_ENV_VAR} is not a Discord webhook URL"
             )
-
-        payload = {
-            "content": content[:MAX_CONTENT_LENGTH],
-            # Prevent @everyone, @here, user, and role mentions.
-            "allowed_mentions": {
-                "parse": [],
-            },
-            # Keep source links clickable without expanding large Google News/publisher embeds.
-            "flags": 4,
-        }
 
         for attempt in range(2):
             try:

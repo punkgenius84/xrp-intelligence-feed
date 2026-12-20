@@ -97,7 +97,7 @@ def test_official_federal_reserve_category_feeds_and_speeches_are_polled():
 
 @pytest.mark.parametrize("path,native", [
     ("/newsevents/speech/bowman20261204a.htm", "bowman20261204a"),
-    ("/newsevents/testimony/barr20261118a.htm", "barr20261118a"),
+    ("/newsevents/testimony/barr20261118a.htm", "testimony-barr20261118a"),
     ("/newsevents/pressreleases/bcreg20261201a.htm", "bcreg20261201a"),
 ])
 def test_speech_testimony_and_press_release_links_are_official_identities(path, native):
@@ -228,3 +228,33 @@ def test_disabled_federal_reserve_source_makes_no_requests():
     result = collect_source(source(enabled=False), http=http, now=lambda: STAMP)
     assert result.status == "not_configured"
     assert http.calls == []
+
+
+SAME_NAME_SPEECH_AND_TESTIMONY = b"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Speeches and Testimony</title>
+<link>https://www.federalreserve.gov/</link><description>Fed</description>
+<item><title>Bowman, Supervision and Regulation</title>
+<link>https://www.federalreserve.gov/newsevents/testimony/bowman20260925a.htm</link>
+<pubDate>Thu, 24 Sep 2026 21:00:00 GMT</pubDate></item>
+<item><title>Bowman, Introductory Remarks</title>
+<link>https://www.federalreserve.gov/newsevents/speech/bowman20260925a.htm</link>
+<pubDate>Fri, 25 Sep 2026 12:00:00 GMT</pubDate></item>
+</channel></rss>"""
+
+
+def test_speech_and_testimony_sharing_a_file_name_are_two_items_not_a_conflict():
+    # Live feed, Dec 2026: the Board published a testimony and a speech under the same
+    # file name in different sections, which used to fail the whole feed as a
+    # "conflicting duplicate" for days.
+    empty = (b'<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>'
+             b'<link>https://www.federalreserve.gov/</link><description>x</description></channel></rss>')
+    http = FakeHttp([response(empty) for _ in range(5)] + [response(SAME_NAME_SPEECH_AND_TESTIMONY)])
+    configured = load_discovery_sources()
+    fed = next(row for row in configured if row["source_id"] == SOURCE_ID)
+    result = collect_source(fed, http=http, now=lambda: STAMP)
+    assert result.status == "success", result.errors
+    assert not result.errors
+    by_id = {item.source_native_id: item for item in result.candidates}
+    assert set(by_id) == {"bowman20260925a", "testimony-bowman20260925a"}
+    assert by_id["bowman20260925a"].url.endswith("/speech/bowman20260925a.htm")
+    assert by_id["testimony-bowman20260925a"].url.endswith("/testimony/bowman20260925a.htm")

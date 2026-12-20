@@ -12,6 +12,7 @@ from storage.outbox import publication_key
 
 from discord.webhook import DiscordError, DiscordWebhook, is_valid_webhook_url
 from discord.titles import display_headline
+from discord.topics import topic_for_item
 
 DEFAULT_MAX_POSTS = 5
 MAX_POSTS_LIMIT = 25
@@ -158,6 +159,22 @@ def split_stale(items: list[Any], max_age_days: int,
     return postable, stale
 
 
+def format_embed(item: Any) -> tuple[str, int]:
+    """The post as an embed: a topic label line, then the same text as format_message, with the
+    topic's side-bar color."""
+    topic = topic_for_item(item)
+    return f"**{topic.label}**\n{format_message(item)}", topic.color
+
+
+def send_item(hook: Any, item: Any) -> None:
+    """Send as a colored embed; a webhook stand-in without send_embed gets the plain message."""
+    if hasattr(hook, "send_embed"):
+        description, color = format_embed(item)
+        hook.send_embed(description, color)
+    else:
+        hook.send(format_message(item))
+
+
 def publish(items: list[Any], settings: DiscordSettings, *, webhook: DiscordWebhook | None = None,
             sleep: Callable[[float], None] = time.sleep, pause: float = 1.0,
             out: Callable[[str], None] = print) -> PublishReport:
@@ -173,7 +190,8 @@ def publish(items: list[Any], settings: DiscordSettings, *, webhook: DiscordWebh
 
     if settings.dry_run:
         for item in selected:
-            out("[dry run] would post to Discord:\n" + format_message(item) + "\n")
+            description, color = format_embed(item)
+            out("[dry run] would post to Discord:\n" + description + f"\n(side bar color #{color:06X})\n")
     elif not settings.webhook_url:
         report.skipped_unconfigured = True
         out("Discord: DISCORD_WEBHOOK_URL is not set; nothing was posted")
@@ -183,7 +201,7 @@ def publish(items: list[Any], settings: DiscordSettings, *, webhook: DiscordWebh
         consecutive_failures = 0
         for index, item in enumerate(selected):
             try:
-                hook.send(format_message(item))
+                send_item(hook, item)
             except DiscordError as exc:
                 consecutive_failures += 1
                 out(f"::warning::Discord post failed for {item.url}: {exc}")

@@ -516,3 +516,34 @@ def test_analyze_item_retries_with_targeted_grounding_feedback():
     assert "omitted the required reported-fact claims" in prompts[1]
     assert "unsupported evidence anchor" in prompts[2]
     assert "Do not relax the evidence rules" in prompts[2]
+
+
+def test_claim_anchor_tokenizer_keeps_amendment_names_as_one_identifier():
+    # Dec 2026: "fixCleanup3_5_0" was split so the "3" (after a letter) could never be found
+    # in the source, and both XRPL amendment milestones were rejected and never posted.
+    from intelligence.llm.enrichment import _claim_anchor_tokens, _contains_anchor
+
+    claim = "XRP Ledger amendment fixCleanup3_5_0 voting support passes 65% of trusted validators."
+    anchors = _claim_anchor_tokens(claim)
+
+    assert "fixcleanup3_5_0" in anchors
+    assert "3" not in anchors and "5" not in anchors
+    assert "65%" in anchors
+    source = ("On-ledger amendment voting for fixCleanup3_5_0: 25 of 35 trusted validators (71%) "
+              "currently vote yes. Voting support passes 65% of trusted validators.")
+    assert all(_contains_anchor(source, anchor) for anchor in anchors if anchor not in {"xrp", "ledger"})
+
+
+def test_identifier_anchor_still_fails_when_the_source_names_another_amendment():
+    from intelligence.llm.enrichment import _claim_anchor_tokens, _contains_anchor
+
+    anchors = _claim_anchor_tokens("Validators back fixCleanup3_6_0 for activation.")
+    assert "fixcleanup3_6_0" in anchors
+    assert not _contains_anchor("Voting for fixCleanup3_5_0 continues.", "fixcleanup3_6_0")
+
+
+def test_standalone_figures_are_still_anchors():
+    from intelligence.llm.enrichment import _claim_anchor_tokens
+
+    anchors = _claim_anchor_tokens("Ripple moved $450 million and 3 validators voted; ratio 2.5")
+    assert {"$450", "3", "2.5"} <= anchors

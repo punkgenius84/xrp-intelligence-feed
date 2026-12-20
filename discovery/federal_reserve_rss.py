@@ -52,7 +52,7 @@ FED_FEEDS = {
     },
 }
 
-_ARTICLE_PATH = re.compile(r"^/newsevents/(?:pressreleases|speech|testimony)/([A-Za-z0-9_-]+)\.html?$")
+_ARTICLE_PATH = re.compile(r"^/newsevents/(pressreleases|speech|testimony)/([A-Za-z0-9_-]+)\.html?$")
 
 
 def validate_federal_reserve_source(source: object) -> dict[str, Any]:
@@ -101,7 +101,14 @@ def _article_identity(value: object) -> tuple[str, str] | None:
         or not match
     ):
         return None
-    native_id = match.group(1)
+    section, name = match.group(1), match.group(2)
+    # The Board reuses one file name for a governor's speech and testimony given the
+    # same day (for example bowman20261215a under both /speech/ and /testimony/). Using
+    # the bare name for both made the feed report a "conflicting duplicate" and drop the
+    # whole Speeches & Testimony feed. Testimony IDs are therefore qualified; press
+    # releases and speeches keep their bare file name so items already seen keep their
+    # identity. Discord delivery also de-duplicates by URL, which is unchanged.
+    native_id = f"testimony-{name}" if section == "testimony" else name
     return native_id, f"https://www.federalreserve.gov{parts.path}"
 
 

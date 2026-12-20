@@ -1017,3 +1017,73 @@ def test_etf_metrics_page_with_actual_reported_figures_is_not_blanket_filtered()
 
     assert "filter:non_event_etf_metrics_page" not in item.score_signals
     assert score > 0
+
+
+@pytest.mark.parametrize("title,summary", [
+    ("Uphold’s new XRP yield product could leave users waiting days to recover their tokens",
+     "The wait can depend on how quickly the vault frees assets and how quickly Flare’s system "
+     "turns FXRP back into native XRP. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next."),
+    ("Flare is retiring two XRP payment routes at year-end. Which addresses change?",
+     "Wallets using the old routes need to switch to the Core Vault and check the result of each "
+     "request on Flare. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next."),
+])
+def test_xrp_headline_development_from_secondary_media_clears_gate(title, summary):
+    # Dec 2026: both scored 27 and were held back although they are concrete XRP developments.
+    # Summaries are the live CryptoSlate RSS text, including its standard closing line.
+    item = NewsItem(title=title, summary=summary, url="https://cryptoslate.com/example",
+                    source="CryptoSlate", source_id="cryptoslate-rss", authority_tier=2,
+                    category="media", published_at=STAMP)
+    detect_entities(item)
+    classify_source_quality(item)
+    score, reasons = score_relevance(item)
+    assert score >= 30, (score, reasons)
+    assert "XRP/Ripple named in the headline (+5)" in reasons
+
+
+@pytest.mark.parametrize("title", [
+    "XRP price prediction: can XRP reach $1 by year-end?",
+    "XRP jumps 8% as traders eye new highs",
+    "Here's why XRP holders are frustrated this year",
+])
+def test_xrp_price_talk_gets_no_headline_bonus(title):
+    item = NewsItem(title=title, summary="Traders discuss XRP price moves.", url="https://cryptoslate.com/p",
+                    source="CryptoSlate", source_id="cryptoslate-rss", authority_tier=2,
+                    category="media", published_at=STAMP)
+    detect_entities(item)
+    classify_source_quality(item)
+    score, reasons = score_relevance(item)
+    assert "XRP/Ripple named in the headline (+5)" not in reasons
+    assert score < 30
+
+
+@pytest.mark.parametrize("title", [
+    "XRP Futures - Contract Specs - CME Group",
+    "Options on XRP futures - Quotes - CME Group",
+    "Micro XRP Futures - Calendar - CME Group",
+    "Bitcoin Friday Futures Margins - CME Group",
+    "SOL - CME Group",
+])
+def test_cme_product_and_quote_pages_are_not_news(title):
+    # Dec 2026: two of these (XRP futures specs, XRP options quotes) were posted as news.
+    item = NewsItem(title=title, summary="Google News discovery; publisher attribution: cmegroup.com.",
+                    url="https://news.google.com/rss/articles/example-cme", source="CME Group",
+                    source_id="cme-google-news-discovery", authority_tier=1, category="markets",
+                    published_at=STAMP)
+    detect_entities(item)
+    classify_source_quality(item)
+    score, reasons = score_relevance(item)
+    assert score == 0
+    assert "filter:cme_product_page" in item.score_signals
+
+
+def test_cme_xrp_launch_announcement_still_scores():
+    item = NewsItem(title="CME Group to Launch Spot-Quoted XRP Futures on March 1 - CME Group",
+                    summary="CME Group will launch spot-quoted XRP futures, pending regulatory review.",
+                    url="https://news.google.com/rss/articles/example-cme-launch", source="CME Group",
+                    source_id="cme-google-news-discovery", authority_tier=1, category="markets",
+                    published_at=STAMP)
+    detect_entities(item)
+    classify_source_quality(item)
+    score, reasons = score_relevance(item)
+    assert "filter:cme_product_page" not in item.score_signals
+    assert score >= 30, (score, reasons)

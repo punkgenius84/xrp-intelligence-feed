@@ -717,3 +717,84 @@ def test_run_pipeline_applies_cross_run_duplicate_gate_without_outbox_state(monk
     assert result.publishable == []
     assert secondary.relevance_score >= 30
     assert "suppressed 1 correlated tier-2 duplicate" in capsys.readouterr().out
+
+
+def test_delivery_title_key_drops_google_news_publisher_suffix():
+    assert main.delivery_title_key(
+        "Robinhood joins crypto firms seeking US national bank charters - cointelegraph.com", "Cointelegraph"
+    ) == main.delivery_title_key("Robinhood joins crypto firms seeking US national bank charters", "Cointelegraph")
+    assert main.delivery_title_key("Fed holds rates - Reuters", "Reuters") == "fed holds rates"
+    # A dash that is part of the headline itself stays.
+    assert main.delivery_title_key("XRP - the year in review", "CoinDesk") == "xrp the year in review"
+
+
+def test_same_story_with_a_google_news_url_is_not_posted_twice(monkeypatch, tmp_path):
+    # Dec 17 2026: Cointelegraph's RSS item and its Google News copy (other URL, other
+    # candidate ID, " - cointelegraph.com" suffix) were both posted.
+    from datetime import datetime, timedelta, timezone
+    from storage.delivery_history import JsonDeliveryHistory, PostedItem
+    from storage.outbox import JsonOutboxState, QueuedPublication
+
+    now = datetime.now(timezone.utc)
+    history_path = tmp_path / "delivery_history.json"
+    JsonDeliveryHistory(history_path).save([
+        PostedItem(
+            key="discord|rss-candidate|rss-hash",
+            source="Cointelegraph",
+            title="Robinhood joins crypto firms seeking US national bank charters",
+            url="https://cointelegraph.com/news/robinhood-joins-crypto-firms-seeking-us-national-bank-charters",
+            published_at=now - timedelta(hours=13),
+            posted_at=now - timedelta(hours=12),
+            relevance_score=32,
+            score_reason="medium keyword(s)",
+        )
+    ], now=now)
+    copy = QueuedPublication(
+        key="discord|gnews-candidate|gnews-hash",
+        candidate_id="gnews-candidate",
+        content_hash="gnews-hash",
+        title="Robinhood joins crypto firms seeking US national bank charters - cointelegraph.com",
+        url="https://news.google.com/rss/articles/example-robinhood",
+        source="Cointelegraph",
+        published_at=now - timedelta(hours=2),
+        collected_at=now - timedelta(hours=1),
+        relevance_score=32,
+        detected_entities=[],
+        score_reasons=["medium keyword(s)"],
+    )
+    other = QueuedPublication(
+        key="discord|other|other-hash",
+        candidate_id="other",
+        content_hash="other-hash",
+        title="OCC opens stablecoin licensing under Genius Act",
+        url="https://example.test/occ",
+        source="DL News",
+        published_at=now - timedelta(hours=2),
+        collected_at=now - timedelta(hours=1),
+        relevance_score=36,
+        detected_entities=[],
+        score_reasons=["medium keyword(s)"],
+    )
+    outbox = JsonOutboxState(tmp_path / "outbox.json")
+    outbox.save([copy, other])
+
+    monkeypatch.setattr(main, "JsonDeliveryHistory", lambda: JsonDeliveryHistory(history_path))
+    published = []
+    monkeypatch.setattr(
+        main,
+        "publish",
+        lambda items, settings: (published.extend(items), SimpleNamespace(posted_keys=[]))[1],
+    )
+    monkeypatch.setattr(
+        main,
+        "load_intelligence_config",
+        lambda: SimpleNamespace(enabled=False, publish_enabled=False),
+    )
+    settings = SimpleNamespace(
+        dry_run=False,
+        webhook_url="https://discord.com/api/webhooks/test/token",
+        max_age_days=3,
+    )
+    main.publish_feed([], [], settings, outbox)
+
+    assert [item.title for item in published] == ["OCC opens stablecoin licensing under Genius Act"]

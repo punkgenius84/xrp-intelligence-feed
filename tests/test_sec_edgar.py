@@ -141,6 +141,7 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "fdic-google-news-fallback",
         "bny-google-news-fallback",
         "bnm-google-news-fallback",
+        "ofac-google-news-fallback",
         "ncua-google-news-discovery",
         "fsb-google-news-discovery",
         "iosco-google-news-discovery",
