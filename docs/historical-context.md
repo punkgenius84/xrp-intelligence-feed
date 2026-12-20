@@ -47,6 +47,19 @@ The pack records source-linked snapshots for:
 These records deliberately separate XRP bridge-asset use from RLUSD stablecoin use, XRPL tokenization, and custody relationships. An announcement or MoU is not automatically evidence that every planned feature launched or remains active.
 
 
+## 2017-2026 research additions
+
+This expansion adds source-linked records for:
+
+- Western Union's 2018 xRapid trial (about 10 XRP transfers, no cost savings), Santander's xCurrent-only One Pay FX and its March 2019 retraction, and the October 2018 xRapid commercial launch.
+- Ripple-linked CBDC work in Bhutan, Colombia (closed end of 2023), Georgia, Montenegro and Hong Kong, with status taken from the HRF CBDC Tracker; none establishes XRP token use.
+- Ripple's May 2025 end of quarterly XRP Markets Reports, its equity funding and share buybacks, SBI's Ripple equity stake (not a $10B XRP position), and VivoPower's exit from Ripple shares.
+- Competing rails: Swift's shared ledger on Linea and the 2026 bank stablecoin and tokenized-deposit plans by Bank of America, Wells Fargo, Citi and JPMorgan Chase.
+- Bank of America's December 2026 patent naming the XRP Ledger, the December 2026 halt of XRPL lending and vaults, Michael Barr's Ripple-to-Fed career path, Ripple's political spending, and the March 2025 crypto reserve post that led to no XRP purchases.
+
+It also corrects three records: Evernorth's XRP was mostly contributed in kind by Ripple, the RippleWorks-funded sponsor and a Larsen family trust (per the amended S-4), MoneyGram's XRP use was supported by $61.5 million of Ripple market development fees, and Palau's 2023 pilot was frozen in September 2023 before a second phase.
+
+
 ## Fixed intelligence headline evaluation
 
 The fixed regression/evaluation set is `config/intelligence_evaluation.json` and contains ten sourced examples spanning an ended relationship, historical XRP/ODL use, RLUSD, custody, tokenization, acquisitions, the SEC case, treasury capabilities, and institutional prime brokerage.

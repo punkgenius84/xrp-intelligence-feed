@@ -343,3 +343,87 @@ def test_spot_xrp_etf_record_is_selected_for_product_specific_news():
         "Franklin Templeton launched its XRPZ exchange-traded product.",
     )
     assert any(record["id"] == "xrp-spot-etf-market-access-2025" for record in records)
+
+
+def test_evernorth_record_reports_in_kind_xrp_sourcing_from_s4():
+    records = select_historical_context(
+        "Evernorth XRPN adds XRP to its treasury",
+        "The Nasdaq-listed XRP treasury company reported holdings.",
+    )
+    evernorth = [record for record in records if record["id"] == "evernorth-xrp-treasury-company-2025"]
+    assert evernorth
+    relationship = evernorth[0]["relationship"]
+    assert "126,791,458 XRP" in relationship
+    assert "211,319,096 XRP" in relationship
+    assert "50,000,000 XRP" in relationship
+    assert "rather than bought on the open market" in relationship
+    assert "not new open-market demand" in evernorth[0]["classification"]
+    assert evernorth[0]["source_url"].startswith("https://www.sec.gov/")
+
+
+def test_moneygram_and_palau_records_carry_fee_and_pilot_history():
+    moneygram = [r for r in load_historical_context() if r["id"] == "moneygram-xrp-odl-2018-2021"][0]
+    assert "$61.5 million" in moneygram["relationship"]
+    assert "subsidized by Ripple" in moneygram["relationship"]
+    palau = select_historical_context("Palau digital currency update", "The stablecoin pilot continues.")
+    palau_record = [r for r in palau if r["id"] == "palau-ripple-xrpl-exploration-2021"]
+    assert palau_record
+    assert "September 7, 2023" in palau_record[0]["relationship"]
+    assert "experimental" in palau_record[0]["status"]
+
+
+def test_context_pack_includes_2017_2026_history_additions():
+    records = load_historical_context()
+    ids = {record["id"] for record in records}
+    assert {
+        "western-union-xrapid-trial-2018",
+        "santander-one-pay-fx-xcurrent-2018",
+        "xrapid-commercial-launch-2018",
+        "bhutan-rma-cbdc-pilot-2021",
+        "colombia-banrep-ripple-cbdc-pilot-2023",
+        "ripple-cbdc-georgia-montenegro-hongkong-2023",
+        "ripple-ends-quarterly-xrp-markets-reports-2025",
+        "ripple-equity-funding-and-buybacks-2019-2026",
+        "sbi-ripple-equity-not-xrp-holdings-2026",
+        "vivopower-ripple-shares-exit-2026",
+        "swift-shared-ledger-linea-2026",
+        "bank-consortium-stablecoin-and-tokenized-deposits-2026",
+        "bofa-xrpl-identity-patent-2026",
+        "xrpl-lending-vaults-halted-2026",
+        "michael-barr-ripple-adviser-fed-2015-2022",
+        "ripple-political-spending-2024-2026",
+        "us-crypto-reserve-post-no-xrp-purchases-2025",
+    } <= ids
+
+
+def test_new_records_keep_xrp_usage_distinctions():
+    cases = [
+        ("Santander One Pay FX expands to new markets", "The app runs on xCurrent.",
+         "santander-one-pay-fx-xcurrent-2018", "XRP use explicitly denied"),
+        ("Bhutan's Royal Monetary Authority updates its digital ngultrum", "The pilot uses a private ledger.",
+         "bhutan-rma-cbdc-pilot-2021", "not evidence of XRP token use"),
+        ("Swift shared ledger begins live transactions", "Banks settle tokenized deposits on Linea.",
+         "swift-shared-ledger-linea-2026", "no XRP or XRPL role established"),
+        ("Bank of America stablecoin plans advance", "The bank consortium stablecoin targets 2027.",
+         "bank-consortium-stablecoin-and-tokenized-deposits-2026", "not evidence of bank XRP adoption"),
+        ("Bank of America patent names the XRP Ledger", "BofA patent covers mixed-reality banking.",
+         "bofa-xrpl-identity-patent-2026", "not evidence of production use"),
+        ("SBI XRP holdings questioned", "Yoshitaka Kitao responds to claims.",
+         "sbi-ripple-equity-not-xrp-holdings-2026", "not evidence of SBI holding XRP"),
+    ]
+    for title, summary, record_id, phrase in cases:
+        selected = select_historical_context(title, summary)
+        match = [record for record in selected if record["id"] == record_id]
+        assert match, record_id
+        assert phrase in match[0]["classification"], record_id
+
+
+def test_lending_halt_and_reserve_post_records_state_their_limits():
+    lending = select_historical_context("XRPL lending protocol vote resumes", "XLS-66 needs a new amendment.")
+    lending_record = [r for r in lending if r["id"] == "xrpl-lending-vaults-halted-2026"]
+    assert lending_record
+    assert "fixLendingProtocolV1_2" in lending_record[0]["relationship"]
+    reserve = select_historical_context("Crypto Strategic Reserve debate returns", "XRP was named in 2025.")
+    reserve_record = [r for r in reserve if r["id"] == "us-crypto-reserve-post-no-xrp-purchases-2025"]
+    assert reserve_record
+    assert "No government XRP purchases followed" in reserve_record[0]["relationship"]
