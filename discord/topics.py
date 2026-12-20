@@ -54,7 +54,10 @@ _MACRO_WORDS = re.compile(r"\b(?:Fed|FOMC|Federal Reserve|Treasury|central bank|
 # XRP itself, or an XRPL amendment-style identifier (fixCleanup3_5_0, fixAMMv1_1). The bare words
 # "amendment" and "validator" only count when one of these is in the headline too, so an SEC
 # rule amendment or an Ethereum validator story is not labeled as XRP Ledger news.
-_XRPL_WORDS = re.compile(r"\b(?:XRP|XRPL|XRP Ledger|rippled)\b|\bfix[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b")
+_XRPL_WORDS = re.compile(r"\b(?:XRPL|XRP Ledger|rippled)\b|\bfix[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b")
+# A plain XRP mention. Regulation and ETF/market news that names XRP is labeled by its
+# subject ("SEC approves XRP ETF" is ETFs/regulation news), so this is checked after them.
+_XRP_WORD = re.compile(r"\bXRP\b")
 
 
 def _values(value: Any) -> list[str]:
@@ -71,11 +74,15 @@ def topic_for(*, title: str = "", source_id: str = "", categories: Iterable[str]
     ents = {e.casefold() for e in _values(entities)}
     if cats & _RIPPLE_CATEGORIES or source_id.startswith("ripple") or re.search(r"\bRipple\b", title):
         return RIPPLE
-    if (cats & _XRPL_CATEGORIES or source_id.startswith("xrpl") or _XRPL_WORDS.search(title)
-            or "direct_xrp_xrpl" in cats):
+    # XRP Ledger network news (amendments, rippled, an XRPL source) keeps its own label.
+    if cats & _XRPL_CATEGORIES or source_id.startswith("xrpl") or _XRPL_WORDS.search(title):
         return XRPL
     if cats & _REG_CATEGORIES or _REG_SOURCES.match(source_id) or _REG_WORDS.search(title):
         return REGULATION
+    if _XRP_WORD.search(title) and _MARKET_WORDS.search(title):
+        return MARKETS
+    if _XRP_WORD.search(title) or "direct_xrp_xrpl" in cats:
+        return XRPL
     if "stablecoin_development" in cats or re.search(r"\b(?:stablecoins?|RLUSD|USDC|USDT)\b", title, re.I):
         return STABLECOINS
     if _MACRO_SOURCES.match(source_id) or _MACRO_WORDS.search(title):
