@@ -19,6 +19,7 @@ from discovery.normalization import normalize_candidate
 from discord.publisher import (DEFAULT_MAX_AGE_DAYS, publish, settings_from_env,
                                split_future_dated, split_stale)
 from discord.intelligence import format_intelligence_event
+from discord.topics import topic_for_event
 from discord.webhook import DiscordError, DiscordWebhook
 from intelligence.catch_up import effective_max_age_days, record_run_health
 from intelligence.deduplication import deduplicate, reconsider_newly_qualified
@@ -1283,7 +1284,12 @@ def publish_intelligence_events(
     posted_events: list = []
     for item in selected:
         try:
-            hook.send(format_intelligence_event(item.event))
+            text = format_intelligence_event(item.event)
+            if hasattr(hook, "send_embed"):
+                topic = topic_for_event(item.event)
+                hook.send_embed(f"**{topic.label}**\n{text}", topic.color)
+            else:
+                hook.send(text)
         except DiscordError as exc:
             out(f"::warning::Intelligence post failed for {item.event.event_id}: {exc}")
             continue
