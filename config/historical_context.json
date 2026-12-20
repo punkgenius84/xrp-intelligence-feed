@@ -160,14 +160,20 @@
       ],
       "aliases": [
         "MoneyGram",
-        "Bitso"
+        "Bitso",
+        "market development fees"
       ],
-      "relationship": "MoneyGram announced a plan to use XRP in payment flows through xRapid, later associated with On-Demand Liquidity (ODL); Ripple reported Bitso as a key exchange partner for the US-Mexico corridor. MoneyGram suspended use of Ripple's platform in February 2021. Ripple and MoneyGram announced on March 8, 2021 that they had decided to end their current partnership agreement; Ripple's statement page is dated March 9. Both companies said they were committed to revisiting the relationship in the future.",
+      "relationship": "MoneyGram announced a plan to use XRP in payment flows through xRapid, later associated with On-Demand Liquidity (ODL); Ripple reported Bitso as a key exchange partner for the US-Mexico corridor. MoneyGram suspended use of Ripple's platform in February 2021. Ripple and MoneyGram announced on March 8, 2021 that they had decided to end their current partnership agreement; Ripple's statement page is dated March 9. Both companies said they were committed to revisiting the relationship in the future. On June 17, 2019 Ripple agreed to invest up to $50 million in MoneyGram ($30 million initially at $4.10 per share) and MoneyGram agreed to use XRP in its money-transfer business. Ripple paid MoneyGram market development fees for providing ODL liquidity, $61.5 million in total by the time the partnership ended, so the XRP usage was subsidized by Ripple rather than adopted on cost alone.",
       "classification": "XRP/ODL commercial use with explicit end-of-partnership record",
       "status": "platform use suspended in February 2021; decision to end the current partnership announced March 8, 2021 (Ripple statement page dated March 9); both companies said they were committed to revisiting the relationship. This does not establish a later renewed partnership.",
       "source_url": "https://ripple.com/ripple-press/our-statement-on-partnering-with-moneygram/",
       "topic": "xrp_payments",
-      "priority": 5
+      "priority": 5,
+      "related_source_urls": [
+        "https://www.theblock.co/post/27684/ripple-agrees-to-invest-up-to-50-million-in-moneygram-to-accelerate-xrp-adoption",
+        "https://www.coindesk.com/ripple-moneygram-to-wind-down-partnership",
+        "https://www.coindesk.com/ripple-paid-moneygram-market-development-fees/"
+      ]
     },
     {
       "id": "xrpl-ripple-distinction",
@@ -290,12 +296,15 @@
         "Palau",
         "Republic of Palau"
       ],
-      "relationship": "Ripple and the Republic of Palau announced a partnership to explore a digital-currency strategy, cross-border payments, and a possible USD-backed digital currency with use cases on the XRP Ledger.",
+      "relationship": "Ripple and the Republic of Palau announced a partnership to explore a digital-currency strategy, cross-border payments, and a possible USD-backed digital currency with use cases on the XRP Ledger. A three-month Phase 1 pilot of a USD-pegged government stablecoin began in 2023 with 200 government employees; the stablecoin was frozen on September 7, 2023 for a full review, and a second phase was announced December 15, 2023.",
       "classification": "government partnership/exploration; not proof of a launched national stablecoin",
-      "status": "historical exploration announcement; implementation and current status require fresh confirmation",
+      "status": "experimental quasi-CBDC per the HRF CBDC Tracker; no national launch recorded after the December 2023 second phase; current status requires fresh confirmation",
       "source_url": "https://ripple.com/ripple-press/republic-of-palau-partners-with-ripple-to-develop-digital-currency-strategy-2/",
       "topic": "government_digitization",
-      "priority": 3
+      "priority": 3,
+      "related_source_urls": [
+        "https://cbdctracker.hrf.org/currency/palau"
+      ]
     },
     {
       "id": "ripple-metaco-custody-acquisition-2023",
@@ -671,7 +680,9 @@
         "SBI Holdings",
         "Pantera Capital",
         "Kraken",
-        "Asheesh Birla"
+        "Asheesh Birla",
+        "RippleWorks",
+        "Arrington XRP Capital Fund"
       ],
       "aliases": [
         "Evernorth",
@@ -681,14 +692,19 @@
         "DAT",
         "Armada Acquisition",
         "Asheesh Birla",
-        "SBI Holdings"
+        "SBI Holdings",
+        "RippleWorks",
+        "Arrington XRP Capital",
+        "Pathfinder"
       ],
-      "relationship": "Evernorth, led by former Ripple executive Asheesh Birla and backed by Ripple, SBI Holdings ($200 million), Pantera, Kraken and GSR, announced a SPAC merger with Armada Acquisition Corp. II to create a Nasdaq-listed XRP treasury company (ticker XRPN), with proceeds used to buy XRP on the open market. Shareholders approved the deal in October 2026, with closing expected around October 7, 2026 and about 473 million XRP expected at closing.",
-      "classification": "public-market XRP treasury vehicle; holdings measure treasury accumulation, not XRP payment usage",
-      "status": "announced October 2025; listing, holdings and any sales must be confirmed from current filings",
-      "source_url": "https://cointelegraph.com/news/evernorth-clears-shareholder-vote-ahead-nasdaq-debut-473m-xrp-treasury",
+      "relationship": "Evernorth, led by former Ripple executive Asheesh Birla and backed by Ripple, SBI Holdings ($200 million), Pantera, Kraken and GSR, announced a SPAC merger with Armada Acquisition Corp. II to create a Nasdaq-listed XRP treasury company (ticker XRPN). Shareholders approved the deal in October 2026, with about 473 million XRP expected at closing. The amended S-4 shows most of that XRP was contributed in kind rather than bought on the open market: Ripple contributed 126,791,458 XRP, the sponsor (Arrington XRP Capital Fund, majority funded by RippleWorks) subscribed with 211,319,096 XRP, and the Larsen Lam Children's Remainder Trust contributed 50,000,000 XRP, about 388.9 million XRP in total, alongside roughly $225 million of subscriber cash. The S-4 discloses that RippleWorks directs the sponsor's voting and that sponsor interests may diverge from public shareholders'. A Dec 15, 2026 8-K investor deck reported about 501 million XRP held by subsidiary Pathfinder as of Nov 30, 2026, about 360 million attributable to Evernorth.",
+      "classification": "public-market XRP treasury vehicle seeded largely with in-kind XRP from Ripple and Ripple-affiliated holders; holdings measure treasury accumulation and repackaging, not new open-market demand or XRP payment usage",
+      "status": "listed on Nasdaq as XRPN; in-kind contributions documented in the amended S-4; open-market purchases after closing and any sales must be confirmed from current filings",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2092592/000119312526324183/d944435ds4a.htm",
       "related_source_urls": [
-        "https://cointelegraph.com/news/evernorth-ripple-spac-xrp-treasury-deal"
+        "https://cointelegraph.com/news/evernorth-clears-shareholder-vote-ahead-nasdaq-debut-473m-xrp-treasury",
+        "https://cointelegraph.com/news/evernorth-ripple-spac-xrp-treasury-deal",
+        "https://www.sec.gov/Archives/edgar/data/2092592/000095010326019242/dp258598_ex9901.htm"
       ],
       "topic": "institutional_market_access",
       "priority": 4
@@ -1193,6 +1209,395 @@
       ],
       "topic": "xrp_utility",
       "priority": 4
+    },
+    {
+      "id": "western-union-xrapid-trial-2018",
+      "date": "2018-06",
+      "entities": [
+        "Western Union",
+        "Ripple",
+        "xRapid"
+      ],
+      "aliases": [
+        "Western Union",
+        "Hikmet Ersek",
+        "xRapid trial"
+      ],
+      "relationship": "Western Union tested Ripple's xRapid, the XRP-based product, on the US-Mexico corridor. In June 2018 CEO Hikmet Ersek said the trial had produced no cost savings, that \"it's still too expensive,\" and that XRP had been used only about 10 times, too small a trial to draw conclusions.",
+      "classification": "XRP-specific trial that did not scale; not evidence of current Western Union XRP use",
+      "status": "trial reported in 2018 with no cost savings; no later production use established by this source",
+      "source_url": "https://cryptoglobe.com/latest/2018/06/western-union-ceo-shocks-ripple-community-no-cost-savings-seen-by-using-xrp-during-xrapid-trial",
+      "topic": "xrp_payments",
+      "priority": 3
+    },
+    {
+      "id": "santander-one-pay-fx-xcurrent-2018",
+      "date": "2018-04-12",
+      "entities": [
+        "Santander",
+        "One Pay FX",
+        "xCurrent"
+      ],
+      "aliases": [
+        "One Pay FX",
+        "Santander One Pay FX",
+        "xCurrent"
+      ],
+      "relationship": "Santander launched One Pay FX, a mobile international money-transfer service built on Ripple's xCurrent messaging software, on April 12, 2018. In March 2019 Santander briefly said it had used XRP for payments, then retracted the next day, stating that \"One Pay FX uses xCurrent only.\"",
+      "classification": "Ripple software relationship; XRP use explicitly denied by the bank",
+      "status": "xCurrent-based service; the March 2019 XRP claim was retracted by Santander; later scope requires fresh confirmation",
+      "source_url": "https://decrypt.co/6065/santander-gives-xrp-holders-false-hope-subsequent-backtrack-is-devastating",
+      "related_source_urls": [
+        "https://www.theblock.co/post/36603/santander-bank-using-ripples-xcurrent-solution-for-upcoming-remittance-service-in-latin-america"
+      ],
+      "topic": "ripple_network",
+      "priority": 4
+    },
+    {
+      "id": "xrapid-commercial-launch-2018",
+      "date": "2018-10-01",
+      "entities": [
+        "Ripple",
+        "xRapid",
+        "Cuallix",
+        "Mercury FX",
+        "Catalyst Corporate Federal Credit Union"
+      ],
+      "aliases": [
+        "xRapid",
+        "Cuallix",
+        "Mercury FX",
+        "Catalyst Corporate"
+      ],
+      "relationship": "Ripple announced that xRapid, its product using XRP in the money flow (later renamed On-Demand Liquidity), went into commercial use with Cuallix, Mercury FX and Catalyst Corporate Federal Credit Union. CNBC reported XRP near $0.60 at the time, after a spike and sharp fall on reports of the launch.",
+      "classification": "first commercial XRP bridge-asset deployment; early customers are not evidence of current corridor volume",
+      "status": "launched October 2018; current use by these firms is not established by this source",
+      "source_url": "https://www.cnbc.com/2018/10/01/ripple-xrp-cryptocurrency-product-xrapid-goes-live-for-first-time.html",
+      "topic": "xrp_payments",
+      "priority": 4
+    },
+    {
+      "id": "bhutan-rma-cbdc-pilot-2021",
+      "date": "2021-09-23",
+      "entities": [
+        "Royal Monetary Authority of Bhutan",
+        "Ripple",
+        "digital ngultrum"
+      ],
+      "aliases": [
+        "Bhutan",
+        "Royal Monetary Authority",
+        "digital ngultrum"
+      ],
+      "relationship": "The Royal Monetary Authority of Bhutan announced a phased retail, cross-border and wholesale CBDC pilot using Ripple's CBDC Private Ledger, which is based on XRP Ledger technology. The announcement did not establish use of the XRP token.",
+      "classification": "central-bank CBDC pilot on a private XRPL-based ledger; not evidence of XRP token use",
+      "status": "experimental per the HRF CBDC Tracker; no national launch recorded; current status requires fresh confirmation",
+      "source_url": "https://ripple.com/ripple-press/royal-monetary-authority-of-bhutan-ripple-partner-to-pilot-cbdc-using-private-blockchain/",
+      "related_source_urls": [
+        "https://www.coindesk.com/business/2021/09/23/ripple-to-pilot-bhutans-cbdc-using-private-ledger/",
+        "https://cbdctracker.hrf.org/currency/bhutan"
+      ],
+      "topic": "government_digitization",
+      "priority": 3
+    },
+    {
+      "id": "colombia-banrep-ripple-cbdc-pilot-2023",
+      "date": "2023-06-15",
+      "entities": [
+        "Banco de la Republica",
+        "Ripple",
+        "Peersyst",
+        "Colombia"
+      ],
+      "aliases": [
+        "Banco de la Republica",
+        "Banco de la República",
+        "Colombia central bank"
+      ],
+      "relationship": "Colombia's central bank, with the ICT ministry, tested Ripple's CBDC Platform with Peersyst for high-value payments in a controlled environment. The pilot closed at the end of 2023; central-bank reports in 2024 and January 2025 found no sufficient reason to issue a retail or wholesale CBDC.",
+      "classification": "ended central-bank CBDC pilot; no XRP token use established",
+      "status": "pilot closed end of 2023; no issuance; central bank continues to study the topic",
+      "source_url": "https://www.theblock.co/post/234629/ripple-partners-with-colombias-central-bank-to-explore-blockchain-use-cases",
+      "related_source_urls": [
+        "https://cbdctracker.hrf.org/currency/colombia"
+      ],
+      "topic": "government_digitization",
+      "priority": 3
+    },
+    {
+      "id": "ripple-cbdc-georgia-montenegro-hongkong-2023",
+      "date": "2023-09",
+      "entities": [
+        "National Bank of Georgia",
+        "Central Bank of Montenegro",
+        "Hong Kong Monetary Authority",
+        "Ripple"
+      ],
+      "aliases": [
+        "National Bank of Georgia",
+        "Digital Lari",
+        "Central Bank of Montenegro",
+        "e-HKD"
+      ],
+      "relationship": "In 2023 the National Bank of Georgia selected Ripple as technology partner for a limited live Digital Lari pilot, the Central Bank of Montenegro announced a planned CBDC pilot with Ripple (April 2023), and Ripple was one of 16 firms in Hong Kong's e-HKD pilot. In May 2026 Tether launched a lari stablecoin with Georgian government support, which the HRF tracker says makes a Georgian CBDC launch less likely.",
+      "classification": "central-bank CBDC experiments using Ripple technology; not evidence of XRP token use",
+      "status": "all three listed as experimental by the HRF CBDC Tracker; no launch; Hong Kong focus moved to wholesale payments",
+      "source_url": "https://cbdctracker.hrf.org/currency/georgia",
+      "related_source_urls": [
+        "https://cbdctracker.hrf.org/currency/montenegro",
+        "https://cbdctracker.hrf.org/currency/hong-kong"
+      ],
+      "topic": "government_digitization",
+      "priority": 3
+    },
+    {
+      "id": "ripple-ends-quarterly-xrp-markets-reports-2025",
+      "date": "2025-05-05",
+      "entities": [
+        "Ripple",
+        "Brad Garlinghouse",
+        "XRP Markets Report"
+      ],
+      "aliases": [
+        "XRP Markets Report",
+        "quarterly XRP report",
+        "Ripple XRP sales disclosure"
+      ],
+      "relationship": "After the SEC case was resolved, CEO Brad Garlinghouse said on May 5, 2025 that Ripple would stop publishing its quarterly XRP Markets Reports, which had itemized Ripple's XRP sales. Ripple said it would keep publishing its XRP holdings and share updates through its regular channels.",
+      "classification": "change in Ripple's XRP supply disclosure; holdings still published, itemized sales no longer reported quarterly",
+      "status": "quarterly reports discontinued from Q2 2025; check Ripple's holdings page for current balances",
+      "source_url": "https://coinedition.com/ripple-ends-xrp-reports-sec-case-flexible-disclosure/",
+      "topic": "xrp_supply",
+      "priority": 4
+    },
+    {
+      "id": "ripple-equity-funding-and-buybacks-2019-2026",
+      "date": "2026-03-11",
+      "entities": [
+        "Ripple",
+        "Tetragon",
+        "SBI Holdings",
+        "Route 66 Ventures"
+      ],
+      "aliases": [
+        "Ripple share buyback",
+        "Ripple tender offer",
+        "Ripple valuation",
+        "Tetragon"
+      ],
+      "relationship": "Ripple raised a $200 million Series C led by Tetragon with SBI Holdings and Route 66 Ventures on December 20, 2019, at a reported $10 billion valuation. In March 2026 Ripple launched a share buyback of up to $750 million at a $50 billion valuation, after a reported October 2025 tender for up to $1 billion at $40 billion drew limited selling. The funding source for the buybacks was not disclosed.",
+      "classification": "Ripple corporate equity and valuation history; not a measure of XRP price or XRP demand",
+      "status": "March 2026 buyback reported via sources; Ripple remains private and said in January 2026 it plans to stay private",
+      "source_url": "https://www.theblock.co/news/business/2026-03-11-ripple-launches-750-million-share-buyback-at-50-billion-valuation-393299",
+      "related_source_urls": [
+        "https://www.theblock.co/post/51237/ripple-raises-200m-series-c-to-boost-xrp-adoption",
+        "https://www.theblock.co/news/markets/2026-01-06-ripple-reaffirms-no-ipo-384561"
+      ],
+      "topic": "corporate_treasury",
+      "priority": 3
+    },
+    {
+      "id": "sbi-ripple-equity-not-xrp-holdings-2026",
+      "date": "2026-02",
+      "entities": [
+        "SBI Holdings",
+        "Yoshitaka Kitao",
+        "Ripple"
+      ],
+      "aliases": [
+        "Yoshitaka Kitao",
+        "SBI Ripple stake",
+        "SBI XRP holdings"
+      ],
+      "relationship": "SBI Holdings chairman Yoshitaka Kitao denied a claim that SBI holds $10 billion of XRP, saying its exposure is \"around 9% of Ripple Lab\" equity. SBI separately funded $195 million in cash into Evernorth equity per its Schedule 13D.",
+      "classification": "corporate equity stake in Ripple the company; not evidence of SBI holding XRP tokens at that scale",
+      "status": "stated by Kitao in February 2026; current stake size requires fresh confirmation",
+      "source_url": "https://beincrypto.com/sbi-holdings-ripple-stake-xrp-valuation/",
+      "topic": "corporate_treasury",
+      "priority": 4
+    },
+    {
+      "id": "vivopower-ripple-shares-exit-2026",
+      "date": "2026-02-05",
+      "entities": [
+        "VivoPower",
+        "KWeather",
+        "Lean Ventures",
+        "Ripple"
+      ],
+      "aliases": [
+        "VivoPower",
+        "VVPR",
+        "KWeather"
+      ],
+      "relationship": "VivoPower, which had announced a $100 million XRP treasury strategy, completed an agreement in which KWeather acquired economic rights to Ripple Labs shares held by VivoPower, with the rest going to Lean Ventures. VivoPower said it would not acquire digital assets on its balance sheet. Its position was in Ripple company shares, not XRP tokens.",
+      "classification": "abandoned XRP-treasury plan; position was Ripple equity, not XRP",
+      "status": "exited digital-asset treasury strategy in 2026",
+      "source_url": "https://vivopower.com/news-and-insights/vivopower-completes-definitive-agreement-with-kweather-and-advance-transfer-of-its-digital-asset-treasury-holdings",
+      "topic": "corporate_treasury",
+      "priority": 3
+    },
+    {
+      "id": "swift-shared-ledger-linea-2026",
+      "date": "2026-07-10",
+      "entities": [
+        "Swift",
+        "Consensys",
+        "Linea",
+        "Chainlink"
+      ],
+      "aliases": [
+        "Swift shared ledger",
+        "Swift blockchain ledger",
+        "SWIFT ledger",
+        "Linea"
+      ],
+      "relationship": "Swift declared its shared blockchain ledger ready for initial use, with 17 early-adopter banks preparing to pilot 24/7 cross-border payments using bank-issued tokenized deposits. Reporting says the ledger runs on Linea, an Ethereum layer-2 built by Consensys, with Chainlink CCIP for interoperability. Neither Swift's announcement nor the reporting mentions XRP or the XRP Ledger.",
+      "classification": "competing bank-led tokenized-deposit infrastructure; no XRP or XRPL role established",
+      "status": "ready for initial use in July 2026; live production transactions and volumes must be confirmed",
+      "source_url": "https://www.swift.com/news-events/news/collaborative-innovation-bringing-swifts-shared-blockchain-based-ledger-life",
+      "related_source_urls": [
+        "https://crypto-jazz.com/blockchain/2026/07/09/swift-blockchain-ledger-live-17-banks/"
+      ],
+      "topic": "competing_rails",
+      "priority": 4
+    },
+    {
+      "id": "bank-consortium-stablecoin-and-tokenized-deposits-2026",
+      "date": "2026-09-01",
+      "entities": [
+        "Bank of America",
+        "Wells Fargo",
+        "Citi",
+        "JPMorgan Chase",
+        "Goldman Sachs",
+        "The Clearing House"
+      ],
+      "aliases": [
+        "bank consortium stablecoin",
+        "21 banks stablecoin",
+        "The Clearing House tokenized deposits",
+        "Wells Fargo stablecoin",
+        "Bank of America stablecoin"
+      ],
+      "relationship": "On September 1, 2026, 21 institutions including Bank of America, Wells Fargo, Citi, Goldman Sachs, PNC and Capital One announced a new company to issue a bank-backed U.S. dollar stablecoin, targeting the first half of 2027. Separately, JPMorgan Chase, Citi, Bank of America and Wells Fargo plan a tokenized-deposit network through The Clearing House for the first half of 2027. Neither initiative names Ripple, XRP or the XRP Ledger.",
+      "classification": "bank-issued stablecoin and tokenized-deposit rails that compete with XRP bridge use; not evidence of bank XRP adoption",
+      "status": "announced; launch targets first half of 2027; chain choices and live volumes must be confirmed",
+      "source_url": "https://www.bankingdive.com/news/bofa-wells-fargo-citi-back-upcoming-stablecoin-goldman-pnc-capital-one/829318/",
+      "related_source_urls": [
+        "https://unchainedcrypto.com/jpmorgan-citi-bofa-and-wells-fargo-plan-2027-tokenized-deposit-network-as-banks-move-to-counter-stablecoins/"
+      ],
+      "topic": "competing_rails",
+      "priority": 4
+    },
+    {
+      "id": "bofa-xrpl-identity-patent-2026",
+      "date": "2026-12-01",
+      "entities": [
+        "Bank of America",
+        "XRP Ledger"
+      ],
+      "aliases": [
+        "Bank of America patent",
+        "BofA patent",
+        "12,818,334"
+      ],
+      "relationship": "Bank of America was granted US Patent 12,818,334 B1 (filed December 2, 2025) for a mixed-reality banking system pairing AI decision intelligence with blockchain, naming XRP Ledger NFTs as a second-layer identity check in three claims. The patent covers the ledger, not the XRP token.",
+      "classification": "patent naming the XRP Ledger; not evidence of production use, a partnership or XRP token use",
+      "status": "granted December 1, 2026; no live product or pilot confirmed",
+      "source_url": "https://cryptobriefing.com/bank-of-america-patent-xrp-ledger/",
+      "topic": "institutional_banking",
+      "priority": 3
+    },
+    {
+      "id": "xrpl-lending-vaults-halted-2026",
+      "date": "2026-12-13",
+      "entities": [
+        "XRP Ledger",
+        "Ripple",
+        "XRP Ledger Operations"
+      ],
+      "aliases": [
+        "XLS-66",
+        "lending protocol",
+        "single-asset vaults",
+        "fixLendingProtocolV1_2"
+      ],
+      "relationship": "XRPL single-asset vaults and institutional lending were set to activate December 9 and 11, 2026, but validators withdrew support after late audits found defects, including a bug that could double-charge late interest. Ripple withdrew its backing December 1. Fixes require a new amendment, fixLendingProtocolV1_2, and another 80% validator vote.",
+      "classification": "delayed XRPL protocol upgrade; no user funds were at risk because it never activated",
+      "status": "on hold as of December 2026; no new activation date",
+      "source_url": "https://cryptoslate.com/xrp-ledger-lending-validator-vote/",
+      "topic": "xrpl_governance",
+      "priority": 4
+    },
+    {
+      "id": "michael-barr-ripple-adviser-fed-2015-2022",
+      "date": "2022-07-13",
+      "entities": [
+        "Michael Barr",
+        "Federal Reserve",
+        "Ripple"
+      ],
+      "aliases": [
+        "Michael Barr",
+        "Michael S. Barr"
+      ],
+      "relationship": "Ripple named former Treasury official Michael S. Barr as an adviser on July 29, 2015. He was later confirmed by the Senate on July 13, 2022 as the Federal Reserve's Vice Chair for Supervision.",
+      "classification": "public career link between Ripple and a U.S. regulator; not evidence of Fed policy favoring Ripple or XRP",
+      "status": "historical advisory role; his Fed role and term must be checked against current Fed records",
+      "source_url": "https://ripple.com/ripple-press/ripple-labs-names-michael-s-barr-as-advisor/",
+      "related_source_urls": [
+        "https://www.theblock.co/news/regulation/2022-07-13-former-ripple-adviser-barr-confirmed-by-senate-for-fed-job-157460"
+      ],
+      "topic": "policy_influence",
+      "priority": 3
+    },
+    {
+      "id": "ripple-political-spending-2024-2026",
+      "date": "2026-07",
+      "entities": [
+        "Ripple",
+        "Fairshake",
+        "Trump-Vance Inaugural Committee",
+        "Chris Larsen"
+      ],
+      "aliases": [
+        "Fairshake",
+        "Ripple political donations",
+        "inaugural committee",
+        "Future Forward"
+      ],
+      "relationship": "FEC filings reported Ripple gave almost $4.9 million to the Trump-Vance inaugural committee, the second-largest gift overall (reported April 2025). Public Citizen's FEC tally puts Ripple's Fairshake super PAC network giving at about $48 million in the 2026 cycle and about $73 million across the 2024 and 2026 cycles. Co-founder Chris Larsen personally gave nearly $10 million to the pro-Harris Future Forward PAC in 2024, including $1 million in XRP.",
+      "classification": "political spending and access; not evidence of government use or purchase of XRP",
+      "status": "figures as reported through July 2026; current totals must be checked against FEC data",
+      "source_url": "https://fortune.com/crypto/2025/04/21/donald-trump-inauguration-fund-crypto-coinbase-ripple-circle-18-million/",
+      "related_source_urls": [
+        "https://icobench.com/news/ripple-fairshake-donation-2026-midterms/",
+        "https://crypto.news/ripples-other-ledger-what-48-million-in-politics-buys/",
+        "https://benzinga.com/markets/cryptocurrency/24/10/41437657/ripple-co-founder-donates-10-million-to-kamala-harris-campaign"
+      ],
+      "topic": "policy_influence",
+      "priority": 3
+    },
+    {
+      "id": "us-crypto-reserve-post-no-xrp-purchases-2025",
+      "date": "2025-03-02",
+      "entities": [
+        "Donald Trump",
+        "U.S. Crypto Strategic Reserve",
+        "XRP"
+      ],
+      "aliases": [
+        "Crypto Strategic Reserve",
+        "strategic crypto reserve",
+        "Digital Asset Stockpile"
+      ],
+      "relationship": "On March 2, 2025 President Trump posted that his administration was working toward a Crypto Strategic Reserve and named XRP, Solana and Cardano, then Bitcoin and Ether. Prices spiked and were back near pre-announcement levels by the next afternoon. No government XRP purchases followed.",
+      "classification": "political announcement with short-lived price effect; not evidence of U.S. government XRP buying",
+      "status": "no XRP purchases by the U.S. government established; check current executive actions before citing",
+      "source_url": "https://www.pbs.org/newshour/economy/trumps-announcement-that-he-wants-a-u-s-crypto-strategic-reserve-sent-crypto-prices-on-short-lived-surge",
+      "topic": "policy_influence",
+      "priority": 3
     }
   ]
 }
