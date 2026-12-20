@@ -116,3 +116,27 @@ def test_xrpl_amendments_still_land_under_xrp_ledger():
     ]
     for item in cases:
         assert T.topic_for_item(item) == T.XRPL, (item.title, T.topic_for_item(item))
+
+
+def test_regulation_and_etf_news_that_names_xrp_gets_its_subject_label():
+    # Wayne: "SEC approves XRP ETF" should read as regulation/ETF news, not XRP Ledger.
+    cases = [
+        (_item("SEC approves XRP ETF", "cointelegraph-rss"), T.REGULATION),
+        (_item("Court filing in SEC v. XRP holder case", "courtlistener-recap"), T.REGULATION),
+        (_item("XRP ETFs record their worst month of outflows", "cryptoslate-rss"), T.MARKETS),
+        (_item("CME launches options on XRP futures", "cme-google-news-discovery"), T.MARKETS),
+        (_item("Gemini's thin XRP order book raises concerns", "cryptoslate-rss"), T.MARKETS),
+    ]
+    for item, topic in cases:
+        assert T.topic_for_item(item) == topic, (item.title, T.topic_for_item(item))
+
+
+def test_xrp_ledger_network_news_keeps_its_label_even_with_regulatory_words():
+    cases = [
+        _item("XRP Ledger amendment fixCleanup3_5_0 reached 80% validator majority"),
+        _item("rippled 3.5.0 adds rules for AMM clawback"),
+        _item("Amendment voting update", "xrpl-amendments"),
+        _item("Why Evernorth needed 20 million more XRP just to stand still", entities=["XRP"]),
+    ]
+    for item in cases:
+        assert T.topic_for_item(item) == T.XRPL, (item.title, T.topic_for_item(item))
