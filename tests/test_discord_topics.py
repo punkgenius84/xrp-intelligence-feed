@@ -91,3 +91,28 @@ def test_publish_posts_colored_embeds_when_the_webhook_supports_them():
                      out=lambda _: None)
     assert report.posted == 1
     assert sent[0][1] == T.REGULATION.color and sent[0][0].startswith("**⚖️ Regulation & courts**")
+
+
+def test_bare_amendment_or_validator_words_are_not_xrpl_news():
+    # ChatGPT review on #570: these must not land under XRP & XRP Ledger.
+    cases = [
+        (_item("SEC announces amendment to ETF filing", "sec-press-releases"), T.REGULATION),
+        (_item("SEC Proposes Amendments to Broker-Dealer Financial Responsibility Requirements",
+               "cointelegraph-rss"), T.REGULATION),
+    ]
+    for item, topic in cases:
+        assert T.topic_for_item(item) == topic, (item.title, T.topic_for_item(item))
+    for title in ("Ethereum validators race to exit after staking change",
+                  "Solana validator client ships an amendment to its fee schedule"):
+        assert T.topic_for_item(_item(title, "decrypt-rss")) != T.XRPL, title
+
+
+def test_xrpl_amendments_still_land_under_xrp_ledger():
+    cases = [
+        _item("XRP Ledger amendment fixCleanup3_5_0 reached 80% validator majority"),
+        _item("Validators back fixAMMv1_1 amendment for activation"),
+        _item("Amendment voting update", "xrpl-amendments"),
+        _item("New amendment reaches majority", categories=["xrp_protocol_development"]),
+    ]
+    for item in cases:
+        assert T.topic_for_item(item) == T.XRPL, (item.title, T.topic_for_item(item))

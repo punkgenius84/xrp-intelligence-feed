@@ -51,7 +51,10 @@ _MARKET_WORDS = re.compile(r"\b(?:ETFs?|ETPs?|futures|options|perpetuals?|order 
                            r"inflows?|exchange|listing|liquidations?)\b", re.IGNORECASE)
 _MACRO_WORDS = re.compile(r"\b(?:Fed|FOMC|Federal Reserve|Treasury|central bank|rate (?:hike|cut)s?|"
                           r"interest rates?|inflation|Bank of Japan|BOJ|ECB|Bank of England)\b")
-_XRPL_WORDS = re.compile(r"\b(?:XRP|XRPL|XRP Ledger|rippled)\b|\b(?i:amendment|validators?)\b")
+# XRP itself, or an XRPL amendment-style identifier (fixCleanup3_5_0, fixAMMv1_1). The bare words
+# "amendment" and "validator" only count when one of these is in the headline too, so an SEC
+# rule amendment or an Ethereum validator story is not labeled as XRP Ledger news.
+_XRPL_WORDS = re.compile(r"\b(?:XRP|XRPL|XRP Ledger|rippled)\b|\bfix[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b")
 
 
 def _values(value: Any) -> list[str]:
