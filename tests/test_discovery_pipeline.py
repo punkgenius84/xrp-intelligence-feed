@@ -42,7 +42,7 @@ def test_discovery_candidate_uses_existing_intelligence_pipeline_and_persists_st
         "max_issuers_per_run": 5,
     }
     seen = JsonState(str(tmp_path / "seen.json"))
-    discovery = JsonDiscoveryState(tmp_path / "discovery.json")
+    discovery = JsonDiscoveryState(tmp_path / "discovery.json", retention_days=3650)  # STAMP is a fixed date; keep it inside retention
     result = main.run_pipeline(
         sources=[], state=seen, discovery_sources=[discovery_source], discovery_state=discovery,
     )
