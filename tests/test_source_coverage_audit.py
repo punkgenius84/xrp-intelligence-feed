@@ -77,3 +77,14 @@ def test_403_sources_use_google_news_fallbacks():
                      "ofac-google-news-fallback"):
         assert discovery[fallback]["enabled"] is True
         validate_google_news_source(discovery[fallback])
+
+
+def test_bitwise_newsrooms_are_searched_for_xrp_news():
+    discovery = _sources()
+    for sid, host in (("bitwise-us-google-news-discovery", "bitwiseinvestments.com"),
+                      ("bitwise-eu-google-news-discovery", "bitwiseinvestments.eu")):
+        source = discovery[sid]
+        assert source["enabled"] is True
+        validate_google_news_source(source)
+        assert source["publisher_host"] == host
+        assert "XRP" in source["source_url"]

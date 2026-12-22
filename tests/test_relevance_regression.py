@@ -1087,3 +1087,36 @@ def test_cme_xrp_launch_announcement_still_scores():
     score, reasons = score_relevance(item)
     assert "filter:cme_product_page" not in item.score_signals
     assert score >= 30, (score, reasons)
+
+
+def _scored(title, summary, source="Google News", source_id="relevance-regression"):
+    item = NewsItem(title=title, summary=summary, url="https://example.com/a", source=source,
+                    source_id=source_id, published_at=STAMP)
+    detect_entities(item)
+    classify_source_quality(item)
+    return score_relevance(item)
+
+
+def test_xrp_etp_launch_headline_clears_the_gate():
+    # Bitwise's GXRP listing for Italian retail (Dec 2026) scored 25 because "ETP" was not a keyword.
+    score, reasons = _scored(
+        "Bitwise Targets January 11 Launch of XRP ETP for Italian Retail Investors",
+        "Google News discovery; publisher attribution: Blockonomi. Bitwise Targets January 11 Launch of "
+        "XRP ETP for Italian Retail Investors Blockonomi",
+    )
+    assert score >= 30, reasons
+
+
+def test_plural_etfs_counts_like_etf():
+    plural, _ = _scored("XRP ETFs log record December outflows", "Spot XRP ETFs saw outflows.")
+    single, _ = _scored("XRP ETF logs record December outflows", "Spot XRP ETF saw outflows.")
+    assert plural == single
+
+
+def test_crypto_etp_story_without_xrp_still_scores_zero():
+    # Generic crypto ETP news that never names XRP stays out, as before.
+    score, _ = _scored("Bitwise lines up 10 crypto ETPs for Italy's retail market",
+                       "Bitwise's planned listings coincide with Borsa Italiana's opening of crypto-linked "
+                       "investment products to retail investors on Jan. 11.", source="Cointelegraph",
+                       source_id="cointelegraph-rss")
+    assert score == 0

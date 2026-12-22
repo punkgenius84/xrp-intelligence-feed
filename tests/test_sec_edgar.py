@@ -151,6 +151,8 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "hkma-google-news-discovery",
         "sbi-google-news-discovery",
         "cme-google-news-discovery",
+        "bitwise-us-google-news-discovery",
+        "bitwise-eu-google-news-discovery",
     }
 
 

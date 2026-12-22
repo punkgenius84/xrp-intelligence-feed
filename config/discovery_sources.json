@@ -1166,6 +1166,32 @@
       "max_items": 100,
       "publisher_host": "cmegroup.com",
       "publisher_name": "CME Group"
+    },
+    {
+      "source_id": "bitwise-us-google-news-discovery",
+      "name": "Bitwise newsroom, US (Google News; XRP fund issuer)",
+      "authority_tier": 1,
+      "category": "company",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Abitwiseinvestments.com%20%28XRP%20OR%20Ripple%20OR%20RLUSD%20OR%20XRPL%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "bitwiseinvestments.com",
+      "publisher_name": "Bitwise"
+    },
+    {
+      "source_id": "bitwise-eu-google-news-discovery",
+      "name": "Bitwise newsroom, Europe (Google News; XRP ETP issuer)",
+      "authority_tier": 1,
+      "category": "company",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Abitwiseinvestments.eu%20%28XRP%20OR%20Ripple%20OR%20RLUSD%20OR%20XRPL%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "bitwiseinvestments.eu",
+      "publisher_name": "Bitwise"
     }
   ]
 }
