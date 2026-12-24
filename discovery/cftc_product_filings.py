@@ -313,7 +313,7 @@ class CFTCProductFilingsDiscovery:
             when = (filing["date"].strftime("%B %d, %Y").replace(" 0", " ")
                     if filing["date"] else "an unlisted date")
             kind = ", ".join(part for part in (filing["category"], filing["subcategory"]) if part)
-            summary = (f"CFTC product filing: {org_name} ({filing['organization']}) "
+            summary = (f"CFTC product filing: {org_name} "
                        f"{_status_verb(filing)} the {filing['product']} on {when}. "
                        f"Type: {filing['type'] or 'not listed'}."
                        + (f" CFTC category: {kind}." if kind else "")
