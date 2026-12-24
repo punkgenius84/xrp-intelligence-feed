@@ -37,6 +37,8 @@ Source health is monitored on every run. A failing source raises a warning after
 
 **Participant check.** Regulator events (roundtables, hearings, advisory committees, open meetings) often name nobody in the headline. For up to 8 recent official regulator items per run whose title reads like an event, the run reads the official page and up to 2 same-site agenda/participant/event pages it links, and searches them for the names in `config/participant_watchlist.json` (Ripple, its executives, XRP, RLUSD, XRP Ledger). A match adds a separate `Ripple named as a participant: …` item that is scored as Ripple news; no match, or an unreadable page, leaves the normal score in charge. The CFTC events page (`cftc-events`) is a source so scheduled meetings are checked the day they are listed. Set `PARTICIPANT_DIG=0` to switch the check off.
 
+**CFTC product filings.** New contracts that exchanges self-certify (Regulation 40.2) or submit for approval (40.3) never appear in CFTC press releases. The `cftc-product-filings` source reads the first page of the CFTC product filings table for each exchange code in its `organizations` list (ForecastEx, Kalshi, Coinbase Derivatives, CME, Cboe Futures, Bitnomial, Gemini, QCX, Crypto.com) and keeps rows whose product name names XRP, XRPL, the XRP Ledger, Ripple or RLUSD. A withdrawn filing that the same exchange refiled under the same name is dropped as the old copy.
+
 ## How the analysis stays honest
 
 - **Grounding checks:** analysis that adds numbers, dates or IDs not found in the source or stored history is rejected and retried, and forecasts can't invent amounts or percentages.
