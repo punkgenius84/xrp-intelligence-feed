@@ -104,7 +104,7 @@ def test_continuation_is_called_an_old_family():
     record = _record("A method comprising paying with XRP cryptocurrency.", family=WELLS_FAMILY)
     assert (record["family"], record["family_since"]) == ("continuation", date(2015, 6, 26))
     summary = describe_patent(record, GRANTED)[1]
-    assert "Not a new invention" in summary and "first filed in 2015" in summary
+    assert "Not a new invention" in summary and "goes back to at least 2015" in summary
 
 
 def test_provisional_alone_is_not_an_older_family():

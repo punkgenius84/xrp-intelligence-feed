@@ -239,7 +239,7 @@ def _join(names: list[str]) -> str:
 def family_sentence(record: dict[str, Any]) -> str:
     since = record["family_since"]
     if record["family"] in {"continuation", "division"}:
-        when = f" first filed in {since.year}" if since else ""
+        when = f" that goes back to at least {since.year}" if since else ""
         return f"Not a new invention: it's another filing in a patent family{when}."
     if record["family"] == "in-part":
         when = f" from {since.year}" if since else ""
