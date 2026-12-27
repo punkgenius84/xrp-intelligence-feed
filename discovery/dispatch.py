@@ -15,6 +15,7 @@ from discovery.cftc_rss import CFTCRSSDiscovery, validate_cftc_source
 from discovery.cftc_events import CFTCEventsDiscovery, validate_cftc_events_source
 from discovery.cftc_product_filings import (CFTCProductFilingsDiscovery,
                                            validate_cftc_products_source)
+from discovery.patent_gazette import PatentGazetteDiscovery, validate_patent_gazette_source
 from discovery.institutional_press import InstitutionalPressDiscovery, validate_institutional_source
 from discovery.federal_register import (FederalRegisterDiscovery,
                                          validate_federal_register_source)
@@ -76,6 +77,7 @@ def validate_discovery_sources(payload: object) -> list[dict[str, Any]]:
             "cftc_rss": validate_cftc_source,
             "cftc_events_html": validate_cftc_events_source,
             "cftc_product_filings_html": validate_cftc_products_source,
+            "uspto_patent_gazette_html": validate_patent_gazette_source,
             "fincen_press_releases": validate_fincen_source,
             "fdic_press_releases": validate_fdic_source,
             "treasury_press_releases": validate_treasury_source,
@@ -145,6 +147,8 @@ def create_strategy(source: dict[str, Any], **kwargs: Any) -> DiscoveryStrategy:
         return CFTCEventsDiscovery(source, **kwargs)
     if method == "cftc_product_filings_html":
         return CFTCProductFilingsDiscovery(source, **kwargs)
+    if method == "uspto_patent_gazette_html":
+        return PatentGazetteDiscovery(source, **kwargs)
     if method == "fincen_press_releases":
         return FinCENPressReleasesDiscovery(source, **kwargs)
     if method == "fdic_press_releases":

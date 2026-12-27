@@ -179,6 +179,19 @@
       "max_items": 20
     },
     {
+      "source_id": "uspto-patent-gazette",
+      "name": "USPTO Official Gazette",
+      "authority_tier": 1,
+      "category": "patents",
+      "discovery_method": "uspto_patent_gazette_html",
+      "source_url": "https://patentsgazette.uspto.gov/",
+      "enabled": true,
+      "lookback_days": 14,
+      "classes": ["G06Q", "G07F", "G07G", "H04L_9", "H04L_63", "H04L_67", "G06F_16", "G06F_21"],
+      "max_pages_per_run": 60,
+      "max_items": 5
+    },
+    {
       "source_id": "fincen-press-releases",
       "name": "Financial Crimes Enforcement Network",
       "authority_tier": 1,
