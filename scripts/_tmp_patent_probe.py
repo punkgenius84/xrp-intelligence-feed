@@ -2,24 +2,20 @@
 import re, time, requests
 from urllib.parse import urljoin
 UA = {"User-Agent": "XRPIntelligenceFeed/0.3"}
-def get(url, show=0):
+B = "https://patentsgazette.uspto.gov/week48/OG/"
+def get(url, a=0, b=0):
     r = requests.get(url, headers=UA, timeout=30); time.sleep(0.3)
-    print(f"\n##### {r.status_code} {len(r.content)} etag={r.headers.get('etag')} lm={r.headers.get('last-modified')} {r.url}")
-    if show: print(r.text[:show])
+    print(f"\n##### {r.status_code} {len(r.content)} {r.url}")
+    if b: print(r.text[a:b])
     return r.text if r.ok else ""
-def links(base, t): return list(dict.fromkeys(urljoin(base, x) for x in re.findall(r'(?:href|src|HREF|SRC)="([^"#]+)', t)))
-seen = {}
-queue = ["https://patentsgazette.uspto.gov/week48/OG/issue_home.html"]
-n = 0
-while queue and n < 14:
-    u = queue.pop(0)
-    if u in seen: continue
-    n += 1
-    t = get(u, 2500 if n < 9 else 800); seen[u] = t
-    ls = [x for x in links(u, t) if "/week48/" in x and x.endswith((".html", ".htm")) and "/html/" not in x]
-    print("LINKS", len(ls), ls[:25], "...", ls[-5:])
-    queue += [x for x in ls if x not in seen and x not in queue]
-allv = " ".join(seen.values())
-print("G06Q-ish", re.findall(r'[^"\s<>]*G06Q[^"\s<>]*', allv)[:20])
-rec = set(x for u, t in seen.items() for x in links(u, t) if "/html/" in x)
-print("records", len(rec), sorted(rec)[:5])
+def links(base, t): return list(dict.fromkeys(urljoin(base, x) for x in re.findall(r'(?i)(?:href|src)="([^"#]+)', t)))
+c = get(B + "classification.html")
+for m in re.finditer(r'(?m)^\s*(?:var|function)[^\n]{0,90}', c): print(m.group(0).strip()[:90])
+i = c.find("function"); print(c[i:i+6000])
+p = get(B + "patent.html"); i = p.find("function"); print(p[i:i+2500])
+g = get(B + "classification/cpcClassGroup_G06.html", 0, 1800)
+ls = links(B + "classification/cpcClassGroup_G06.html", g); print(len(ls), ls[:12], ls[-6:])
+sub = [x for x in ls if "G06Q" in x][:1]
+if sub:
+    s = get(sub[0], 0, 2500); l2 = links(sub[0], s); print(len(l2), l2[:10], l2[-3:])
+print(get(B + "html/1553-1/US12818334-20261201.html"))
