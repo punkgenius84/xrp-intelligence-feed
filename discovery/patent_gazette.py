@@ -212,11 +212,16 @@ def parse_patent_record(page: str) -> dict[str, Any]:
                               r"(?= of (?:application|abandoned|international))", text, re.IGNORECASE)
             if match:
                 kind = match.group(1).casefold()
+                # A provisional, or the international (PCT) filing this one came from, is the
+                # same invention's first step and not an older US patent filing.
+                parents = re.split(r"\bprovisional\b", text, maxsplit=1, flags=re.IGNORECASE)[0]
+                own_step = re.sub(r"application No\.\s*PCT/\S+\s*filed on [^;.]*?\.?\s*\d{1,2},\s+\d{4}",
+                                  "", parents, flags=re.IGNORECASE)
+                if not re.search(r"\bapplication No\.", own_step, re.IGNORECASE):
+                    continue
                 record["family"] = ("in-part" if "part" in kind
                                     else "division" if kind.startswith("div") else "continuation")
-                # A provisional is a placeholder for this same invention, not an older one.
-                parents = re.split(r"\bprovisional\b", text, maxsplit=1, flags=re.IGNORECASE)[0]
-                earlier = _dates(parents)
+                earlier = _dates(own_step)
                 record["family_since"] = min(earlier) if earlier else None
     return record
 
