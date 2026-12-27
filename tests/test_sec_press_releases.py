@@ -16,7 +16,7 @@ STAMP = datetime(2026, 9, 27, 23, 0, tzinfo=timezone.utc)
 FIXTURE = Path(__file__).parent / "fixtures" / "sec_press_releases.xml"
 SOURCE_ID = "sec-press-releases"
 METHOD = "sec_press_releases_rss"
-FEED_URL = "https://www.sec.gov/news/pressreleases.rss"
+FEED_URL = "https://www.sec.gov/news/pressreleases.rss"
 SEC_FEED_ID = "press_releases"
 
 
