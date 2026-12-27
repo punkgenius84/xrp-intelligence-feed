@@ -25,7 +25,7 @@ from typing import Any, Callable
 from urllib.parse import urljoin, urlsplit
 
 from discovery.base import DiscoveryResult
-from discovery.change_events import check_int, check_source, stored_progress, utc
+from discovery.change_events import check_int, check_source, never_raise, stored_progress, utc
 from discovery.http import BoundedHttpClient, DiscoveryHttpError
 from discovery.models import DiscoveryCandidate
 from intelligence.article_text import extract_article_text
@@ -151,6 +151,7 @@ class NYDFSDiscovery:
             source_native_metadata={"kind": item["kind"], "category": item["category"]},
         )
 
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         now = self.now()
         if now.tzinfo is None:

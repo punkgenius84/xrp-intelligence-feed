@@ -29,8 +29,8 @@ from typing import Any, Callable
 import requests
 
 from discovery.base import DiscoveryResult
-from discovery.change_events import (alert_url, check_int, check_source, live_events, new_event,
-                                     parse_time, stored_progress, to_candidate, utc)
+from discovery.change_events import (alert_url, check_int, check_source, live_events, never_raise,
+                                     new_event, parse_time, stored_progress, to_candidate, utc)
 from discovery.xrpl_rpc import RIPPLE_EPOCH, RpcError, USER_AGENT, post_json, validate_servers, xrpl_call
 
 SUPPLY_SOURCE_ID = "xrpl-supply"
@@ -279,6 +279,7 @@ class XRPLSupplyDiscovery:
 
     # --- run -----------------------------------------------------------------------------
 
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         now = self.now()
         if now.tzinfo is None:

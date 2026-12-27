@@ -13,14 +13,28 @@ query string (see ``alert_url``).
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from functools import wraps
 import re
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 from urllib.parse import quote, urlsplit
 
+from discovery.base import DiscoveryResult
 from discovery.models import DiscoveryCandidate
 
 KEEP_FOR = timedelta(hours=24)
 _FIELDS = ("id", "title", "summary", "url", "found", "document_type")
+
+
+def never_raise(collect: Callable[..., DiscoveryResult]) -> Callable[..., DiscoveryResult]:
+    """An exception in one source stops the whole run, so odd data must only fail that source."""
+    @wraps(collect)
+    def guarded(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
+        try:
+            return collect(self, source_state)
+        except Exception as exc:
+            return DiscoveryResult(self.source_id, self.discovery_method, "failed",
+                                   errors=[f"unexpected {exc.__class__.__name__}: {str(exc)[:120]}"])
+    return guarded
 
 
 def utc(value: datetime) -> datetime:

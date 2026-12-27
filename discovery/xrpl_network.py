@@ -24,7 +24,7 @@ from typing import Any, Callable
 import requests
 
 from discovery.base import DiscoveryResult
-from discovery.change_events import (check_int, check_source, live_events, new_event,
+from discovery.change_events import (check_int, check_source, live_events, never_raise, new_event,
                                      stored_progress, to_candidate)
 from discovery.xrpl_rpc import RIPPLE_EPOCH, RpcError, validate_servers, xrpl_call
 
@@ -132,6 +132,7 @@ class XRPLNetworkDiscovery:
                 continue
         return len(agree) >= 2
 
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         now = self.now()
         if now.tzinfo is None:

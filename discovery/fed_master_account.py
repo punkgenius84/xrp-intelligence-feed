@@ -22,8 +22,8 @@ import re
 from typing import Any, Callable
 
 from discovery.base import DiscoveryResult
-from discovery.change_events import (alert_url, check_source, live_events, new_event, parse_time,
-                                     stored_progress, to_candidate)
+from discovery.change_events import (alert_url, check_source, live_events, never_raise, new_event,
+                                     parse_time, stored_progress, to_candidate)
 from discovery.http import BoundedHttpClient, DiscoveryHttpError
 
 FED_ACCOUNT_SOURCE_ID = "fed-master-account-requests"
@@ -153,6 +153,7 @@ class FedAccountRequestsDiscovery:
                 before, now))
         return events, known
 
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         now = self.now()
         if now.tzinfo is None:

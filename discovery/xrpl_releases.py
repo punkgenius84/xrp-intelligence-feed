@@ -13,7 +13,7 @@ from typing import Any, Callable
 import xml.etree.ElementTree as ET
 
 from discovery.base import DiscoveryResult
-from discovery.change_events import check_int, check_source, parse_time
+from discovery.change_events import check_int, check_source, never_raise, parse_time
 from discovery.http import BoundedHttpClient, DiscoveryHttpError
 from discovery.models import DiscoveryCandidate
 from discovery.normalization import plain_text
@@ -72,6 +72,7 @@ class XRPLReleasesDiscovery:
         self.http = http or BoundedHttpClient(user_agent="XRPIntelligenceFeed/0.5")
         self.now = now
 
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
         now = self.now()
         if now.tzinfo is None:
