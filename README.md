@@ -39,6 +39,8 @@ Source health is monitored on every run. A failing source raises a warning after
 
 **CFTC product filings.** New contracts that exchanges self-certify (Regulation 40.2) or submit for approval (40.3) never appear in CFTC press releases. The `cftc-product-filings` source reads the first page of the CFTC product filings table for each exchange code in its `organizations` list (ForecastEx, Kalshi, Coinbase Derivatives, CME, Cboe Futures, Bitnomial, Gemini, QCX, Crypto.com) and keeps rows whose product name names XRP, XRPL, the XRP Ledger, Ripple or RLUSD. A withdrawn filing that the same exchange refiled under the same name is dropped as the old copy.
 
+**Patent watch.** The `uspto-patent-gazette` source reads the patent office's weekly gazette of newly granted patents (every Tuesday; no account or key) for the CPC classes in its `classes` list and posts patents that name XRP, the XRP Ledger, RLUSD or Ripple, or that Ripple owns. The post says whether the name is in the printed claim, is one option in a list of coins, is only in the title, or appears only as the owner, and whether the patent is another filing in an older family. An issue is read `max_pages_per_run` patents at a time and then left alone until the next one. It can't see pending applications, claims the gazette doesn't print (it prints one, normally claim 1), or the description.
+
 ## How the analysis stays honest
 
 - **Grounding checks:** analysis that adds numbers, dates or IDs not found in the source or stored history is rejected and retried, and forecasts can't invent amounts or percentages.
