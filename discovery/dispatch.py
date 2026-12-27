@@ -16,6 +16,11 @@ from discovery.cftc_events import CFTCEventsDiscovery, validate_cftc_events_sour
 from discovery.cftc_product_filings import (CFTCProductFilingsDiscovery,
                                            validate_cftc_products_source)
 from discovery.patent_gazette import PatentGazetteDiscovery, validate_patent_gazette_source
+from discovery.fed_master_account import FedAccountRequestsDiscovery, validate_fed_account_source
+from discovery.nydfs import NYDFSDiscovery, validate_nydfs_source
+from discovery.xrpl_network import XRPLNetworkDiscovery, validate_xrpl_network_source
+from discovery.xrpl_releases import XRPLReleasesDiscovery, validate_xrpl_releases_source
+from discovery.xrpl_supply import XRPLSupplyDiscovery, validate_xrpl_supply_source
 from discovery.institutional_press import InstitutionalPressDiscovery, validate_institutional_source
 from discovery.federal_register import (FederalRegisterDiscovery,
                                          validate_federal_register_source)
@@ -78,6 +83,11 @@ def validate_discovery_sources(payload: object) -> list[dict[str, Any]]:
             "cftc_events_html": validate_cftc_events_source,
             "cftc_product_filings_html": validate_cftc_products_source,
             "uspto_patent_gazette_html": validate_patent_gazette_source,
+            "fed_account_requests_csv": validate_fed_account_source,
+            "nydfs_pages_html": validate_nydfs_source,
+            "xrpl_network_rpc": validate_xrpl_network_source,
+            "xrpl_releases_atom": validate_xrpl_releases_source,
+            "xrpl_supply_rpc": validate_xrpl_supply_source,
             "fincen_press_releases": validate_fincen_source,
             "fdic_press_releases": validate_fdic_source,
             "treasury_press_releases": validate_treasury_source,
@@ -149,6 +159,16 @@ def create_strategy(source: dict[str, Any], **kwargs: Any) -> DiscoveryStrategy:
         return CFTCProductFilingsDiscovery(source, **kwargs)
     if method == "uspto_patent_gazette_html":
         return PatentGazetteDiscovery(source, **kwargs)
+    if method == "fed_account_requests_csv":
+        return FedAccountRequestsDiscovery(source, **kwargs)
+    if method == "nydfs_pages_html":
+        return NYDFSDiscovery(source, **kwargs)
+    if method == "xrpl_network_rpc":
+        return XRPLNetworkDiscovery(source, **kwargs)
+    if method == "xrpl_releases_atom":
+        return XRPLReleasesDiscovery(source, **kwargs)
+    if method == "xrpl_supply_rpc":
+        return XRPLSupplyDiscovery(source, **kwargs)
     if method == "fincen_press_releases":
         return FinCENPressReleasesDiscovery(source, **kwargs)
     if method == "fdic_press_releases":

@@ -19,12 +19,13 @@ A **weekly digest** posts every Sunday at 17:00 UTC with the forecast hit rate, 
 
 ## Sources
 
-About 80 sources are enabled, split between direct feeds and targeted searches:
+About 85 sources are enabled, split between direct feeds and targeted searches:
 
-- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), Federal Register, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ, NCUA (credit unions)
+- **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), the Fed's account request list, Federal Register, New York's NYDFS, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ, NCUA (credit unions)
 - **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF, Financial Stability Board, FATF, IOSCO, ESMA (MiCA), UK FCA, Hong Kong Monetary Authority
 - **Courts:** federal docket filings that mention Ripple, XRP or RLUSD (CourtListener/RECAP), with the matching passage
 - **XRP Ledger governance:** amendment voting with live validator counts
+- **XRP Ledger itself:** new server software, whether ledgers are closing, RLUSD supply and Ripple's escrow
 - **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy, SBI Holdings (Ripple's Japan partner), CME Group (XRP futures) and others
 - **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
 - **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
@@ -40,6 +41,20 @@ Source health is monitored on every run. A failing source raises a warning after
 **CFTC product filings.** New contracts that exchanges self-certify (Regulation 40.2) or submit for approval (40.3) never appear in CFTC press releases. The `cftc-product-filings` source reads the first page of the CFTC product filings table for each exchange code in its `organizations` list (ForecastEx, Kalshi, Coinbase Derivatives, CME, Cboe Futures, Bitnomial, Gemini, QCX, Crypto.com) and keeps rows whose product name names XRP, XRPL, the XRP Ledger, Ripple or RLUSD. A withdrawn filing that the same exchange refiled under the same name is dropped as the old copy.
 
 **Patent watch.** The `uspto-patent-gazette` source reads the patent office's weekly gazette of newly granted patents (every Tuesday; no account or key) for the CPC classes in its `classes` list and posts patents that name XRP, the XRP Ledger, RLUSD or Ripple, or that Ripple owns. The post says whether the name is in the printed claim, is one option in a list of coins, is only in the title, or appears only as the owner, and whether the patent is another filing in an older family. An issue is read `max_pages_per_run` patents at a time and then left alone until the next one. It can't see pending applications, claims the gazette doesn't print (it prints one, normally claim 1), or the description.
+
+**Fed account list.** `fed-master-account-requests` reads the Fed's public list of account access requests. Ripple's request is there under its New York trust company, Standard Custody & Trust. A post goes out when a Ripple entry changes status, tier or name, when a new one appears, or when one has been missing for a day. The Fed updates the list quarterly, so a decision can show up here weeks after it was made, and the list doesn't say whether a request is for a master account or for access through another bank.
+
+**Federal Register names.** One search covers "XRP", "XRPL", "Ripple Labs", "RLUSD" and "Standard Custody", and the post quotes the passage with the name. "Ripple" alone isn't searched, because it is an ordinary word: in 13 months it matched 36 documents, mostly about marine surveys, immigration and housing.
+
+**XRP Ledger software.** `xrpl-server-releases` posts finished versions of xrpld (formerly rippled) from GitHub. Betas, release candidates and custom builds are skipped.
+
+**XRP Ledger network check.** `xrpl-network-status` posts when no ledger has closed for 10 minutes, and again with the exact length once the network is back. A stop is only reported when servers from at least 3 separate operators answered, none of them has a newer ledger, and a second look 45 seconds later agrees. Servers that fail, time out or lag never count as a stop. A stop of 5 minutes or more that began and ended between two runs is found afterwards from the ledger's own closing times, matched on two operators. It can't see slow transactions, an outage at one exchange or wallet, or pauses under 5 minutes.
+
+**XRP Ledger supply check.** `xrpl-supply` reads RLUSD on the XRP Ledger and on Ethereum every 6 hours and posts new highs at every $500 million combined and every $250 million on the XRP Ledger, plus a combined drop of 15% or more within a week. Ripple's escrow is compared once a month, from the 10th on. The normal month (1 billion XRP unlocked, 700 million locked again, 300 million kept) is not posted; a month where Ripple keeps more than 400 million or less than 200 million is, and so is the total falling below a multiple of 5 billion. Escrows in accounts XRPScan doesn't label as Ripple's aren't counted.
+
+**NYDFS.** `nydfs-crypto` reads the New York regulator's newsroom, industry letters and enforcement actions and keeps only crypto and stablecoin items. License approvals are missed, because NYDFS adds those to a list of names without an announcement.
+
+These watches store what they see on their first run and post only what changes after it.
 
 ## How the analysis stays honest
 

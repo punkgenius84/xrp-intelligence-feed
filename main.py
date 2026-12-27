@@ -67,6 +67,10 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "courtlistener_last_query",
     "frbservices_last_fetch",
     "patent_gazette",
+    "fed_account_requests",
+    "nydfs_releases",
+    "xrpl_network",
+    "xrpl_supply",
 })
 
 

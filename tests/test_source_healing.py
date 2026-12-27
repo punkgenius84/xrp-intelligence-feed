@@ -118,3 +118,12 @@ def test_every_configured_blocked_source_already_has_a_same_site_cover():
     }
     assert set(plan.skipped) == {"fdic-press-releases", "bny-newsroom", "bnm-press-releases"}
     assert plan.auto_fallbacks == {}
+
+
+def test_ledger_readings_never_get_a_news_search_as_a_stand_in():
+    configured = load_discovery_sources()
+    ids = ("xrpl-network-status", "xrpl-supply", "xrpl-server-releases")
+    plan = plan_healing(configured, {"sources": {
+        sid: state(sid, failing_hours=100, last_attempt_hours=1)["sources"][sid] for sid in ids}}, now=NOW)
+    assert plan.auto_fallbacks == {} and not set(ids) & set(plan.covered)
+    assert {source["source_id"] for source in plan.sources} >= set(ids)  # still tried on every run

@@ -82,6 +82,8 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "cftc-press-releases",
         "cftc-events",
         "cftc-product-filings", "uspto-patent-gazette",
+        "fed-master-account-requests", "nydfs-crypto",
+        "xrpl-server-releases", "xrpl-network-status", "xrpl-supply",
         "fincen-press-releases",
         "treasury-press-releases",
         "fdic-press-releases",
