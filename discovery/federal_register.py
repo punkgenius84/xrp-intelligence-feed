@@ -9,6 +9,7 @@ from urllib.parse import urlencode, urlsplit
 from discovery.base import DiscoveryResult
 from discovery.http import BoundedHttpClient, DiscoveryHttpError
 from discovery.models import DiscoveryCandidate
+from discovery.normalization import plain_text
 
 
 FEDERAL_REGISTER_SOURCE_ID = "federal-register-api"
@@ -32,6 +33,8 @@ _FEDERAL_REGISTER_HOSTS = {"www.federalregister.gov", "federalregister.gov"}
 _PDF_HOSTS = _FEDERAL_REGISTER_HOSTS | {"www.govinfo.gov"}
 _SHALLOW_PAGES = 2
 _MAX_DEEP_PAGES = 2
+# Long rules often name XRP or Ripple once, deep in the text, and never in the abstract.
+_XRP_NAMES = re.compile(r"\bXRPL?\b|\bRipple Labs\b|\bRLUSD\b|\bStandard Custody\b")
 
 
 def validate_federal_register_source(source: object) -> dict[str, Any]:
@@ -92,6 +95,24 @@ def _safe_document_url(value: object, document_number: str,
             or document_number not in parts.path):
         return None
     return value.strip()
+
+
+def _naming_passage(excerpts: object, abstract: str) -> str:
+    """The passage around the first XRP or Ripple name, when the abstract doesn't have one."""
+    text = " ".join(item for item in excerpts if isinstance(item, str)) if isinstance(excerpts, list) \
+        else excerpts if isinstance(excerpts, str) else ""
+    text = plain_text(re.sub(r"</?span[^>]*>", "", text))
+    match = _XRP_NAMES.search(text)
+    if not match or _XRP_NAMES.search(abstract):
+        return ""
+    start = max(0, match.start() - 160)
+    end = min(len(text), match.end() + 120)
+    passage = text[start:end].strip()
+    if start:
+        passage = "..." + passage.split(" ", 1)[-1]
+    if end < len(text):
+        passage = passage.rsplit(" ", 1)[0] + "..."
+    return f'The text names {match.group(0)}: "{passage}"'
 
 
 def _publication_time(value: str) -> datetime:
@@ -167,6 +188,9 @@ class FederalRegisterDiscovery:
         abstract = document.get("abstract")
         if not isinstance(abstract, str):
             abstract = ""
+        naming = _naming_passage(document.get("excerpts"), f"{title} {abstract}")
+        if naming:
+            abstract = f"{naming} {abstract}".strip()
         if not abstract:
             excerpts = document.get("excerpts")
             if isinstance(excerpts, str):

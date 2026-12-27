@@ -29,6 +29,8 @@ from urllib.parse import quote, urlsplit
 FAILING_AFTER = timedelta(hours=24)
 RECHECK_HOURS = 6
 GOOGLE_METHOD = "google_news_official_rss"
+# Readings of a ledger or a software repository: no news search can stand in for them.
+NO_NEWS_FALLBACK = frozenset({"xrpl_network_rpc", "xrpl_supply_rpc", "xrpl_releases_atom"})
 _BLOCK_MARKERS = ("HTTP 403", "HTTP 401")
 _AUTO_TERMS = ('crypto OR cryptocurrency OR "digital asset" OR "digital assets" OR stablecoin '
                'OR stablecoins OR tokenization OR tokenisation OR blockchain OR Ripple OR XRP')
@@ -69,7 +71,8 @@ def _health(state: dict[str, Any] | None, source_id: str) -> dict[str, Any]:
 
 def auto_fallback_source(source: dict[str, Any]) -> dict[str, Any] | None:
     host = site_host(source)
-    if not host or "." not in host or source.get("discovery_method") == GOOGLE_METHOD:
+    if (not host or "." not in host or source.get("discovery_method") == GOOGLE_METHOD
+            or source.get("discovery_method") in NO_NEWS_FALLBACK):
         return None
     query = f"site:{host} ({_AUTO_TERMS}) when:30d"
     url = ("https://news.google.com/rss/search?q=" + quote(query, safe="")

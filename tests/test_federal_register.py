@@ -62,7 +62,7 @@ def fixture_payload():
 def test_registered_config_is_small_bounded_and_official():
     sources = load_discovery_sources()
     source = next(item for item in sources if item["source_id"] == "federal-register-api")
-    assert source["search_terms"] == ["digital assets", "stablecoin", "FedNow"]
+    assert source["search_terms"][1:] == ["digital assets", "stablecoin", "FedNow"]
     assert source["agencies"] == []
     assert source["page_size"] == 10
     assert source["max_pages"] == 2
@@ -538,3 +538,37 @@ def test_federal_register_candidate_flows_through_existing_intelligence_pipeline
     assert candidate.relevance_score > 0
     assert candidate.score_reasons
     assert candidate.relevance_categories
+
+
+def test_xrp_and_ripple_are_searched_by_name_in_one_query():
+    source = next(s for s in load_discovery_sources() if s["source_id"] == "federal-register-api")
+    names = source["search_terms"][0]  # first, so its excerpt (which shows the name) is the one kept
+    assert names == '"XRP" | "XRPL" | "Ripple Labs" | "RLUSD" | "Standard Custody"'
+    # "Ripple" alone matches marine surveys and immigration rules (36 documents in 13 months, 4 relevant).
+    assert not any(term.strip('"').casefold() == "ripple" for term in names.split(" | "))
+
+
+def test_empty_week_for_the_name_query_is_a_normal_answer():
+    names = '"XRP" | "XRPL" | "Ripple Labs" | "RLUSD" | "Standard Custody"'
+    # The API's real zero-match answer, December 27, 2026: no results list at all.
+    empty = {"description": f"Documents matching '{names}', published on or after 12/21/2026, and of type "
+                            "Rule, Proposed Rule, and Notice", "count": 0}
+    result = FederalRegisterDiscovery(fr_source(search_terms=[names]), http=FakeHttp([api_response(empty)]),
+                                      now=lambda: STAMP).collect()
+    assert result.status in {"success", "empty"} and not result.errors
+
+
+def test_summary_quotes_the_passage_that_names_xrp_or_ripple():
+    rule = {**fr_document("2026-20888"), "title": "Regulation Crypto Asset Transactions",
+            "abstract": "The CFTC is issuing an advance notice of proposed rulemaking.",
+            "excerpts": 'examples of digital commodities, which include Bitcoin (BTC); Ether (ETH); and '
+                        '<span class="match">XRP</span> (<span class="match">XRP</span>). &#160; 141 See id.'}
+    plain = {**fr_document("2026-20889"), "abstract": "Marine survey.", "excerpts": "waves that ripple outward"}
+    result = FederalRegisterDiscovery(
+        fr_source(), http=FakeHttp([api_response({"results": [rule, plain], "total_pages": 1})]),
+        now=lambda: STAMP).collect()
+    named = next(c for c in result.candidates if c.source_native_id == "2026-20888")
+    assert named.summary.startswith('The text names XRP: "examples of digital commodities, which include Bitcoin')
+    assert "<span" not in named.summary and "advance notice" in named.summary
+    other = next(c for c in result.candidates if c.source_native_id == "2026-20889")
+    assert "names" not in other.summary

@@ -68,7 +68,7 @@ def _classify(item, combined: str) -> list[str]:
         categories.append("ripple_payments_network")
 
     regulatory = bool(entities & {"SEC", "CFTC", "Federal Reserve", "OCC", "FDIC", "Treasury", "OFAC", "FinCEN", "BIS", "ECB", "Bank of Canada", "Bank of England", "Monetary Authority of Singapore", "Bank Negara Malaysia", "Bank of Thailand", "Department of Finance Canada",
-        "Financial Stability Board", "FATF", "IOSCO", "ESMA", "FCA", "HKMA", "NCUA", "DFSA"})
+        "Financial Stability Board", "FATF", "IOSCO", "ESMA", "FCA", "HKMA", "NCUA", "DFSA", "NYDFS"})
     government = bool(entities & {"White House", "DOJ", "Treasury", "Government of Canada", "Trump administration"})
     institutional = bool(entities & {
         "Citi", "Circle", "Coinbase", "Mastercard", "Swift", "Visa", "DBS",

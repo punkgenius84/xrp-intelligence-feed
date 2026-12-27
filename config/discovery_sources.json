@@ -107,6 +107,7 @@
       "source_url": "https://www.federalregister.gov/api/v1/",
       "enabled": true,
       "search_terms": [
+        "\"XRP\" | \"XRPL\" | \"Ripple Labs\" | \"RLUSD\" | \"Standard Custody\"",
         "digital assets",
         "stablecoin",
         "FedNow"
@@ -177,6 +178,121 @@
       "lookback_days": 30,
       "organizations": ["FEX", "KEX", "COIN", "CME", "CFE", "BTNL", "GMNI", "QCEX", "CDNA"],
       "max_items": 20
+    },
+    {
+      "source_id": "fed-master-account-requests",
+      "name": "Federal Reserve account request list",
+      "authority_tier": 1,
+      "category": "regulatory",
+      "discovery_method": "fed_account_requests_csv",
+      "source_url": "https://www.federalreserve.gov/paymentsystems/master-account-and-services-database-access-requests.htm",
+      "enabled": true
+    },
+    {
+      "source_id": "nydfs-crypto",
+      "name": "New York State Department of Financial Services",
+      "authority_tier": 1,
+      "category": "regulatory",
+      "discovery_method": "nydfs_pages_html",
+      "source_url": "https://www.dfs.ny.gov/",
+      "enabled": true,
+      "lookback_days": 7
+    },
+    {
+      "source_id": "xrpl-server-releases",
+      "name": "XRP Ledger software releases",
+      "authority_tier": 1,
+      "category": "technology",
+      "discovery_method": "xrpl_releases_atom",
+      "source_url": "https://github.com/XRPLF/xrpld/releases",
+      "enabled": true,
+      "lookback_days": 7
+    },
+    {
+      "source_id": "xrpl-network-status",
+      "name": "XRP Ledger network check",
+      "authority_tier": 1,
+      "category": "technology",
+      "discovery_method": "xrpl_network_rpc",
+      "source_url": "https://livenet.xrpl.org/",
+      "enabled": true,
+      "servers": [
+        {
+          "operator": "Ripple",
+          "url": "https://s1.ripple.com:51234/"
+        },
+        {
+          "operator": "Ripple",
+          "url": "https://s2.ripple.com:51234/"
+        },
+        {
+          "operator": "InFTF",
+          "url": "https://xrplcluster.com/"
+        },
+        {
+          "operator": "Honeycluster",
+          "url": "https://honeycluster.io/"
+        },
+        {
+          "operator": "Tatum",
+          "url": "https://ripple-mainnet.gateway.tatum.io"
+        }
+      ],
+      "stall_minutes": 10,
+      "gap_minutes": 5
+    },
+    {
+      "source_id": "xrpl-supply",
+      "name": "XRP Ledger supply check",
+      "authority_tier": 1,
+      "category": "technology",
+      "discovery_method": "xrpl_supply_rpc",
+      "source_url": "https://livenet.xrpl.org/",
+      "enabled": true,
+      "servers": [
+        {
+          "operator": "Ripple",
+          "url": "https://s1.ripple.com:51234/"
+        },
+        {
+          "operator": "Ripple",
+          "url": "https://s2.ripple.com:51234/"
+        },
+        {
+          "operator": "InFTF",
+          "url": "https://xrplcluster.com/"
+        },
+        {
+          "operator": "Honeycluster",
+          "url": "https://honeycluster.io/"
+        }
+      ],
+      "ethereum_servers": [
+        {
+          "operator": "PublicNode",
+          "url": "https://ethereum-rpc.publicnode.com"
+        },
+        {
+          "operator": "Cloudflare",
+          "url": "https://cloudflare-eth.com"
+        },
+        {
+          "operator": "1RPC",
+          "url": "https://1rpc.io/eth"
+        },
+        {
+          "operator": "dRPC",
+          "url": "https://eth.drpc.org"
+        }
+      ],
+      "total_step_musd": 500,
+      "xrpl_step_musd": 250,
+      "xrpl_high_musd": 1247,
+      "drop_percent": 15,
+      "escrow_day": 10,
+      "kept_low_mxrp": 200,
+      "kept_high_mxrp": 400,
+      "escrow_step_mxrp": 5000
     },
     {
       "source_id": "uspto-patent-gazette",
