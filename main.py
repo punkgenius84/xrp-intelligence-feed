@@ -64,6 +64,7 @@ _PAGINATION_PROGRESS_KEYS = frozenset({
     "next_issuer_index",
     "edgar_known_filers",
     "xrpl_known_voting",
+    "xrpl_amendment_alerts",
     "courtlistener_last_query",
     "frbservices_last_fetch",
     "patent_gazette",

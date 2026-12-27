@@ -8,6 +8,10 @@ people never watch:
 
 Reads rippled's public `feature` method over JSON-RPC (POST). Several public servers
 are tried in order; any one answering is enough.
+
+Each milestone is announced once and has its own link (see discovery/change_events.py).
+They used to share the page's link, which delivery history takes for a repeat: the
+fixCleanup3_5_0 majority of Dec 17, 2026 was dropped that way.
 """
 from __future__ import annotations
 
@@ -18,7 +22,8 @@ from typing import Any, Callable
 import requests
 
 from discovery.base import DiscoveryResult
-from discovery.models import DiscoveryCandidate
+from discovery.change_events import (alert_url, live_events, never_raise, new_event, stored_progress,
+                                     to_candidate, utc)
 
 AMENDMENTS_SOURCE_ID = "xrpl-amendments"
 AMENDMENTS_METHOD = "xrpl_amendments_rpc"
@@ -28,6 +33,7 @@ SUPPORT_BRACKETS = (50, 65)
 AMENDMENTS_OBJECT_ID = "7DB0788C020F02780A673DC74757F23823FA3014C1866E72CC4CD8B226CD6EF4"
 XRPSCAN_AMENDMENTS_URL = "https://api.xrpscan.com/api/v1/amendments"
 KNOWN_VOTING_KEY = "xrpl_known_voting"
+ALERTS_KEY = "xrpl_amendment_alerts"
 _NAME = re.compile(r"^[A-Za-z0-9_]{2,64}$")
 
 
@@ -153,83 +159,88 @@ class XRPLAmendmentsDiscovery:
                 errors.append(f"{url}: {exc.__class__.__name__}")
         return [], errors
 
-    def _candidate(self, *, native_id: str, title: str, summary: str, published: datetime,
-                   fetched_at: datetime, row: dict[str, Any]) -> DiscoveryCandidate:
-        url = f"{KNOWN_AMENDMENTS_URL}#{row['name'].lower()}"
-        return DiscoveryCandidate(
-            title=title, url=url, source=self.source["name"], published_at=published,
-            summary=summary, source_type="discovery", source_id=self.source_id,
-            authority_tier=self.source["authority_tier"], category=self.source["category"],
-            source_native_id=native_id, candidate_id=f"{self.source_id}:{native_id}",
-            discovery_method=self.discovery_method, source_url=self.source["rpc_urls"][0],
-            document_type="XRPL amendment vote", primary_url=url,
-            provenance=[self.source["rpc_urls"][0], url], collected_at=fetched_at,
-            first_seen_at=fetched_at, last_seen_at=fetched_at,
-            source_native_metadata={"amendment_id": row["id"], "amendment": row["name"]},
-        )
+    def _events(self, rows: list[dict[str, Any]], stored: dict[str, Any], known: list[str] | None,
+                now: datetime) -> tuple[dict[str, dict[str, int]], list[dict[str, str]]]:
+        """What to remember as announced, and the alerts this run adds.
 
+        Announcements are remembered here rather than left to the seen list and delivery
+        history: both forget within weeks, while a vote can sit above 50% for months.
+        """
+        first_run = not stored
+        support = _announced(stored.get("support"))
+        majority = _announced(stored.get("majority"))
+        events = []
+
+        def add(native_id: str, title: str, summary: str) -> None:
+            events.append(new_event(native_id, title, summary, alert_url(KNOWN_AMENDMENTS_URL, native_id),
+                                    now, "XRPL amendment vote"))
+
+        for row in rows:
+            name = row["name"]
+            tally, pct = "", 0.0
+            if row["count"] is not None and row["validations"]:
+                pct = 100 * row["count"] / row["validations"]
+                tally = (f" {row['count']} of {row['validations']} trusted validators ({round(pct)}%) "
+                         "currently vote yes.")
+            if row["majority"]:
+                # If support later slips under 80%, "passes 65%" would read as progress.
+                support[name] = max(SUPPORT_BRACKETS)
+                reached = datetime.fromtimestamp(row["majority"] + RIPPLE_EPOCH, tz=timezone.utc)
+                activation = reached + timedelta(days=14)
+                if majority.get(name) == row["majority"] or activation <= now:
+                    continue
+                majority[name] = row["majority"]
+                # Announced even on the first run: the countdown is still going.
+                add(f"majority:{name}:{row['majority']}",
+                    f"XRP Ledger amendment {name} reached 80% validator majority; "
+                    f"activation scheduled around {activation:%b %-d, %Y} if support holds",
+                    f"On-ledger amendment voting (rippled feature method): the XRPL amendment "
+                    f"{name} gained a supermajority of trusted validators on "
+                    f"{reached:%Y-%m-%d %H:%M} UTC. Under XRPL consensus rules it activates after "
+                    f"holding 80%+ support for two weeks, around {activation:%Y-%m-%d}; if support "
+                    f"drops below 80% first, the countdown resets.{tally}")
+                continue
+            if known is not None and name not in known:
+                add(f"voting:{name}", f"XRP Ledger amendment {name} enters validator voting",
+                    f"On-ledger amendment voting (rippled feature method): {name} is now "
+                    f"an open amendment awaiting validator votes. Activation requires 80%+ of "
+                    f"trusted validators to support it continuously for two weeks; entering the "
+                    f"vote is not activation.")
+            bracket = max((b for b in SUPPORT_BRACKETS if pct >= b), default=0)
+            if bracket > support.get(name, 0):
+                support[name] = bracket
+                if not first_run:
+                    add(f"support:{name}:{bracket}",
+                        f"XRP Ledger amendment {name} voting support passes {bracket}% of "
+                        f"trusted validators (80% needed to activate)",
+                        f"On-ledger amendment voting (rippled feature method) for {name}:{tally} "
+                        f"Activation requires 80%+ support held for two weeks; this is a voting "
+                        f"milestone, not activation.")
+        return {"support": support, "majority": majority}, events
+
+    @never_raise
     def collect(self, source_state: dict[str, Any] | None = None) -> DiscoveryResult:
-        fetched_at = self.now()
-        if fetched_at.tzinfo is None:
-            fetched_at = fetched_at.replace(tzinfo=timezone.utc)
+        now = utc(self.now())
         if not self.source["enabled"]:
-            return DiscoveryResult(self.source_id, self.discovery_method, "not_configured", fetched_at=fetched_at)
+            return DiscoveryResult(self.source_id, self.discovery_method, "not_configured", fetched_at=now)
         rows, errors = self._fetch()
         if errors:
             return DiscoveryResult(self.source_id, self.discovery_method, "failed",
-                                   fetched_at=fetched_at, errors=errors)
-        stored = (((source_state or {}).get("sources") or {}).get(self.source_id) or {}).get("pagination") or {}
-        known_voting = stored.get(KNOWN_VOTING_KEY)
-        baseline = not isinstance(known_voting, list)  # first run: learn the current ballot silently
-        known_names = set(known_voting or [])
-        candidates = []
-        for row in rows:
-            if not baseline and row["name"] not in known_names and not row["majority"]:
-                candidates.append(self._candidate(
-                    native_id=f"voting:{row['name']}",
-                    title=f"XRP Ledger amendment {row['name']} enters validator voting",
-                    summary=(f"On-ledger amendment voting (rippled feature method): {row['name']} is now "
-                             f"an open amendment awaiting validator votes. Activation requires 80%+ of "
-                             f"trusted validators to support it continuously for two weeks; entering the "
-                             f"vote is not activation."),
-                    published=fetched_at, fetched_at=fetched_at, row=row,
-                ))
-        for row in rows:
-            support = ""
-            if row["count"] is not None and row["validations"]:
-                pct = round(100 * row["count"] / row["validations"])
-                support = f" {row['count']} of {row['validations']} trusted validators ({pct}%) currently vote yes."
-            if row["majority"]:
-                reached = datetime.fromtimestamp(row["majority"] + RIPPLE_EPOCH, tz=timezone.utc)
-                activation = reached + timedelta(days=14)
-                candidates.append(self._candidate(
-                    native_id=f"majority:{row['name']}:{row['majority']}",
-                    title=(f"XRP Ledger amendment {row['name']} reached 80% validator majority; "
-                           f"activation scheduled around {activation:%b %-d, %Y} if support holds"),
-                    summary=(f"On-ledger amendment voting (rippled feature method): the XRPL amendment "
-                             f"{row['name']} gained a supermajority of trusted validators on "
-                             f"{reached:%Y-%m-%d %H:%M} UTC. Under XRPL consensus rules it activates after "
-                             f"holding 80%+ support for two weeks, around {activation:%Y-%m-%d}; if support "
-                             f"drops below 80% first, the countdown resets.{support}"),
-                    published=reached, fetched_at=fetched_at, row=row,
-                ))
-                continue
-            if row["count"] is None or not row["validations"]:
-                continue
-            pct = 100 * row["count"] / row["validations"]
-            crossed = [b for b in SUPPORT_BRACKETS if pct >= b]
-            if crossed:
-                bracket = max(crossed)
-                candidates.append(self._candidate(
-                    native_id=f"support:{row['name']}:{bracket}",
-                    title=(f"XRP Ledger amendment {row['name']} voting support passes {bracket}% of "
-                           f"trusted validators (80% needed to activate)"),
-                    summary=(f"On-ledger amendment voting (rippled feature method) for {row['name']}:{support} "
-                             f"Activation requires 80%+ support held for two weeks; this is a voting "
-                             f"milestone, not activation."),
-                    published=fetched_at, fetched_at=fetched_at, row=row,
-                ))
-        return DiscoveryResult(self.source_id, self.discovery_method,
-                               "success" if candidates else "empty", candidates=candidates,
-                               fetched_at=fetched_at,
-                               pagination={KNOWN_VOTING_KEY: sorted(r["name"] for r in rows)})
+                                   fetched_at=now, errors=errors)
+        pagination = (((source_state or {}).get("sources") or {}).get(self.source_id) or {}).get("pagination") or {}
+        known = pagination.get(KNOWN_VOTING_KEY)
+        known = known if isinstance(known, list) else None  # first run: learn the current ballot silently
+        stored = stored_progress(source_state, self.source_id, ALERTS_KEY)
+        announced, events = self._events(rows, stored, known, now)
+        live = live_events(stored.get("events"), events, now)
+        return DiscoveryResult(
+            self.source_id, self.discovery_method, "success", fetched_at=now,
+            candidates=[to_candidate(event, self.source, now, source_url=self.source["rpc_urls"][0])
+                        for event in live],
+            # Names stay known even if a backup server on older software doesn't list them.
+            pagination={KNOWN_VOTING_KEY: sorted({*(known or []), *(r["name"] for r in rows)}),
+                        ALERTS_KEY: {**announced, "events": live}})
+
+
+def _announced(value: object) -> dict[str, int]:
+    return {str(k): v for k, v in value.items() if type(v) is int} if isinstance(value, dict) else {}
