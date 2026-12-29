@@ -1,29 +1,24 @@
-import re
-from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote, urlsplit
-import feedparser, requests
+import re, requests, json
 UA={"User-Agent":"XRPIntelligenceFeed/0.4 (+bounded Google News RSS discovery)"}
-def txt(b): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',re.sub(r'(?s)<(script|style).*?</\1>',' ',b)))
-for u in ("https://canaryetfs.com/","https://canaryetfs.com/xrpc/","https://canaryetfs.com/research-education/","https://canary.capital/category/press/","https://canaryetfs.com/category/press/"):
-    b=requests.get(u,headers=UA,timeout=20).text
-    print("@@",u,len(b))
-    for m in list(re.finditer('fidelity',b,re.I))[:8]: print("   F:",re.sub(r'\s+',' ',b[max(0,m.start()-200):m.end()+120]))
-    if 'press' in u: print("   ",txt(b)[:1500])
-for u in ("https://canaryetfs.com/feed/","https://canary.capital/feed/","https://www.rexshares.com/feed/","https://www.21shares.com/en-us/insights/rss.xml","https://www.21shares.com/en-eu/insights/rss.xml","https://canaryetfs.com/feed/?s=XRP","https://canaryetfs.com/category/press/feed/","https://canary.capital/category/press/feed/","https://ospreyfunds.io/feed/","https://www.ospreyfunds.io/feed/","https://investors.franklintempleton.com/rss/news-releases.xml","https://investors.franklintempleton.com/rss/pressrelease.aspx","https://www.globenewswire.com/RssFeed/organization/21Shares","https://bitwiseinvestments.com/feed","https://grayscale.com/feed","https://research.grayscale.com/rss.xml"):
+def btn(b): return re.findall(r'<a class="button[^"]*" href="([^"]*)"[^>]*>\s*<span class="button_label">([^<]*)</span>',b)
+for u in ("https://canaryetfs.com/","https://canaryetfs.com/xrpc/","https://canaryetfs.com/research-education/"):
+    r=requests.get(u,headers=UA,timeout=20); b=r.text
+    print("@@",u,r.status_code,{k:v for k,v in r.headers.items() if k.lower() in("last-modified","etag","cache-control","age")})
+    print("  mod",re.findall(r'(?:dateModified|modified_time)[^0-9]{1,20}([0-9T:+-]{10,25})',b)[:4])
+    for h,l in btn(b): print("   ",l,"->",h[:90])
+    i=b.find('digital.fidelity.com'); t=re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',b[max(0,i-9000):i+4000])); print("  CTX",t[:1200])
+b=requests.get("https://canaryetfs.com/page-sitemap.xml",headers=UA,timeout=20).text
+print(re.findall(r'<loc>([^<]*(?:xrpc|brok|invest|buy|avail)[^<]*)</loc>\s*<lastmod>([^<]*)',b))
+print(re.findall(r'<sitemap>.*?<loc>([^<]*)</loc>\s*<lastmod>([^<]*)',requests.get("https://canaryetfs.com/sitemap_index.xml",headers=UA,timeout=20).text,re.S))
+for p in ("canaryetfs.com/xrpc/","canaryetfs.com/"):
     try:
-        r=requests.get(u,headers=UA,timeout=15); f=feedparser.parse(r.content)
-        print("@@",u,r.status_code,r.headers.get('content-type'),len(r.content),"entries",len(f.entries))
-        for e in f.entries[:12]: print("    ",e.get('published','')[5:16],"|",e.title[:100],"|",e.get('link','')[:90],"| xrp" if re.search('xrp|ripple',str(e),re.I) else "", "| SUM:",txt(e.get('summary',''))[:110])
-    except Exception as x: print("@@",u,type(x).__name__)
-def gn(q):
-    u=f"https://news.google.com/rss/search?q={quote(q)}&hl=en-US&gl=US&ceid=US:en"
-    f=feedparser.parse(requests.get(u,headers=UA,timeout=20).content)
-    return [(e.get("published_parsed"),e.get("published","")[5:16],e.title,(e.get("source") or {}).get("href","")) for e in f.entries]
-Q=['XRP ETF Fidelity when:7d','XRP ETF Schwab when:7d','XRP ETF (Fidelity OR Schwab OR Vanguard OR Merrill) when:7d','XRP ETF (Fidelity OR Schwab OR Vanguard OR Merrill OR "Morgan Stanley" OR Robinhood OR "Wells Fargo" OR UBS OR JPMorgan) when:7d',
- '"XRP ETF" (available OR access OR clients OR platform OR brokerage) when:7d','(XRPC OR XRPZ OR GXRP OR TOXR OR XRPR) when:7d','intitle:XRP intitle:ETF when:7d',
- 'XRP ETF (Fidelity OR Schwab OR Vanguard OR Merrill OR "Morgan Stanley" OR Robinhood) when:365d']
-with ThreadPoolExecutor(4) as ex: res=list(zip(Q,ex.map(gn,Q)))
-for q,rows in res:
-    ds=sorted((r[0] for r in rows if r[0]),reverse=False)
-    print("\n##",q,"n=",len(rows),"oldest",ds[0][:3] if ds else None)
-    for _,d,t,h in rows[:60]: print("  ",d,"|",t[:140],"|",urlsplit(h).hostname)
+        r=requests.get("https://web.archive.org/cdx/search/cdx",params={"url":p,"output":"json","from":"20261101","filter":"statuscode:200","collapse":"digest","limit":"-6"},timeout=25)
+        rows=r.json()[1:]; print("WB",p,[x[1] for x in rows])
+        for x in rows[-4:]:
+            t=requests.get(f"https://web.archive.org/web/{x[1]}id_/https://{p}",timeout=25).text
+            print("   ",x[1],"fidelity",len(re.findall('fidelity',t,re.I)),"brokers",sorted({l for h,l in btn(t)}))
+    except Exception as e: print("WB",p,type(e).__name__,str(e)[:100])
+for u in ("https://www.franklintempleton.com/investments/options/exchange-traded-funds/products/41786/SINGLCLASS/franklin-xrp-etf/XRPZ","https://bitwiseinvestments.com/","https://xrpetf.com/","https://www.21shares.com/en-us/product/toxr"):
+    try:
+        r=requests.get(u,headers=UA,timeout=20); print("@@",u,r.status_code,len(r.text),"fid",len(re.findall('fidelity',r.text,re.I)),[l for h,l in btn(r.text)][:20])
+    except Exception as e: print("@@",u,type(e).__name__)
