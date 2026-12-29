@@ -1,217 +1,30 @@
-from __future__ import annotations
-
-import json
-from pathlib import Path
-import sys
-from urllib.parse import urlsplit
-
-# Running a script by path puts scripts/ at sys.path[0], not the repository root.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from discovery.http import BoundedHttpClient, DiscoveryHttpError
-from discovery.institutional_press import InstitutionalPressDiscovery
-
-
-CONFIG_PATH = Path("config/discovery_sources.json")
-
-# Additional official listing variants, including IMF Media Center categories.
-# These are read-only endpoint checks; they do not create production source config.
-PUBLIC_ENDPOINT_URLS = (
-    "https://mediacenter.imf.org/newslisting",
-    "https://mediacenter.imf.org/newslisting?category=news",
-    "https://mediacenter.imf.org/newslisting?category=press-releases",
-    "https://mediacenter.imf.org/newslisting?category=features",
-    "https://mediacenter.imf.org/newslisting?category=press-briefings",
-    "https://mediacenter.imf.org/newslisting?category=annual-spring-meetings",
-    "https://mediacenter.imf.org/newslisting?category=news&page=2",
-    "https://mediacenter.imf.org/newslisting?category=features&page=2",
-    "https://mediacenter.imf.org/newslisting?category=press-briefings&page=2",
-    "https://mediacenter.imf.org/newslisting?category=annual-spring-meetings&page=2",
-    "https://www.imf.org/en/news?cid=ca-com-compd-bkstfooter",
-    "https://www.imf.org/en/News/rss?language=eng",
-    "https://www.imf.org/en/Blogs/rss?language=eng",
-    "https://www.imf.org/en/Blogs/archive",
-    "https://www.imf.org/en/Blogs/archive/2026",
-    "https://www.imf.org/external/sitemap.htm",
-    "https://www.imf.org/en/Publications/WEO",
-    # Official IMF Data news listing; narrower than the general IMF News feed.
-    "https://data.imf.org/news",
-)
-PUBLIC_ENDPOINT_HOSTS = {"www.imf.org", "imf.org", "mediacenter.imf.org", "data.imf.org"}
-PUBLIC_CONTENT_TYPES = (
-    "text/html",
-    "application/xhtml+xml",
-    "application/xml",
-    "text/xml",
-    "application/rss+xml",
-    "application/atom+xml",
-)
-
-
-def report_probe(label: str, source: dict[str, object]) -> None:
-    # Enable only this in-memory copy; normal discovery config and state remain untouched.
-    probe_source = dict(source)
-    probe_source["enabled"] = True
-    result = InstitutionalPressDiscovery(probe_source).collect(source_state=None)
-
-    print(f"IMF runner probe: target={label} status={result.status}")
-    print(f"source_id={result.source_id} method={result.discovery_method}")
-    print(f"candidate_count={len(result.candidates)}")
-    for candidate in result.candidates[:5]:
-        published = candidate.published_at.isoformat() if candidate.published_at else "undated"
-        print(f"candidate: {published} | {candidate.title} | {candidate.url}")
-    for error in result.errors[:10]:
-        print(f"diagnostic: {error}")
-    if len(result.errors) > 10:
-        print(f"diagnostic: {len(result.errors) - 10} additional diagnostic(s) omitted")
-
-
-def public_probe_routes() -> list[dict[str, object]]:
-    """Return temporary, read-only source definitions for public IMF routes."""
-    return [
-        {
-            "source_id": "imf-public-news-runner-probe",
-            "name": "International Monetary Fund — Public News",
-            "authority_tier": 1,
-            "category": "institutional",
-            "discovery_method": "institutional_press_html",
-            "source_url": "https://www.imf.org/en/news",
-            "enabled": True,
-            "lookback_days": 365,
-            "max_items": 50,
-            "allowed_hosts": ["www.imf.org", "imf.org"],
-            "article_path_regex": r"/en/news/articles/\d{4}/\d{2}/\d{2}/[^/?#]+",
-        },
-        {
-            "source_id": "imf-blogs-runner-probe",
-            "name": "International Monetary Fund — Blogs",
-            "authority_tier": 1,
-            "category": "institutional",
-            "discovery_method": "institutional_press_html",
-            "source_url": "https://www.imf.org/en/blogs",
-            "enabled": True,
-            "lookback_days": 180,
-            "max_items": 50,
-            "allowed_hosts": ["www.imf.org", "imf.org"],
-            "article_path_regex": r"/en/blogs/articles/\d{4}/\d{2}/\d{2}/[^/?#]+",
-        },
-        {
-            "source_id": "imf-public-news-canonical-runner-probe",
-            "name": "International Monetary Fund — Public News (canonical-case route)",
-            "authority_tier": 1,
-            "category": "institutional",
-            "discovery_method": "institutional_press_html",
-            "source_url": "https://www.imf.org/en/News",
-            "enabled": True,
-            "lookback_days": 365,
-            "max_items": 50,
-            "allowed_hosts": ["www.imf.org", "imf.org"],
-            "article_path_regex": r"/en/news/articles/\d{4}/\d{2}/\d{2}/[^/?#]+",
-        },
-        {
-            "source_id": "imf-blogs-canonical-runner-probe",
-            "name": "International Monetary Fund — Blogs (canonical listing route)",
-            "authority_tier": 1,
-            "category": "institutional",
-            "discovery_method": "institutional_press_html",
-            "source_url": "https://www.imf.org/en/Blogs?path=Blogs",
-            "enabled": True,
-            "lookback_days": 180,
-            "max_items": 50,
-            "allowed_hosts": ["www.imf.org", "imf.org"],
-            "article_path_regex": r"/en/blogs/articles/\d{4}/\d{2}/\d{2}/[^/?#]+",
-        },
-        {
-            "source_id": "imf-gfsr-runner-probe",
-            "name": "International Monetary Fund — Global Financial Stability Report",
-            "authority_tier": 1,
-            "category": "institutional",
-            "discovery_method": "institutional_press_html",
-            "source_url": "https://www.imf.org/en/Publications/GFSR",
-            "enabled": True,
-            "lookback_days": 365,
-            "max_items": 50,
-            "allowed_hosts": ["www.imf.org", "imf.org"],
-            "article_path_regex": r"/en/Publications/GFSR/Issues/\d{4}/\d{2}/\d{2}/[^/?#]+",
-        },
-    ]
-
-
-
-def probe_public_endpoints(http=None) -> str:
-    """Check additional official IMF listing URLs without parsing or saving state."""
-    client = http or BoundedHttpClient(
-        user_agent="XRPIntelligenceFeed/0.4 (+read-only IMF endpoint diagnostic)",
-        timeout=(3.0, 8.0),
-        max_bytes=2_000_000,
-        max_redirects=2,
-        max_attempts=1,
-    )
-    lines = []
-    for url in PUBLIC_ENDPOINT_URLS:
-        try:
-            response = client.get(url, expected_content_types=PUBLIC_CONTENT_TYPES)
-        except DiscoveryHttpError as exc:
-            suffix = f" http_status={exc.status_code}" if exc.status_code else ""
-            lines.append(f"IMF endpoint: url={url} status=unavailable reason={exc.kind}{suffix}")
-            continue
-        parts = urlsplit(response.url)
-        if (
-            parts.scheme.lower() != "https"
-            or parts.hostname is None
-            or parts.hostname.casefold() not in PUBLIC_ENDPOINT_HOSTS
-            or parts.port not in (None, 443)
-            or parts.username is not None
-            or parts.password is not None
-        ):
-            lines.append(f"IMF endpoint: url={url} status=rejected reason=non_official_final_url")
-            continue
-        content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        body = response.content.lstrip()
-        if response.status_code != 200:
-            lines.append(
-                f"IMF endpoint: url={url} status=unusable reason=unexpected_http_status"
-                f" http_status={response.status_code} content_type={content_type or 'missing'}"
-                f" bytes={len(response.content)}"
-            )
-            continue
-        if not body:
-            lines.append(
-                f"IMF endpoint: url={url} status=unusable reason=empty_body"
-                f" http_status={response.status_code} content_type={content_type or 'missing'}"
-            )
-            continue
-        signature = "xml" if body.startswith(b"<?xml") or b"<rss" in body[:500].lower() or b"<feed" in body[:500].lower() else "html_or_other"
-        lines.append(
-            f"IMF endpoint: url={url} status=reachable http_status={response.status_code}"
-            f" content_type={content_type or 'missing'} bytes={len(response.content)} body_signature={signature}"
-        )
-    return "\n".join(lines)
-
-
-def main() -> int:
-    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    media_center = next(
-        (item for item in config["sources"] if item.get("source_id") == "imf-media-center-news"),
-        None,
-    )
-    if media_center is None:
-        raise SystemExit("Missing configured source: imf-media-center-news")
-
-    report_probe("official IMF Media Center", media_center)
-
-    # Probe legacy and canonical public IMF News/blog routes plus GFSR using temporary definitions.
-    # None of these sources is enabled in normal discovery configuration.
-    for route in public_probe_routes():
-        report_probe(route["name"], route)
-
-    print("Additional official IMF endpoint probes (read-only):")
-    print(probe_public_endpoints())
-
-    # Observational only: keep the workflow green while exposing each actual
-    # HTTP/parser result in logs. This script never publishes or persists state.
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+"""Scratch probe (never merge): which searches find XRP fund issuer and broker news."""
+import re, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote, urlsplit
+import feedparser, requests
+UA={"User-Agent":"XRPIntelligenceFeed/0.4 (+bounded Google News RSS discovery)"}
+X="(XRP OR Ripple OR RLUSD OR XRPL)"
+def gn(q):
+    u=f"https://news.google.com/rss/search?q={quote(q)}&hl=en-US&gl=US&ceid=US:en"
+    r=requests.get(u,headers=UA,timeout=20); f=feedparser.parse(r.content)
+    return r.status_code,[(e.get("published","")[5:16],e.title,(e.get("source") or {}).get("href","")) for e in f.entries]
+B='(Fidelity OR Schwab OR Vanguard OR Merrill OR "Morgan Stanley" OR "Wells Fargo" OR "JPMorgan" OR Robinhood OR "Charles Schwab" OR "E*TRADE" OR "Interactive Brokers" OR UBS OR "Edward Jones" OR "Raymond James" OR LPL OR SoFi OR Webull)'
+Q=[]
+for h in ("canaryetfs.com","canary.capital","franklintempleton.com","franklinresources.com","grayscale.com","21shares.com","rexshares.com","ospreyfunds.io","coinshares.com","wisdomtree.com","vaneck.com","volatilityshares.com","proshares.com","teucrium.com"):
+    Q.append(f"site:{h} {X} when:90d"); Q.append(f"site:{h} when:30d")
+for h in ("businesswire.com","globenewswire.com","prnewswire.com","chainwire.org","etf.com","etftrends.com"):
+    Q.append(f'site:{h} "XRP" ETF when:90d'); Q.append(f"site:{h} {X} when:30d")
+Q+= ['XRPC Fidelity when:7d','"Canary XRP ETF" when:30d','"XRP ETF" Fidelity when:14d',f'"XRP" (ETF OR ETFs OR ETP OR fund) {B} when:14d',
+     f'intitle:XRP (ETF OR ETFs) {B} when:30d', f'(XRPC OR XRPZ OR GXRP OR TOXR OR XRPR OR "XRP ETF" OR "XRP ETFs") {B} (available OR access OR platform OR brokerage OR clients OR allows OR adds OR opens) when:30d']
+with ThreadPoolExecutor(4) as ex: res=list(ex.map(lambda q:(q,)+gn(q),Q))
+for q,s,rows in res:
+    print(f"\n## {q} -> HTTP {s} n={len(rows)}")
+    for d,t,h in rows[:12 if q.startswith('site') else 45]: print(f"  {d} | {t[:130]} | {urlsplit(h).hostname}")
+for u in ("https://canaryetfs.com/feed/","https://canary.capital/feed/","https://canaryetfs.com/research-education/","https://canary.capital/","https://canaryetfs.com/","https://canaryetfs.com/xrpc/","https://canary.capital/news/","https://canaryetfs.com/sitemap.xml","https://canary.capital/sitemap.xml","https://www.grayscale.com/","https://www.grayscale.com/sitemap.xml","https://www.21shares.com/en-us/newsroom","https://www.21shares.com/sitemap.xml","https://www.rexshares.com/feed/","https://www.rexshares.com/news/","https://www.franklintempleton.com/press-releases","https://ospreyfunds.io/feed/"):
+    try:
+        r=requests.get(u,headers=UA,timeout=15); b=r.text
+        print(f"\n@@ {u} -> {r.status_code} {r.url} {r.headers.get('content-type')} {len(b)} fidelity={len(re.findall('fidelity',b,re.I))}")
+        print("  links:",sorted(set(re.findall(r'(?:href="|<loc>)([^"<]*(?:news|press|blog|insight|research|announce|post)[^"<]*)',b,re.I)))[:25])
+        if 'xml' in (r.headers.get('content-type') or '') : print("  items:",[(e.get('published','')[:16],e.title[:80]) for e in feedparser.parse(r.content).entries[:8]])
+    except Exception as e: print("\n@@",u,type(e).__name__)
