@@ -156,6 +156,10 @@ def test_config_is_small_explicit_and_has_no_invented_issuer_ids():
         "cme-google-news-discovery",
         "bitwise-us-google-news-discovery",
         "bitwise-eu-google-news-discovery",
+        "franklin-templeton-google-news-discovery",
+        "grayscale-google-news-discovery",
+        "21shares-google-news-discovery",
+        "xrp-fund-access-search",
     }
 
 
