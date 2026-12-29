@@ -17,7 +17,7 @@ _ACCESS = re.compile(
     r"can (?:now )?(?:trade|buy|invest|hold)|enabl(?:es?|ed|ing)|approv(?:es?|ed|al)|recommend(?:s|ed)?|trading|unblocks?|lifts?|restrict(?:s|ed)?|"
     r"block(?:s|ed)?|halts?|removes?|drops?)\b", re.IGNORECASE)
 _NOT_ACCESS = re.compile(
-    r"\bpresale\b|\bprice (?:prediction|analysis|forecast|target)|\bpredict|\bforecast|\bdisclos|\bholdings?\b|"
+    r"\bpresale\b|\bprice (?:prediction|analysis|forecast|target)|\bpredict|\bforecast|\bdisclos|\bholdings\b|"
     r"\bstakes?\b|\bexposure\b|\b(?:in|out)flows?\b|\b13F\b|\bcollateral\b|\bcould\b|\bmight\b|"
     r"^(?:how|what|why|should|can|will)\b|\bhow to\b|\?", re.IGNORECASE)
 
