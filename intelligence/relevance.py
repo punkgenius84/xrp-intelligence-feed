@@ -3,6 +3,7 @@ from pathlib import Path
 
 from intelligence.configuration import (read_object, validate_keyword_groups,
                                         validate_thresholds)
+from intelligence.fund_access import names_fund_access
 
 
 def _contains(text: str, phrase: str) -> bool:
@@ -640,6 +641,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         score += points
         reasons.append(f"XRP used in real-world financing (collateral, escrow, lending) (+{points})")
         signals.append("topic:xrp_real_world_finance")
+
+    if direct and names_fund_access(item.title, str(getattr(item, "source", "") or "")):
+        points = weights["xrp_ledger_tokenization_bonus"]
+        score += points
+        reasons.append(f"XRP fund access at a broker, bank or adviser (+{points})")
+        signals.append("topic:xrp_fund_access")
 
     action_bonus_categories = {
         "crypto_ecosystem_action",

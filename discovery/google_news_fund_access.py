@@ -19,32 +19,10 @@ from discovery.change_events import never_raise, utc
 from discovery.google_news_official_rss import (_clean, _google_link, _published, _publisher_article_url)
 from discovery.http import BoundedHttpClient, DiscoveryHttpError
 from discovery.models import DiscoveryCandidate
+from intelligence.fund_access import names_fund_access
 
 FUND_ACCESS_METHOD = "google_news_fund_access"
 _HOST = re.compile(r"^[a-z0-9-]+(?:\.[a-z0-9-]+)+$")
-
-_FUND = re.compile(
-    r"\b(?:XRPC|XRPZ|GXRP|TOXR|XRPR)\b"
-    r"|\bXRP\b.*\b(?:ETFs?|ETPs?|funds?|trust)\b|\b(?:ETFs?|ETPs?|funds?)\b.*\bXRP\b", re.IGNORECASE)
-_PLACE = re.compile(
-    r"\b(?:Fidelity|Schwab|Vanguard|Merrill|Morgan Stanley|Wells Fargo|J\.?P\.? ?Morgan|UBS|Citi(?:bank|group)?|"
-    r"Bank of America|Goldman Sachs|Edward Jones|Raymond James|LPL|Ameriprise|Robinhood|E-?\*?Trade|"
-    r"Interactive Brokers|SoFi|Webull|eToro|TradeStation|Ally|broker(?:s|age|ages)?|wirehouses?|"
-    r"wealth|advis[eo]rs?|clients|customers|retirement|401\(k\)s?|IRAs?)\b", re.IGNORECASE)
-_ACCESS = re.compile(
-    r"\b(?:available|availability|access(?:ible)?|open(?:s|ed|ing)?|allow(?:s|ed|ing)?|lets?|permit(?:s|ted)?|"
-    r"offer(?:s|ed|ing)?|add(?:s|ed|ing)?|list(?:s|ed|ing)?|launch(?:es|ed|ing)?|roll(?:s|ed|ing)? out|"
-    r"enabl(?:es?|ed|ing)|approv(?:es?|ed|al)|recommend(?:s|ed)?|trading|unblocks?|lifts?|restrict(?:s|ed)?|"
-    r"block(?:s|ed)?|halts?|removes?|drops?)\b", re.IGNORECASE)
-_NOT_ACCESS = re.compile(
-    r"\bpresale\b|\bprice (?:prediction|analysis|forecast|target)|\bpredict|\bforecast|\bdisclos|\bholdings?\b|"
-    r"\bstakes?\b|\bexposure\b|\b(?:in|out)flows?\b|\b13F\b|\bcollateral\b|\bcould\b|\bmight\b|"
-    r"^(?:how|what|why|should|can|will)\b|\bhow to\b|\?", re.IGNORECASE)
-
-
-def names_fund_access(title: str) -> bool:
-    return bool(_FUND.search(title) and _PLACE.search(title) and _ACCESS.search(title)
-                and not _NOT_ACCESS.search(title))
 
 
 def validate_fund_access_source(source: object) -> dict[str, Any]:
@@ -130,15 +108,13 @@ class FundAccessDiscovery:
             except ValueError:
                 continue
             site, name = publisher
-            headline = re.sub(rf"\s+-\s+(?:{re.escape(name)}|(?:www\.)?{re.escape(site)})$", "", title,
-                              flags=re.IGNORECASE)
-            if not cutoff <= published <= now + timedelta(hours=24) or not names_fund_access(headline):
+            if not cutoff <= published <= now + timedelta(hours=24) or not names_fund_access(title, name):
                 continue
             native_id = link.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
             direct = _publisher_article_url(entry, site)
             candidates.setdefault(native_id, DiscoveryCandidate(
                 title=title, url=direct or link, source=name, published_at=published,
-                summary=f"Google News discovery; publisher attribution: {name}. {headline}",
+                summary=f"Google News discovery; publisher attribution: {name}. {title}",
                 source_type="discovery", source_id=self.source_id,
                 authority_tier=self.source["authority_tier"], category=self.source["category"],
                 source_native_id=native_id, candidate_id=f"{self.source_id}:{native_id}",
