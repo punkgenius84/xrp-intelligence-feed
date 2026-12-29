@@ -3,6 +3,7 @@ from pathlib import Path
 
 from intelligence.configuration import (read_object, validate_keyword_groups,
                                         validate_thresholds)
+from intelligence.fund_access import names_fund_access
 
 
 def _contains(text: str, phrase: str) -> bool:
@@ -427,6 +428,37 @@ def _is_cme_product_page(item) -> bool:
         or bool(re.fullmatch(r"[A-Z0-9]{2,6}", core))
 
 
+# Fund companies whose own sites are read for XRP fund news.
+_FUND_COMPANY_SOURCE = re.compile(r"^(?:canary|bitwise|franklin-templeton|grayscale|21shares|rex-shares)-")
+_FUND_COMPANY_TAIL = re.compile(
+    r"\s+[-\u2013]\s+(?:Canary Capital|canaryetfs\.com|Bitwise(?: \w+)*|Franklin Templeton|"
+    r"Grayscale(?: \w+)?|21shares|REX Shares)\s*$", re.IGNORECASE)
+_XRP_FUND_TICKER = r"XRPC|XRPZ|GXRP|TOXR|XRPR"
+_XRP_NAMED = re.compile(rf"\b(?:XRP|XRPL|Ripple|RLUSD|{_XRP_FUND_TICKER})\b", re.IGNORECASE)
+_XRP_FUND_NAMED = re.compile(
+    rf"\bXRP (?:Trust )?(?:Staking )?(?:ETF|ETP|fund)s?\b|\b(?:{_XRP_FUND_TICKER})\b", re.IGNORECASE)
+_FUND_DOCUMENT = re.compile(
+    r"\b(?:FAQs?|prospectus|fact ?sheet|10-?[KQ]|tax (?:reporting|information)|distributions?|"
+    r"commentary|explained|explainer|primer|guide|101|deep dive|glossary)\b"
+    r"|^(?:what|how|why|when|should|is|are|can)\b", re.IGNORECASE)
+_FUND_PAGE_WORDS = frozenset(
+    "xrp xrpc xrpz gxrp toxr xrpr etf etfs etp etps fund trust spot physical staking core the us "
+    "canary capital bitwise franklin templeton grayscale 21shares 21 shares rex osprey ripple "
+    "overview holdings performance price nav product".split())
+
+
+def _is_fund_company_page(item) -> bool:
+    """A fund company's product page, document, explainer, or anything there that isn't about an
+    XRP fund. Google News lists those pages as articles, often with a fresh date."""
+    if not _FUND_COMPANY_SOURCE.match(str(getattr(item, "source_id", "") or "")):
+        return False
+    core = _FUND_COMPANY_TAIL.sub("", str(item.title or "").strip())
+    if not _XRP_NAMED.search(core) and not _XRP_FUND_NAMED.search(str(item.summary or "")):
+        return True
+    return bool(_FUND_DOCUMENT.search(core)) or set(
+        re.findall(r"[a-z0-9]+", core.casefold())) <= _FUND_PAGE_WORDS
+
+
 def _is_site_homepage_title(title: str) -> bool:
     """Google News sometimes surfaces a publisher's homepage as if it were a story,
     e.g. "CoinDesk: Bitcoin, Ethereum, XRP, Crypto News and Price Data - CoinDesk"."""
@@ -513,6 +545,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         item.relevance_score = 0
         item.score_reasons = ["CME Group product, quote or spec page, not an announcement"]
         item.score_signals = ["filter:cme_product_page"]
+        item.relevance_categories = []
+        return 0, item.score_reasons
+    if _is_fund_company_page(item):
+        item.relevance_score = 0
+        item.score_reasons = ["fund company page that isn't XRP fund news"]
+        item.score_signals = ["filter:fund_company_page"]
         item.relevance_categories = []
         return 0, item.score_reasons
     if _is_site_homepage_title(item.title):
@@ -603,6 +641,12 @@ def score_relevance(item, keywords_path: str | Path = "config/keywords.json",
         score += points
         reasons.append(f"XRP used in real-world financing (collateral, escrow, lending) (+{points})")
         signals.append("topic:xrp_real_world_finance")
+
+    if direct and names_fund_access(item.title, str(getattr(item, "source", "") or "")):
+        points = weights["xrp_ledger_tokenization_bonus"]
+        score += points
+        reasons.append(f"XRP fund access at a broker, bank or adviser (+{points})")
+        signals.append("topic:xrp_fund_access")
 
     action_bonus_categories = {
         "crypto_ecosystem_action",

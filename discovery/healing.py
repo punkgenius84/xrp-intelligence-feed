@@ -29,8 +29,10 @@ from urllib.parse import quote, urlsplit
 FAILING_AFTER = timedelta(hours=24)
 RECHECK_HOURS = 6
 GOOGLE_METHOD = "google_news_official_rss"
-# Readings of a ledger or a software repository: no news search can stand in for them.
-NO_NEWS_FALLBACK = frozenset({"xrpl_network_rpc", "xrpl_supply_rpc", "xrpl_releases_atom"})
+# Readings of a ledger or a software repository, and a search that has no site of its own:
+# no news search can stand in for them.
+NO_NEWS_FALLBACK = frozenset({"xrpl_network_rpc", "xrpl_supply_rpc", "xrpl_releases_atom",
+                              "google_news_fund_access"})
 _BLOCK_MARKERS = ("HTTP 403", "HTTP 401")
 _AUTO_TERMS = ('crypto OR cryptocurrency OR "digital asset" OR "digital assets" OR stablecoin '
                'OR stablecoins OR tokenization OR tokenisation OR blockchain OR Ripple OR XRP')

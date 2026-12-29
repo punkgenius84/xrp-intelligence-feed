@@ -43,6 +43,7 @@ from discovery.bank_of_england_rss import BankOfEnglandRSSDiscovery, validate_ba
 from discovery.ripple_press_center import RipplePressCenterDiscovery, validate_ripple_source
 from discovery.xrpl_blog import XRPLBlogDiscovery, validate_xrpl_source
 from discovery.white_house_actions import WhiteHouseActionsDiscovery, validate_white_house_source
+from discovery.google_news_fund_access import FundAccessDiscovery, validate_fund_access_source
 from discovery.google_news_official_rss import GoogleNewsOfficialRSSDiscovery, validate_google_news_source
 from discovery.sgpc_api import SGPCMediaReleasesDiscovery, validate_sgpc_source
 
@@ -97,6 +98,7 @@ def validate_discovery_sources(payload: object) -> list[dict[str, Any]]:
             "ripple_press_center_html": validate_ripple_source,
             "xrpl_blog_html": validate_xrpl_source,
             "google_news_official_rss": validate_google_news_source,
+            "google_news_fund_access": validate_fund_access_source,
             "sgpc_media_releases_api": validate_sgpc_source,
             "sec_edgar_fulltext": validate_sec_fulltext_source,
             "xrpl_amendments_rpc": validate_xrpl_amendments_source,
@@ -187,6 +189,8 @@ def create_strategy(source: dict[str, Any], **kwargs: Any) -> DiscoveryStrategy:
         return XRPLBlogDiscovery(source, **kwargs)
     if method == "google_news_official_rss":
         return GoogleNewsOfficialRSSDiscovery(source, **kwargs)
+    if method == "google_news_fund_access":
+        return FundAccessDiscovery(source, **kwargs)
     if method == "sgpc_media_releases_api":
         return SGPCMediaReleasesDiscovery(source, **kwargs)
     if method == "sec_edgar_fulltext":

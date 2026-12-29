@@ -1333,6 +1333,76 @@
       "max_items": 100,
       "publisher_host": "bitwiseinvestments.eu",
       "publisher_name": "Bitwise"
+    },
+    {
+      "source_id": "franklin-templeton-google-news-discovery",
+      "name": "Franklin Templeton (Google News; XRP fund issuer)",
+      "authority_tier": 1,
+      "category": "company",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Afranklintempleton.com%20%28XRP%20OR%20Ripple%20OR%20RLUSD%20OR%20XRPL%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "franklintempleton.com",
+      "publisher_name": "Franklin Templeton"
+    },
+    {
+      "source_id": "grayscale-google-news-discovery",
+      "name": "Grayscale (Google News; XRP fund issuer)",
+      "authority_tier": 1,
+      "category": "company",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3Agrayscale.com%20%28XRP%20OR%20Ripple%20OR%20RLUSD%20OR%20XRPL%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "grayscale.com",
+      "publisher_name": "Grayscale"
+    },
+    {
+      "source_id": "21shares-google-news-discovery",
+      "name": "21Shares (Google News; XRP fund issuer)",
+      "authority_tier": 1,
+      "category": "company",
+      "discovery_method": "google_news_official_rss",
+      "source_url": "https://news.google.com/rss/search?q=site%3A21shares.com%20%28XRP%20OR%20Ripple%20OR%20RLUSD%20OR%20XRPL%29%20when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 30,
+      "max_items": 100,
+      "publisher_host": "21shares.com",
+      "publisher_name": "21Shares"
+    },
+    {
+      "source_id": "xrp-fund-access-search",
+      "name": "XRP funds reaching brokers and banks (Google News)",
+      "authority_tier": 2,
+      "category": "institutional",
+      "discovery_method": "google_news_fund_access",
+      "source_url": "https://news.google.com/rss/search?q=XRP%20ETF%20%28Fidelity%20OR%20Schwab%20OR%20Vanguard%20OR%20Merrill%20OR%20%22Morgan%20Stanley%22%20OR%20Robinhood%20OR%20%22Wells%20Fargo%22%20OR%20UBS%20OR%20JPMorgan%29%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "enabled": true,
+      "lookback_days": 7,
+      "max_items": 100,
+      "publishers": {
+        "businesswire.com": "Business Wire",
+        "globenewswire.com": "GlobeNewswire",
+        "prnewswire.com": "PR Newswire",
+        "reuters.com": "Reuters",
+        "bloomberg.com": "Bloomberg",
+        "coindesk.com": "CoinDesk",
+        "cointelegraph.com": "Cointelegraph",
+        "theblock.co": "The Block",
+        "decrypt.co": "Decrypt",
+        "blockworks.com": "Blockworks",
+        "blockworks.co": "Blockworks",
+        "dlnews.com": "DL News",
+        "cryptoslate.com": "CryptoSlate",
+        "ledgerinsights.com": "Ledger Insights",
+        "finextra.com": "Finextra",
+        "pymnts.com": "PYMNTS",
+        "paymentsdive.com": "Payments Dive",
+        "bankingdive.com": "Banking Dive"
+      }
     }
   ]
 }

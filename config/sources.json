@@ -16,6 +16,9 @@
     {"source_id":"finextra-rss","name":"Finextra","authority_tier":2,"category":"payments","url":"https://www.finextra.com/rss/headlines.aspx","entity_coverage":["Payments","Banks","Stablecoins","SWIFT"],"enabled":true,"collection_type":"rss"},
     {"source_id":"pymnts-rss","name":"PYMNTS","authority_tier":2,"category":"payments","url":"https://www.pymnts.com/feed/","entity_coverage":["Payments","Stablecoins","Banks"],"enabled":true,"collection_type":"rss"},
     {"source_id":"payments-dive-rss","name":"Payments Dive","authority_tier":2,"category":"payments","url":"https://www.paymentsdive.com/feeds/news/","entity_coverage":["Payments","Banks","Stablecoins"],"enabled":true,"collection_type":"rss"},
-    {"source_id":"banking-dive-rss","name":"Banking Dive","authority_tier":2,"category":"banking","url":"https://www.bankingdive.com/feeds/news/","entity_coverage":["Banks","Regulation","Payments"],"enabled":true,"collection_type":"rss"}
+    {"source_id":"banking-dive-rss","name":"Banking Dive","authority_tier":2,"category":"banking","url":"https://www.bankingdive.com/feeds/news/","entity_coverage":["Banks","Regulation","Payments"],"enabled":true,"collection_type":"rss"},
+    {"source_id":"canary-etfs-rss","name":"Canary Capital","authority_tier":1,"category":"company","url":"https://canaryetfs.com/feed/","entity_coverage":["XRP"],"enabled":true,"collection_type":"rss"},
+    {"source_id":"canary-capital-rss","name":"Canary Capital","authority_tier":1,"category":"company","url":"https://canary.capital/feed/","entity_coverage":["XRP"],"enabled":true,"collection_type":"rss"},
+    {"source_id":"rex-shares-rss","name":"REX Shares","authority_tier":1,"category":"company","url":"https://www.rexshares.com/feed/","entity_coverage":["XRP"],"enabled":true,"collection_type":"rss"}
   ]
 }
