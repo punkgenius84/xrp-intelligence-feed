@@ -19,7 +19,7 @@ A **weekly digest** posts every Sunday at 17:00 UTC with the forecast hit rate, 
 
 ## Sources
 
-About 85 sources are enabled, split between direct feeds and targeted searches:
+About 90 sources are enabled, split between direct feeds and targeted searches:
 
 - **Regulators and government:** SEC (press releases and EDGAR full-text search of filings), CFTC, Federal Reserve Board (press releases plus Governors' speeches and testimony), Federal Reserve Financial Services (FedNow/Fedwire), the Fed's account request list, Federal Register, New York's NYDFS, Treasury, OFAC, FinCEN, FDIC, OCC, DOJ, NCUA (credit unions)
 - **Central banks and global bodies:** BIS, ECB, Bank of England, Bank of Canada, Canada Gazette, MAS, Bank Negara Malaysia, Bank of Thailand, IMF, Financial Stability Board, FATF, IOSCO, ESMA (MiCA), UK FCA, Hong Kong Monetary Authority
@@ -27,6 +27,7 @@ About 85 sources are enabled, split between direct feeds and targeted searches:
 - **XRP Ledger governance:** amendment voting with live validator counts
 - **XRP Ledger itself:** new server software, whether ledgers are closing, RLUSD supply and Ripple's escrow
 - **Institutions:** Ripple, Circle, Coinbase, Citi, BNY, Swift, Zeconomy, SBI Holdings (Ripple's Japan partner), CME Group (XRP futures) and others
+- **XRP fund companies:** Canary Capital, Bitwise, Franklin Templeton, Grayscale, 21Shares and REX Shares, plus one search for XRP funds reaching brokers and banks
 - **Press:** CoinDesk, The Block, Cointelegraph, Decrypt, Blockworks, DL News, CryptoSlate, Ledger Insights, Finextra, PYMNTS, Payments Dive, Banking Dive
 - **Scoops:** published Reuters, Bloomberg, CoinDesk and The Block reporting that cites sources, internal memos or documents. Only published reporting; the bot never collects leaked or private material.
 
@@ -54,7 +55,9 @@ Source health is monitored on every run. A failing source raises a warning after
 
 **NYDFS.** `nydfs-crypto` reads the New York regulator's newsroom, industry letters and enforcement actions and keeps only crypto and stablecoin items. License approvals are missed, because NYDFS adds those to a list of names without an announcement.
 
-These watches store what they see on their first run and post only what changes after it.
+**XRP fund news.** Canary and REX are read from their own news feeds; Franklin Templeton, Grayscale, 21Shares and Bitwise through Google News searches limited to their sites. Product pages, fact sheets, explainers and market commentary there are dropped, and so is anything that doesn't name an XRP fund, XRP, Ripple or RLUSD. `xrp-fund-access-search` looks for a broker, bank or adviser opening or closing access to an XRP fund, and keeps only the publishers in its `publishers` list (outlets the bot already reads, Business Wire, GlobeNewswire and PR Newswire). News that a company puts only on X is missed, because reading X needs a paid key.
+
+The Fed list, XRP Ledger and NYDFS watches store what they see on their first run and post only what changes after it.
 
 ## How the analysis stays honest
 

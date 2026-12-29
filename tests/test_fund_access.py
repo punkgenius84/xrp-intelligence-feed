@@ -8,11 +8,11 @@ import pytest
 
 import main
 from discovery.dispatch import create_strategy, validate_discovery_sources
-from discovery.google_news_fund_access import (FundAccessDiscovery, names_fund_access,
-                                               validate_fund_access_source)
+from discovery.google_news_fund_access import FundAccessDiscovery, validate_fund_access_source
 from discovery.healing import auto_fallback_source
 from discovery.http import DiscoveryHttpError
 from discovery.normalization import normalize_candidate
+from intelligence.fund_access import names_fund_access
 from models import NewsItem
 from sources.registry import load_registry
 
@@ -67,9 +67,19 @@ def test_headlines_about_access(title):
     "How to Buy XRP ETFs on Vanguard and Fidelity",
     "Fidelity opens Bitcoin ETF to retirement clients",
     "Robinhood adds XRP to its wallet",
+    "Schwab clients and XRP ETFs in 2026 - The Block",
 ])
 def test_other_headlines_are_left_out(title):
-    assert not names_fund_access(title)
+    assert not names_fund_access(title, "The Block")
+
+
+def test_vanguards_opening_would_have_posted():
+    # Real headline of Dec 2, 2025. It scored 27 before fund access counted as news.
+    title = "Vanguard’s ETF pivot: Will give clients access to XRP and other crypto funds - DL News"
+    item = NewsItem(title=title, url="https://example.com/v", source="DL News", source_id="dlnews-rss",
+                    authority_tier=2, published_at=NOW)
+    main._score_observed_relevance([item], 30)
+    assert item.relevance_score >= 30, item.score_reasons
 
 
 def test_only_listed_publishers_and_recent_items_are_kept():
@@ -134,6 +144,7 @@ def _score(title, summary="", source_id="canary-etfs-rss", source="Canary Capita
     # Canary's announcement of Dec 28, 2026, which only went out on X.
     ("Canary XRP ETF Now Available Through Fidelity",
      "Canary Capital announced that its Canary XRP ETF, ticker XRPC, is now available through Fidelity."),
+    ("Canary XRP ETF Now Available Through Fidelity", ""),
     ("$XRPC is now available on Fidelity", ""),
     ("Investing in digital assets doesn't have to mean opening a new account",
      "The Canary XRP ETF (Ticker: $XRPC) is now available through Fidelity."),
