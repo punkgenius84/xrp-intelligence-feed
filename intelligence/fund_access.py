@@ -14,7 +14,7 @@ _PLACE = re.compile(
 _ACCESS = re.compile(
     r"\b(?:available|availability|access(?:ible)?|open(?:s|ed|ing)?|allow(?:s|ed|ing)?|lets?|permit(?:s|ted)?|"
     r"offer(?:s|ed|ing)?|add(?:s|ed|ing)?|list(?:s|ed|ing)?|launch(?:es|ed|ing)?|roll(?:s|ed|ing)? out|"
-    r"enabl(?:es?|ed|ing)|approv(?:es?|ed|al)|recommend(?:s|ed)?|trading|unblocks?|lifts?|restrict(?:s|ed)?|"
+    r"can (?:now )?(?:trade|buy|invest|hold)|enabl(?:es?|ed|ing)|approv(?:es?|ed|al)|recommend(?:s|ed)?|trading|unblocks?|lifts?|restrict(?:s|ed)?|"
     r"block(?:s|ed)?|halts?|removes?|drops?)\b", re.IGNORECASE)
 _NOT_ACCESS = re.compile(
     r"\bpresale\b|\bprice (?:prediction|analysis|forecast|target)|\bpredict|\bforecast|\bdisclos|\bholdings?\b|"

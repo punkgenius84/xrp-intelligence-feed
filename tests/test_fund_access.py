@@ -52,6 +52,7 @@ def collect(*rows, **kwargs):
     "XRPC Now Available on Fidelity",
     "Vanguard to Allow Bitcoin, Ethereum and XRP ETF Trading in Major Crypto Pivot",
     "Vanguard Opens XRP ETF Access to 50 Million Clients",
+    "Vanguard clients can trade funds holding crypto like Bitcoin, XRP and Solana starting this week: Bloomberg",
     "Merrill advisers can now recommend spot XRP ETFs",
     "Schwab removes XRP funds from its brokerage platform",
 ])
